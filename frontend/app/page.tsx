@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Hero } from "@/components/pages/home/Hero";
 import { Announcements } from "@/components/pages/home/Announcements";
 import { AboutDepartment } from "@/components/pages/home/AboutDepartment";
@@ -7,7 +8,9 @@ export default function Home() {
   return (
     <main id="main">
       <Hero />
-      <Announcements />
+      <Suspense fallback={null}>
+        <Announcements />
+      </Suspense>
       <AboutDepartment />
       <Achievements />
     </main>

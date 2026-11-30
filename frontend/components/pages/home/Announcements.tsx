@@ -1,4 +1,4 @@
-import { announcements } from "@/content/home";
+import { fetchNotices } from "@/lib/api";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
@@ -10,13 +10,23 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
   timeZone: "UTC",
 });
-const eyebrow = "Latest updates";
-const title = "Announcements";
-const viewAllLabel = "All notices";
-const viewAllHref = "/notices";
-const readLabel = "Read notice";
 
-export function Announcements() {
+function isNew(createdAt: string): boolean {
+  return Date.now() - new Date(createdAt).getTime() < 7 * 24 * 60 * 60 * 1000;
+}
+
+export async function Announcements() {
+  "use cache";
+
+  let notices: Awaited<ReturnType<typeof fetchNotices>>["data"] = [];
+
+  try {
+    const res = await fetchNotices({ limit: 4 });
+    notices = res.data;
+  } catch {
+    // backend unreachable — render empty section gracefully
+  }
+
   return (
     <section
       id="announcements"
@@ -24,49 +34,57 @@ export function Announcements() {
     >
       <div className="mx-auto max-w-page px-[var(--gutter)]">
         <SectionHeader
-          eyebrow={eyebrow}
-          title={title}
+          eyebrow="Latest updates"
+          title="Announcements"
           action={
-            <Button href={viewAllHref} variant="text-link">
-              {viewAllLabel}
+            <Button href="/notices" variant="text-link">
+              All notices
             </Button>
           }
         />
 
         <div className="border-t border-line">
-          {announcements.map((item, index) => (
-            <Reveal
-              key={item.id}
-              delay={([0, 80, 160, 240] as const)[index] ?? 0}
-            >
-              <article className="group grid gap-4 border-b border-line py-6 md:grid-cols-[8rem_1fr_auto] md:items-center md:gap-8">
-                <time
-                  dateTime={item.date}
-                  className="font-heading text-small font-medium uppercase tracking-[0.12em] text-fg-muted"
-                >
-                  {dateFormatter.format(new Date(item.date))}
-                </time>
+          {notices.length === 0 ? (
+            <p className="py-10 font-body text-small text-fg-ghost">
+              No notices at the moment.
+            </p>
+          ) : (
+            notices.map((notice, index) => (
+              <Reveal
+                key={notice.id}
+                delay={([0, 80, 160, 240] as const)[index] ?? 0}
+              >
+                <article className="group grid gap-4 border-b border-line py-6 md:grid-cols-[8rem_1fr_auto] md:items-center md:gap-8">
+                  <time
+                    dateTime={notice.created_at}
+                    className="font-heading text-small font-medium uppercase tracking-[0.12em] text-fg-muted"
+                  >
+                    {dateFormatter.format(new Date(notice.created_at))}
+                  </time>
 
-                <div>
-                  <h3 className="font-heading text-h3 font-light transition-colors duration-200 group-hover:text-accent-cyan">
-                    {item.title}
-                  </h3>
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <Badge>{item.category}</Badge>
-                    {item.isNew && <Badge tone="highlight">New</Badge>}
+                  <div>
+                    <h3 className="font-heading text-h3 font-light transition-colors duration-200 group-hover:text-accent-cyan">
+                      {notice.title}
+                    </h3>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <Badge>{notice.category}</Badge>
+                      {isNew(notice.created_at) && (
+                        <Badge tone="highlight">New</Badge>
+                      )}
+                    </div>
                   </div>
-                </div>
 
-                <Button
-                  href={item.href}
-                  variant="text-link"
-                  className="justify-self-start md:justify-self-end"
-                >
-                  {readLabel}
-                </Button>
-              </article>
-            </Reveal>
-          ))}
+                  <Button
+                    href="/notices"
+                    variant="text-link"
+                    className="justify-self-start md:justify-self-end"
+                  >
+                    Read notice
+                  </Button>
+                </article>
+              </Reveal>
+            ))
+          )}
         </div>
       </div>
     </section>
