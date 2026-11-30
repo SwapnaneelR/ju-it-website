@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LayoutDashboard, Users, LogOut, Shield, Bell } from "lucide-react";
-import { LayoutDashboard, Users, LogOut, Shield } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { AdminUser } from "@/lib/api";
 

@@ -59,7 +59,6 @@ export async function fetchNotices(params: {
 }
 
 // ── Admin types ───────────────────────────────────────────────────────────────
-export type AdminRole = "admin" | "super_admin";
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
 
 export type AdminRole = "admin" | "super_admin";
@@ -83,12 +82,6 @@ function getToken(): string | null {
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const token = getToken();
-  const res = await fetch(`${API_BASE}${path}`, {
-async function request<T>(
-  path: string,
-  options: RequestInit = {}
-): Promise<T> {
   const token = getToken();
   const res = await fetch(`${BASE}${path}`, {
     ...options,
