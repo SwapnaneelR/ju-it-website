@@ -2,13 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 
-const brandName = "JU IT";
 const brandAlt = "JU IT — Department of Information Technology";
 const logoSrc: string = "/ju-logo.webp";
 
 export function Logo({
-    className,
-    dark = false,
+    className
 }: {
     className?: string;
     dark?: boolean;
