@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { LayoutDashboard, Users, LogOut, Shield, Bell } from "lucide-react";
 import { LayoutDashboard, Users, LogOut, Shield } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { AdminUser } from "@/lib/api";
 
 const navItems = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/notices", label: "Notices", icon: Bell },
   { href: "/admin/admins", label: "Admins", icon: Users, superAdminOnly: true },
 ];
 
