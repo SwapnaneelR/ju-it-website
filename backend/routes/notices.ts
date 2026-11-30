@@ -2,8 +2,8 @@ import { Router, type Request, type Response } from "express";
 import multer from "multer";
 import fs from "node:fs";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
-import { db } from "../db";
+import mongoose from "mongoose";
+import { Notice } from "../models/Notice";
 import { upload, UPLOADS_DIR, MAX_FILE_SIZE_MB } from "../middleware/upload";
 import { authenticate } from "../middleware/auth";
 
@@ -19,20 +19,7 @@ const ATTACHMENT_BASE_URL = (
 
 const VALID_STATUSES = new Set(["draft", "published", "archived"]);
 
-interface NoticeRow {
-  id: string;
-  title: string;
-  description: string | null;
-  category: string;
-  attachment_url: string | null;
-  attachment_type: string | null;
-  created_at: string;
-  updated_at: string;
-  expires_at: string | null;
-  is_pinned: number;
-  status: string;
-  created_by: string | null;
-}
+type NoticeStatus = "draft" | "published" | "archived";
 
 function mimeToType(mime: string): string {
   const map: Record<string, string> = {
@@ -43,22 +30,23 @@ function mimeToType(mime: string): string {
   return map[mime] ?? "unknown";
 }
 
-function toPublicNotice(row: NoticeRow) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function toPublicNotice(doc: any) {
   return {
-    id: row.id,
-    title: row.title,
-    description: row.description,
-    category: row.category,
-    attachment_url: row.attachment_url
-      ? `${ATTACHMENT_BASE_URL}/uploads/notices/${row.attachment_url}`
+    id: (doc._id as mongoose.Types.ObjectId).toString(),
+    title: doc.title as string,
+    description: (doc.description as string | null) ?? null,
+    category: doc.category as string,
+    attachment_url: (doc.attachment_url as string | null)
+      ? `${ATTACHMENT_BASE_URL}/uploads/notices/${doc.attachment_url as string}`
       : null,
-    attachment_type: row.attachment_type,
-    created_at: row.created_at,
-    updated_at: row.updated_at,
-    expires_at: row.expires_at,
-    is_pinned: Boolean(row.is_pinned),
-    status: row.status,
-    created_by: row.created_by,
+    attachment_type: (doc.attachment_type as string | null) ?? null,
+    created_at: (doc.createdAt as Date).toISOString(),
+    updated_at: (doc.updatedAt as Date).toISOString(),
+    expires_at: (doc.expires_at as Date | null)?.toISOString() ?? null,
+    is_pinned: Boolean(doc.is_pinned),
+    status: doc.status as string,
+    created_by: (doc.created_by as string | null) ?? null,
   };
 }
 
@@ -71,36 +59,40 @@ function safeDeleteFile(filename: string): void {
 }
 
 // ── GET /notices ──────────────────────────────────────────────────────────────
-router.get("/notices", (req, res) => {
-  const page  = Math.max(1, parseInt(req.query["page"]  as string || "1",  10) || 1);
-  const limit = Math.min(50, Math.max(1, parseInt(req.query["limit"] as string || "20", 10) || 20));
+router.get("/notices", async (req, res) => {
+  const page   = Math.max(1, parseInt(req.query["page"]  as string || "1",  10) || 1);
+  const limit  = Math.min(50, Math.max(1, parseInt(req.query["limit"] as string || "20", 10) || 20));
   const offset = (page - 1) * limit;
   const category = (req.query["category"] as string)?.trim() ?? "";
   const search   = (req.query["search"]   as string)?.trim() ?? "";
 
-  let where = "WHERE status = 'published' AND (expires_at IS NULL OR expires_at > datetime('now'))";
-  const params: (string | number)[] = [];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const filters: any[] = [
+    { status: "published" },
+    { $or: [{ expires_at: null }, { expires_at: { $gt: new Date() } }] },
+  ];
 
-  if (category && category !== "All") {
-    where += " AND category = ?";
-    params.push(category);
-  }
+  if (category && category !== "All") filters.push({ category });
   if (search) {
-    where += " AND (title LIKE ? OR description LIKE ?)";
-    params.push(`%${search}%`, `%${search}%`);
+    filters.push({
+      $or: [
+        { title:       { $regex: search, $options: "i" } },
+        { description: { $regex: search, $options: "i" } },
+      ],
+    });
   }
 
-  const countRow = db
-    .prepare(`SELECT COUNT(*) as total FROM notices ${where}`)
-    .get(...(params as Parameters<ReturnType<typeof db.prepare>["get"]>)) as
-    | { total: number }
-    | undefined;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const query: any = { $and: filters };
 
-  const rows = db
-    .prepare(`SELECT * FROM notices ${where} ORDER BY is_pinned DESC, created_at DESC LIMIT ? OFFSET ?`)
-    .all(...(params as Parameters<ReturnType<typeof db.prepare>["all"]>), limit, offset) as NoticeRow[];
-
-  const total = countRow?.total ?? 0;
+  const [total, rows] = await Promise.all([
+    Notice.countDocuments(query),
+    Notice.find(query)
+      .sort({ is_pinned: -1, createdAt: -1 })
+      .skip(offset)
+      .limit(limit)
+      .lean(),
+  ]);
 
   res.json({
     success: true,
@@ -110,22 +102,27 @@ router.get("/notices", (req, res) => {
 });
 
 // ── GET /notices/archive ──────────────────────────────────────────────────────
-router.get("/notices/archive", authenticate, (req, res) => {
-  const page  = Math.max(1, parseInt(req.query["page"]  as string || "1",  10) || 1);
-  const limit = Math.min(50, Math.max(1, parseInt(req.query["limit"] as string || "20", 10) || 20));
+router.get("/notices/archive", authenticate, async (req, res) => {
+  const page   = Math.max(1, parseInt(req.query["page"]  as string || "1",  10) || 1);
+  const limit  = Math.min(50, Math.max(1, parseInt(req.query["limit"] as string || "20", 10) || 20));
   const offset = (page - 1) * limit;
 
-  const where = "WHERE status = 'archived' OR (status = 'published' AND expires_at IS NOT NULL AND expires_at <= datetime('now'))";
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const query: any = {
+    $or: [
+      { status: "archived" },
+      { status: "published", expires_at: { $ne: null, $lte: new Date() } },
+    ],
+  };
 
-  const countRow = db
-    .prepare(`SELECT COUNT(*) as total FROM notices ${where}`)
-    .get() as { total: number } | undefined;
-
-  const rows = db
-    .prepare(`SELECT * FROM notices ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`)
-    .all(limit, offset) as NoticeRow[];
-
-  const total = countRow?.total ?? 0;
+  const [total, rows] = await Promise.all([
+    Notice.countDocuments(query),
+    Notice.find(query)
+      .sort({ createdAt: -1 })
+      .skip(offset)
+      .limit(limit)
+      .lean(),
+  ]);
 
   res.json({
     success: true,
@@ -135,38 +132,39 @@ router.get("/notices/archive", authenticate, (req, res) => {
 });
 
 // ── GET /notices/:id ──────────────────────────────────────────────────────────
-router.get("/notices/:id", (req, res) => {
+router.get("/notices/:id", async (req, res) => {
   const id = req.params["id"];
-  if (!id) {
-    res.status(400).json({ success: false, error: "Missing notice id." });
-    return;
-  }
 
-  const row = db
-    .prepare("SELECT * FROM notices WHERE id = ?")
-    .get(id) as NoticeRow | undefined;
-
-  if (!row) {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
     res.status(404).json({ success: false, error: "Notice not found." });
     return;
   }
 
-  const expired = row.expires_at !== null && new Date(row.expires_at) <= new Date();
-  if (row.status !== "published" || expired) {
+  const doc = await Notice.findById(id).lean();
+
+  if (!doc) {
     res.status(404).json({ success: false, error: "Notice not found." });
     return;
   }
 
-  res.json({ success: true, data: toPublicNotice(row) });
+  const expired =
+    doc.expires_at != null && new Date(doc.expires_at) <= new Date();
+  if (doc.status !== "published" || expired) {
+    res.status(404).json({ success: false, error: "Notice not found." });
+    return;
+  }
+
+  res.json({ success: true, data: toPublicNotice(doc) });
 });
 
 // ── POST /addnotice ───────────────────────────────────────────────────────────
 router.post("/addnotice", (req: Request, res: Response) => {
-  upload.single("attachment")(req, res, (err: unknown) => {
+  upload.single("attachment")(req, res, async (err: unknown) => {
     if (err instanceof multer.MulterError) {
-      const message = err.code === "LIMIT_FILE_SIZE"
-        ? `File too large. Maximum allowed size is ${MAX_FILE_SIZE_MB} MB.`
-        : err.message;
+      const message =
+        err.code === "LIMIT_FILE_SIZE"
+          ? `File too large. Maximum allowed size is ${MAX_FILE_SIZE_MB} MB.`
+          : err.message;
       res.status(400).json({ success: false, error: message });
       return;
     }
@@ -184,61 +182,69 @@ router.post("/addnotice", (req: Request, res: Response) => {
 
     const description = (req.body.description as string | undefined)?.trim() || null;
     const category    = (req.body.category   as string | undefined)?.trim() || "General";
-    const rawStatus   = (req.body.status     as string | undefined)?.trim() ?? "published";
+    const rawStatus   = ((req.body.status as string | undefined)?.trim() ?? "published") as NoticeStatus;
 
     if (!VALID_STATUSES.has(rawStatus)) {
       if (req.file) safeDeleteFile(req.file.filename);
-      res.status(400).json({ success: false, error: `Invalid status "${rawStatus}".` });
+      res
+        .status(400)
+        .json({ success: false, error: `Invalid status "${rawStatus}".` });
       return;
     }
 
     const isPinnedRaw = (req.body.isPinned as string | undefined)?.toLowerCase();
-    const is_pinned   = isPinnedRaw === "true" || isPinnedRaw === "1" ? 1 : 0;
+    const is_pinned   = isPinnedRaw === "true" || isPinnedRaw === "1";
     const createdBy   = req.admin?.id ?? null;
 
     const expiresAtRaw = (req.body.expiresAt as string | undefined)?.trim() ?? "";
-    let expires_at: string | null;
+    let expires_at: Date | null;
 
     if (expiresAtRaw === "never" || expiresAtRaw === "null") {
       expires_at = null;
     } else if (!expiresAtRaw) {
       const d = new Date();
       d.setUTCDate(d.getUTCDate() + DEFAULT_EXPIRY_DAYS);
-      expires_at = d.toISOString();
+      expires_at = d;
     } else {
       const parsed = new Date(expiresAtRaw);
       if (isNaN(parsed.getTime())) {
         if (req.file) safeDeleteFile(req.file.filename);
-        res.status(400).json({ success: false, error: `Invalid expiresAt: "${expiresAtRaw}".` });
+        res
+          .status(400)
+          .json({ success: false, error: `Invalid expiresAt: "${expiresAtRaw}".` });
         return;
       }
       if (parsed <= new Date()) {
         if (req.file) safeDeleteFile(req.file.filename);
-        res.status(400).json({ success: false, error: "expiresAt must be a future date." });
+        res
+          .status(400)
+          .json({ success: false, error: "expiresAt must be a future date." });
         return;
       }
-      expires_at = parsed.toISOString();
+      expires_at = parsed;
     }
 
     const attachment_url  = req.file ? req.file.filename : null;
     const attachment_type = req.file ? mimeToType(req.file.mimetype) : null;
 
-    const id  = randomUUID();
-    const now = new Date().toISOString();
+    try {
+      const doc = await Notice.create({
+        title,
+        description,
+        category,
+        attachment_url,
+        attachment_type,
+        expires_at,
+        is_pinned,
+        status: rawStatus,
+        created_by: createdBy,
+      });
 
-    db.prepare(`
-      INSERT INTO notices
-        (id, title, description, category, attachment_url, attachment_type,
-         created_at, updated_at, expires_at, is_pinned, status, created_by)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(id, title, description, category, attachment_url, attachment_type,
-           now, now, expires_at, is_pinned, rawStatus, createdBy);
-
-    const created = db
-      .prepare("SELECT * FROM notices WHERE id = ?")
-      .get(id) as NoticeRow;
-
-    res.status(201).json({ success: true, data: toPublicNotice(created) });
+      res.status(201).json({ success: true, data: toPublicNotice(doc.toObject()) });
+    } catch {
+      if (req.file) safeDeleteFile(req.file.filename);
+      res.status(500).json({ success: false, error: "Failed to create notice." });
+    }
   });
 });
 

@@ -7,9 +7,6 @@ import noticesRouter from "./routes/notices";
 import authRouter from "./routes/auth";
 import adminsRouter from "./routes/admins";
 
-// Initialise SQLite on startup
-import "./db";
-
 const app = express();
 const PORT = process.env["PORT"] ?? 5000;
 
@@ -33,10 +30,13 @@ app.use("/", noticesRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/admins", adminsRouter);
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
-
-connectDB().catch((err) => {
-  console.warn("MongoDB not connected — admin features unavailable:", (err as Error).message);
-});
+connectDB()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`Server running on http://localhost:${PORT}`);
+    });
+  })
+  .catch((err) => {
+    console.error("Failed to connect to MongoDB:", (err as Error).message);
+    process.exit(1);
+  });
