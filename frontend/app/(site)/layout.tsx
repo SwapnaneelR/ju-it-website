@@ -1,0 +1,20 @@
+import { SmoothScroll } from "@/components/ui/SmoothScroll";
+import { SiteNav } from "@/components/sections/SiteNav";
+import { SiteFooter } from "@/components/sections/SiteFooter";
+
+export default function SiteLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-[var(--gutter)] focus:top-4 focus:z-[100] focus:bg-white focus:px-5 focus:py-3 focus:font-heading focus:text-body focus:font-semibold focus:uppercase focus:tracking-[0.12em] focus:text-ink"
+      >
+        Skip to content
+      </a>
+      <SmoothScroll />
+      <SiteNav />
+      {children}
+      <SiteFooter />
+    </>
+  );
+}
