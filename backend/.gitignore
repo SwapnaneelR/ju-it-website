@@ -11,3 +11,4 @@ uploads/
 
 # Environment secrets
 .env
+.env

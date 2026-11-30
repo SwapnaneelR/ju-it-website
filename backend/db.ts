@@ -28,3 +28,12 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_notices_status_created ON notices (status, created_at DESC);
   CREATE INDEX IF NOT EXISTS idx_notices_pinned ON notices (is_pinned DESC);
 `);
+import mongoose from "mongoose";
+
+export async function connectDB(): Promise<void> {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) throw new Error("MONGODB_URI is not set in environment variables");
+
+  await mongoose.connect(uri);
+  console.log("MongoDB connected");
+}
