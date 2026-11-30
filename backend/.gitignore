@@ -1,14 +1,8 @@
 node_modules/
 dist/
 
-# SQLite — generated at runtime
-*.db
-*.db-shm
-*.db-wal
-
 # Uploaded files — use object storage in production
 uploads/
 
 # Environment secrets
-.env
 .env

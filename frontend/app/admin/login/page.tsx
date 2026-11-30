@@ -2,7 +2,6 @@
 
 import { useState, useEffect, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { Shield, Eye, EyeOff } from "lucide-react";
 import { api } from "@/lib/api";
 
@@ -113,12 +112,6 @@ export default function AdminLoginPage() {
           </div>
         </form>
 
-        <p className="mt-5 text-center text-[0.78rem] text-fg-ghost">
-          Need access?{" "}
-          <Link href="/admin/register" className="text-fg-muted underline underline-offset-4 hover:text-fg-1">
-            Request it here
-          </Link>
-        </p>
       </div>
     </div>
   );
