@@ -1,41 +1,42 @@
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import path from "node:path";
+import { connectDB } from "./mongo";
 import noticesRouter from "./routes/notices";
+import authRouter from "./routes/auth";
+import adminsRouter from "./routes/admins";
 
-// Initialise database on startup (runs CREATE TABLE IF NOT EXISTS)
+// Initialise SQLite on startup
 import "./db";
 
 const app = express();
-const PORT = process.env["PORT"] ?? 3001;
-
-// ── CORS ──────────────────────────────────────────────────────────────────────
-// Allow the frontend origin. Override with FRONTEND_URL in production.
-const allowedOrigin = process.env["FRONTEND_URL"] ?? "http://localhost:3000";
+const PORT = process.env["PORT"] ?? 5000;
 
 app.use(
   cors({
-    origin: allowedOrigin,
-    methods: ["GET", "POST"],
-    allowedHeaders: ["Content-Type", "x-api-key", "Authorization"],
+    origin: process.env["CORS_ORIGIN"] ?? "http://localhost:3000",
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
   }),
 );
 
-// ── Body parsing ──────────────────────────────────────────────────────────────
 app.use(express.json());
-
-// ── Static file serving ───────────────────────────────────────────────────────
-// Uploaded attachments are served at /uploads/notices/<filename>
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
-// ── Routes ────────────────────────────────────────────────────────────────────
 app.get("/", (_req, res) => {
   res.json({ status: "ok", message: "Backend is running" });
 });
 
 app.use("/", noticesRouter);
+app.use("/api/auth", authRouter);
+app.use("/api/admins", adminsRouter);
 
-// ── Start ─────────────────────────────────────────────────────────────────────
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
+});
+
+connectDB().catch((err) => {
+  console.warn("MongoDB not connected — admin features unavailable:", (err as Error).message);
 });

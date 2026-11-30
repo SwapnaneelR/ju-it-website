@@ -1,12 +1,12 @@
 node_modules/
 dist/
 
-# SQLite database files — generated at runtime, never commit
+# SQLite — generated at runtime
 *.db
 *.db-shm
 *.db-wal
 
-# Uploaded files — stored locally, use object storage in production
+# Uploaded files — use object storage in production
 uploads/
 
 # Environment secrets

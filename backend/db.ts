@@ -6,7 +6,6 @@ const DB_PATH =
 
 export const db = new DatabaseSync(DB_PATH);
 
-// WAL mode + foreign keys via standard PRAGMA SQL
 db.exec("PRAGMA journal_mode = WAL");
 db.exec("PRAGMA foreign_keys = ON");
 

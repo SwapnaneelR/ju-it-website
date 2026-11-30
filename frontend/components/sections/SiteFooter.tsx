@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import type { SocialIconName } from "@/components/ui/SocialIcon";
+import { CurrentYear } from "@/components/ui/CurrentYear";
 
 const eyebrow = "Send us a mail";
 const email = "department@example.edu";
@@ -73,6 +75,19 @@ export function SiteFooter() {
               </li>
             ))}
           </ul>
+        </div>
+
+        {/* Bottom bar */}
+        <div className="mt-10 flex items-center justify-between border-t border-black/10 pt-6">
+          <p className="text-[0.68rem] font-light tracking-wider text-ink-muted uppercase">
+            © <CurrentYear /> Department of Information Technology, Jadavpur University
+          </p>
+          <Link
+            href="/admin"
+            className="text-[0.65rem] font-light tracking-widest text-ink-muted/40 uppercase transition-colors hover:text-ink-muted"
+          >
+            Admin
+          </Link>
         </div>
       </div>
     </footer>

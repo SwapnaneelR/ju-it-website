@@ -4,7 +4,7 @@ import { useState, useRef } from "react";
 import { CheckCircle, AlertCircle, Upload, X, FileText, Image as ImageIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-const API_BASE = (process.env["NEXT_PUBLIC_API_URL"] ?? "http://localhost:3001").replace(/\/$/, "");
+const API_BASE = (process.env["NEXT_PUBLIC_API_URL"] ?? "http://localhost:5000").replace(/\/$/, "");
 
 const CATEGORIES = ["General", "Examination", "Placement", "Internship", "Academic", "Holiday", "Events"] as const;
 
