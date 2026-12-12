@@ -1,14 +1,26 @@
-import "dotenv/config";
-import mongoose from "mongoose";
-import { Admin } from "../models/Admin";
+import { connectDB, disconnectDB } from "../src/config/db";
+import { Admin } from "../src/models/Admin";
 
-async function main() {
-  await mongoose.connect(process.env.MONGODB_URI!);
-  const r = await Admin.updateMany({ status: { $exists: false } }, { status: "approved" });
-  const r2 = await Admin.updateOne({ email: "test@ju.edu" }, { status: "approved" });
-  console.log("fixed missing status:", r.modifiedCount);
-  console.log("fixed testsuper:", r2.modifiedCount);
-  await mongoose.disconnect();
+async function main(): Promise<void> {
+  await connectDB();
+  try {
+    const missing = await Admin.updateMany(
+      { status: { $exists: false } },
+      { status: "approved" },
+    );
+    const testAdmin = await Admin.updateOne(
+      { email: "test@ju.edu" },
+      { status: "approved" },
+    );
+
+    console.log("fixed missing status:", missing.modifiedCount);
+    console.log("fixed testsuper:", testAdmin.modifiedCount);
+  } finally {
+    await disconnectDB();
+  }
 }
 
-main();
+main().catch((err) => {
+  console.error(err instanceof Error ? err.message : err);
+  process.exit(1);
+});

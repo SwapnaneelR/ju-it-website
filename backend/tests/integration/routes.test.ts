@@ -1,0 +1,346 @@
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+} from "vitest";
+import mongoose from "mongoose";
+import request from "supertest";
+import { createApp } from "../../src/app";
+
+const testUri = process.env.TEST_MONGODB_URI ?? "";
+
+function deriveTestDbName(uri: string): string {
+  try {
+    const name = new URL(uri).pathname.replace(/^\//, "").trim();
+    return name ? `${name}_test` : "ju_it_test";
+  } catch {
+    return "ju_it_test";
+  }
+}
+
+// Integration tests connect to your configured MongoDB (set MONGODB_URI in
+// .env) using a separate `<db>_test` database. They skip when no URI is set.
+const describeDb = testUri ? describe : describe.skip;
+
+describeDb("integration routes", () => {
+  let app: ReturnType<typeof createApp>;
+
+  beforeAll(async () => {
+    await mongoose.connect(testUri, { dbName: deriveTestDbName(testUri) });
+    app = createApp();
+  });
+
+  afterAll(async () => {
+    if (mongoose.connection.readyState !== 0) {
+      await mongoose.connection.dropDatabase();
+      await mongoose.disconnect();
+    }
+  });
+
+  afterEach(async () => {
+    const { collections } = mongoose.connection;
+    await Promise.all(
+      Object.values(collections).map((collection) => collection.deleteMany({})),
+    );
+  });
+
+  const ROOT = {
+    username: "root",
+    email: "root@ju.edu",
+    password: "secret123",
+  };
+
+  async function registerSuperAdmin(): Promise<void> {
+    const res = await request(app).post("/api/auth/register").send(ROOT);
+    expect(res.status).toBe(201);
+  }
+
+  async function login(email: string, password = "secret123") {
+    return request(app).post("/api/auth/login").send({ email, password });
+  }
+
+  async function superToken(): Promise<string> {
+    await registerSuperAdmin();
+    const res = await login(ROOT.email);
+    expect(res.status).toBe(200);
+    return res.body.token as string;
+  }
+
+  function auth(token: string): string {
+    return `Bearer ${token}`;
+  }
+
+  describe("auth routes", () => {
+    it("reports setup required on an empty database", async () => {
+      const res = await request(app).get("/api/auth/setup-required");
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual({ required: true });
+    });
+
+    it("makes the first registration an approved super admin without the hash", async () => {
+      const res = await request(app).post("/api/auth/register").send(ROOT);
+      expect(res.status).toBe(201);
+      expect(res.body.admin.role).toBe("super_admin");
+      expect(res.body.admin.status).toBe("approved");
+      expect(res.body.admin).not.toHaveProperty("passwordHash");
+
+      const setup = await request(app).get("/api/auth/setup-required");
+      expect(setup.body).toEqual({ required: false });
+    });
+
+    it("rejects duplicate email or username with 409", async () => {
+      await registerSuperAdmin();
+      const res = await request(app)
+        .post("/api/auth/register")
+        .send({ ...ROOT, username: "root2" });
+      expect(res.status).toBe(409);
+      expect(res.body.success).toBe(false);
+    });
+
+    it("rejects an invalid registration payload with 400", async () => {
+      const res = await request(app)
+        .post("/api/auth/register")
+        .send({ username: "", email: "nope", password: "123" });
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+    });
+
+    it("logs in and returns the current admin without the hash", async () => {
+      await registerSuperAdmin();
+
+      const bad = await login(ROOT.email, "wrong-password");
+      expect(bad.status).toBe(401);
+
+      const ok = await login(ROOT.email);
+      expect(ok.status).toBe(200);
+      expect(typeof ok.body.token).toBe("string");
+      expect(ok.body.admin).not.toHaveProperty("passwordHash");
+
+      const me = await request(app)
+        .get("/api/auth/me")
+        .set("Authorization", auth(ok.body.token as string));
+      expect(me.status).toBe(200);
+      expect(me.body.admin.email).toBe(ROOT.email);
+    });
+
+    it("keeps the second registration pending and blocks its login", async () => {
+      await registerSuperAdmin();
+      const reg = await request(app)
+        .post("/api/auth/register")
+        .send({
+          username: "second",
+          email: "second@ju.edu",
+          password: "secret123",
+        });
+      expect(reg.status).toBe(201);
+      expect(reg.body.admin.status).toBe("pending");
+
+      const res = await login("second@ju.edu");
+      expect(res.status).toBe(403);
+    });
+
+    it("requires auth for /me", async () => {
+      const res = await request(app).get("/api/auth/me");
+      expect(res.status).toBe(401);
+    });
+  });
+
+  describe("notice routes", () => {
+    it("requires authentication to create a notice", async () => {
+      const res = await request(app).post("/addnotice").send({ title: "x" });
+      expect(res.status).toBe(401);
+    });
+
+    it("creates, lists, and fetches a published notice", async () => {
+      const token = await superToken();
+      const created = await request(app)
+        .post("/addnotice")
+        .set("Authorization", auth(token))
+        .send({
+          title: "Exam schedule",
+          description: "Final exams",
+          category: "Academics",
+          status: "published",
+          expiresAt: "never",
+        });
+
+      expect(created.status).toBe(201);
+      const id = created.body.data.id as string;
+      expect(id).toBeTruthy();
+      expect(created.body.data.created_by).toBeTruthy();
+
+      const listed = await request(app).get("/notices");
+      expect(listed.status).toBe(200);
+      expect(listed.body.success).toBe(true);
+      expect(listed.body.pagination.total).toBe(1);
+      expect(listed.body.data[0].id).toBe(id);
+
+      const single = await request(app).get(`/notices/${id}`);
+      expect(single.status).toBe(200);
+      expect(single.body.data.title).toBe("Exam schedule");
+    });
+
+    it("escapes regex metacharacters in search", async () => {
+      const token = await superToken();
+      await request(app)
+        .post("/addnotice")
+        .set("Authorization", auth(token))
+        .send({ title: "Fee notice", status: "published", expiresAt: "never" });
+
+      const res = await request(app).get("/notices").query({ search: ".*" });
+      expect(res.status).toBe(200);
+      expect(res.body.pagination.total).toBe(0);
+    });
+
+    it("rejects invalid pagination and invalid expiry", async () => {
+      const token = await superToken();
+
+      const badLimit = await request(app).get("/notices").query({ limit: 999 });
+      expect(badLimit.status).toBe(400);
+
+      const badExpiry = await request(app)
+        .post("/addnotice")
+        .set("Authorization", auth(token))
+        .send({ title: "Bad expiry", expiresAt: "not-a-date" });
+      expect(badExpiry.status).toBe(400);
+    });
+
+    it("lists archived notices only for authenticated users", async () => {
+      const token = await superToken();
+      await request(app)
+        .post("/addnotice")
+        .set("Authorization", auth(token))
+        .send({ title: "Old", status: "archived", expiresAt: "never" });
+
+      const unauth = await request(app).get("/notices/archive");
+      expect(unauth.status).toBe(401);
+
+      const res = await request(app)
+        .get("/notices/archive")
+        .set("Authorization", auth(token));
+      expect(res.status).toBe(200);
+      expect(res.body.pagination.total).toBe(1);
+    });
+
+    it("returns 404 for invalid or missing notice ids", async () => {
+      const invalid = await request(app).get("/notices/not-an-id");
+      expect(invalid.status).toBe(404);
+
+      const missingId = new mongoose.Types.ObjectId().toString();
+      const missing = await request(app).get(`/notices/${missingId}`);
+      expect(missing.status).toBe(404);
+    });
+  });
+
+  describe("admin routes", () => {
+    it("requires authentication", async () => {
+      const res = await request(app).get("/api/admins");
+      expect(res.status).toBe(401);
+    });
+
+    it("forbids non-super-admin tokens", async () => {
+      const token = await superToken();
+      const created = await request(app)
+        .post("/api/admins")
+        .set("Authorization", auth(token))
+        .send({ username: "mod", email: "mod@ju.edu", password: "secret123" });
+      expect(created.status).toBe(201);
+
+      const modLogin = await login("mod@ju.edu");
+      expect(modLogin.status).toBe(200);
+
+      const res = await request(app)
+        .get("/api/admins")
+        .set("Authorization", auth(modLogin.body.token as string));
+      expect(res.status).toBe(403);
+    });
+
+    it("lists pending registrations, approves one, and rejects another", async () => {
+      const token = await superToken();
+
+      await request(app)
+        .post("/api/auth/register")
+        .send({
+          username: "pending1",
+          email: "p1@ju.edu",
+          password: "secret123",
+        });
+      const pending = await request(app)
+        .get("/api/admins/pending")
+        .set("Authorization", auth(token));
+      expect(pending.status).toBe(200);
+      expect(pending.body.admins).toHaveLength(1);
+
+      const approveId = pending.body.admins[0]._id as string;
+      const approved = await request(app)
+        .post(`/api/admins/${approveId}/approve`)
+        .set("Authorization", auth(token));
+      expect(approved.status).toBe(200);
+      expect(approved.body.admin.status).toBe("approved");
+
+      const nowApproved = await login("p1@ju.edu");
+      expect(nowApproved.status).toBe(200);
+
+      await request(app)
+        .post("/api/auth/register")
+        .send({
+          username: "pending2",
+          email: "p2@ju.edu",
+          password: "secret123",
+        });
+      const pending2 = await request(app)
+        .get("/api/admins/pending")
+        .set("Authorization", auth(token));
+      const rejectId = pending2.body.admins[0]._id as string;
+      const rejected = await request(app)
+        .delete(`/api/admins/${rejectId}/reject`)
+        .set("Authorization", auth(token));
+      expect(rejected.status).toBe(200);
+      expect(rejected.body.message).toMatch(/rejected/i);
+    });
+
+    it("validates object ids and prevents self-deletion", async () => {
+      const token = await superToken();
+
+      const invalid = await request(app)
+        .delete("/api/admins/not-an-id")
+        .set("Authorization", auth(token));
+      expect(invalid.status).toBe(400);
+
+      const me = await request(app)
+        .get("/api/auth/me")
+        .set("Authorization", auth(token));
+      const selfId = me.body.admin._id as string;
+      const self = await request(app)
+        .delete(`/api/admins/${selfId}`)
+        .set("Authorization", auth(token));
+      expect(self.status).toBe(400);
+    });
+
+    it("creates and updates an admin, rejecting conflicts", async () => {
+      const token = await superToken();
+      const created = await request(app)
+        .post("/api/admins")
+        .set("Authorization", auth(token))
+        .send({ username: "ops", email: "ops@ju.edu", password: "secret123" });
+      expect(created.status).toBe(201);
+      const id = created.body.admin._id as string;
+
+      const updated = await request(app)
+        .put(`/api/admins/${id}`)
+        .set("Authorization", auth(token))
+        .send({ username: "ops2" });
+      expect(updated.status).toBe(200);
+      expect(updated.body.admin.username).toBe("ops2");
+
+      const conflict = await request(app)
+        .put(`/api/admins/${id}`)
+        .set("Authorization", auth(token))
+        .send({ email: ROOT.email });
+      expect(conflict.status).toBe(409);
+    });
+  });
+});
