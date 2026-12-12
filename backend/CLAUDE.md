@@ -1,0 +1,225 @@
+# Backend Agent Guide
+
+Express 5 + Mongoose 9 API for the JU IT website. This file documents the
+architectural decisions behind the backend layout so future changes stay
+consistent.
+
+## Commands
+
+Create `backend/.env` from `backend/.env.example` before running. `env.ts`
+exits at startup if required variables are missing.
+
+Run from `backend/`:
+
+```bash
+npm run dev        # tsx watch src/server.ts on PORT (default 5000)
+npm run build      # tsc -> dist/
+npm run start      # node dist/server.js
+npm run typecheck  # tsc --noEmit
+npm test           # vitest run (unit + integration)
+npm run test:watch # vitest in watch mode
+npm run fix-status # tsx scripts/fix-status.ts (one-off data repair)
+```
+
+## Folder Structure
+
+```text
+backend/
+├── src/
+│   ├── config/
+│   │   ├── env.ts              # Zod-validated environment, fail-fast at startup
+│   │   └── db.ts               # connectDB / disconnectDB
+│   ├── models/
+│   │   ├── Admin.ts            # Admin schema/model + toPublicAdmin mapper
+│   │   └── Notice.ts           # Notice schema/model + NOTICE_STATUSES
+│   ├── services/               # Business + data layer (no req/res)
+│   │   ├── auth.service.ts     # hashing, JWT sign/verify, register/login
+│   │   ├── admin.service.ts    # admin CRUD, approval/rejection
+│   │   └── notice.service.ts   # queries, pagination, expiry, DTO mapping
+│   ├── routes/                 # HTTP layer only
+│   │   ├── auth.routes.ts
+│   │   ├── admin.routes.ts
+│   │   └── notice.routes.ts
+│   ├── validators/             # Zod request schemas + inferred types
+│   ├── middleware/
+│   │   ├── auth.middleware.ts      # authenticate, requireSuperAdmin
+│   │   ├── upload.middleware.ts    # Multer + error-normalizing wrapper
+│   │   ├── validate.middleware.ts  # validateBody/validateQuery/ObjectId
+│   │   └── error.middleware.ts     # AppError + global JSON error handler
+│   ├── utils/
+│   │   ├── pagination.ts
+│   │   ├── file.ts             # UPLOADS_DIR, ensureDir, safeDeleteFile
+│   │   └── regex.ts            # escapeRegex
+│   ├── app.ts                  # createApp() factory, no DB/listen
+│   └── server.ts               # bootstrap: env, dirs, DB, HTTP, shutdown
+├── scripts/fix-status.ts
+├── tests/
+│   ├── unit/                   # validators, utils, auth service
+│   └── integration/            # supertest against <db>_test from MONGODB_URI
+├── vitest.config.mts           # sets test env vars, node environment
+├── package.json
+└── tsconfig.json
+```
+
+## Key Decisions
+
+### Two layers: routes + services (no controllers)
+
+`routes/*.routes.ts` are thin HTTP handlers: attach middleware, read
+`req.body`/`params`/`query`, call a service, send JSON. All business rules,
+validation-independent logic, and Mongoose queries live in
+`services/*.service.ts`. Services never touch `req`/`res`, so they are
+testable without a live Express server. A separate controller layer would
+add indirection without value at this size.
+
+### `app.ts` vs `server.ts`
+
+`createApp()` builds and returns the Express app only. `server.ts` owns
+side effects: env validation, upload directory creation, DB connection,
+`listen`, and graceful shutdown on `SIGINT`/`SIGTERM`. Integration tests can
+import `createApp()` directly (as the integration tests do with `supertest`)
+without binding a port.
+
+### Centralized, fail-fast config
+
+`src/config/env.ts` validates `process.env` with Zod and calls
+`process.exit(1)` on invalid/missing values. `JWT_SECRET` and `MONGODB_URI`
+are required; there are no silent fallbacks. Always import `env` instead of
+reading `process.env` in application code. `dotenv/config` is imported by
+`env.ts`, so any entrypoint that imports it loads `.env` automatically.
+
+### Errors and responses
+
+- Throw `AppError(statusCode, message)` from services/routes.
+- `error.middleware.ts` exposes `errorHandler` (registered last in
+  `app.ts`) and `notFoundHandler` (registered after all routes).
+- Express 5 forwards rejected async handlers to the error middleware, so
+  handlers may throw directly.
+- Error responses are `{ success: false, error }`. Success shapes are
+  preserved per-existing endpoints for frontend compatibility:
+  - notices: `{ success: true, data, pagination }`
+  - auth: `{ required }`, `{ token, admin }`, `{ admin, message }`
+  - admins: `{ admins }`, `{ admin }`, `{ message }`
+
+### Route prefixes are unchanged
+
+Notices stay mounted at `/` (`/notices`, `/addnotice`, `/notices/archive`,
+`/notices/:id`); auth at `/api/auth`; admins at `/api/admins`. The refactor
+deliberately did **not** move notices under `/api/notices` because that is a
+breaking change for the frontend. Coordinate both packages before changing
+URLs or response shapes.
+
+### Auth
+
+JWT signing/verification lives in `auth.service.ts`; the middleware only
+handles HTTP auth. `signToken` issues an 8h token with `{ id, role }`;
+`verifyToken` validates the decoded payload shape before trusting it. Use
+`getAuthPayload(req)` instead of `req.admin!` to narrow the authenticated
+payload without non-null assertions.
+
+### Models
+
+- `Admin.passwordHash` uses `select: false`; select it explicitly with
+  `.select("+passwordHash")` only during login. Use `toPublicAdmin()` (and
+  the `toJSON` transform) to strip it — never serialize a raw admin doc.
+- `Notice.status` and `NoticeStatus` come from `NOTICE_STATUSES` in
+  `models/Notice.ts`; validators and services import that single source.
+- `Notice.created_by` is an `ObjectId` with `ref: "Admin"`.
+- `createdAt`/`updatedAt` are typed on the interfaces (timestamps enabled).
+
+### Validation
+
+Request validation uses Zod schemas in `validators/`. Use
+`validateBody(schema)` and `validateQuery(schema)` middleware; query results
+are available via `res.locals.query`. Most query/body values from
+`multipart/form-data` are strings, so `createNoticeSchema` validates strings
+and the service parses expiry/pin flags. On validation failure of
+`POST /addnotice`, the already-uploaded file is deleted to avoid orphans.
+
+### Uploads
+
+Multer config lives in `upload.middleware.ts` and exports
+`uploadNoticeAttachment`, a wrapper that converts `MulterError`/filter
+errors into `AppError`. The uploads directory is created in `server.ts` via
+`ensureDir(UPLOADS_DIR)`, not at module import time. Allowed: PDF/JPG/PNG up
+to `MAX_FILE_SIZE_MB`.
+
+### Security fixes applied
+
+- `POST /addnotice` requires `authenticate` before the upload middleware.
+- Notice search escapes regex metacharacters via `escapeRegex`.
+- Admin `:id` routes validate ObjectId via `validateObjectId` (400, not 500).
+- Duplicate-key errors map to 409 in the global handler.
+
+### Known trade-off: first-user race
+
+`registerAdmin` checks `countDocuments() === 0` to decide the first
+super_admin. Two simultaneous registrations on an empty DB could both pass;
+the duplicate unique index on email/username guards the common case, and
+duplicate-key errors surface as 409. A unique partial index on
+`role: "super_admin"` was intentionally avoided because it would prevent
+promoting additional super admins via `PUT /api/admins/:id`.
+
+## Deployment: Vercel serverless + MongoDB Atlas
+
+The backend deploys to Vercel as serverless functions; MongoDB Atlas hosts
+both dev and prod. `MONGODB_URI` and `JWT_SECRET` are provided per
+environment via Vercel env vars (never commit them).
+
+### Hard constraints
+
+- **Read-only filesystem.** Only ephemeral `/tmp` is writable and it is not
+  shared between invocations. Do not persist files to disk.
+- **No `app.listen` in production.** `src/server.ts` is local dev only.
+  Production must export the Express app (`createApp()`) through a Vercel
+  serverless entrypoint. This is why `app.ts` is side-effect free.
+- **Reuse the Mongo connection.** Cold starts must not open a new Atlas
+  connection each time; cache a global connection promise in
+  `src/config/db.ts` before relying on this in production.
+- **Body/time limits.** Vercel limits request bodies (~4.5 MB) and function
+  duration. Keep handlers fast and stream or reject large uploads.
+- **No background work.** No in-process cron, timers, or long jobs; use
+  Vercel Cron or a separate worker.
+
+### Current code is NOT serverless-ready for uploads
+
+The following pieces assume a persistent local disk and must change before
+deploying file uploads:
+
+- `src/middleware/upload.middleware.ts` uses `multer.diskStorage`.
+- `src/utils/file.ts` defines `UPLOADS_DIR`, `ensureDir`, and
+  `safeDeleteFile` against `process.cwd()`.
+- `src/app.ts` serves `/uploads` via `express.static`.
+- `src/services/notice.service.ts` prefixes stored filenames with
+  `ATTACHMENT_BASE_URL/uploads/notices/`.
+
+Recommended replacement: use `multer.memoryStorage`, upload the buffer to an
+object store (Vercel Blob, S3, Cloudinary, etc.), store the absolute public
+URL in `Notice.attachment_url`, and drop the static `/uploads` route and the
+`/uploads/notices/` prefixing. Derive `attachment_type` from the MIME type as
+today. Deleting a notice must delete the object from storage, not a local
+file.
+
+## Tests
+
+- `tests/unit/` covers validators, utils, and JWT/password helpers. No DB.
+- `tests/integration/routes.test.ts` boots `createApp()` and exercises the
+  HTTP layer with `supertest`, including auth, admin, and notice flows.
+- Integration tests use the `MONGODB_URI` from `.env` (e.g. Atlas), but
+  connect with `dbName: "<original>_test"`, so they never touch your dev
+  data. They are skipped when no `MONGODB_URI` is set.
+- The test suite drops and recreates the `<db>_test` database, not the
+  source database. Do not point `MONGODB_URI` at production.
+- `vitest.config.mts` injects test env vars (`JWT_SECRET`, etc.) so
+  `src/config/env.ts` validates. To run integration tests, set
+  `MONGODB_URI` in `.env` (or the shell) before `npm test`.
+
+## Adding a New Endpoint
+
+1. Add/extend the Mongoose model in `models/`.
+2. Add a Zod schema + inferred type in `validators/`.
+3. Add business logic to the matching `services/*.service.ts` (throw
+   `AppError` for expected failures).
+4. Add a thin handler in `routes/*.routes.ts` using the appropriate
+   middleware.
+5. Run `npm run typecheck` and `npm run build`.

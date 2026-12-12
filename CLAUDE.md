@@ -9,6 +9,30 @@ Monorepo with two independent packages — each has its own `node_modules` and `
 - `frontend/` — Next.js 16 app (React 19, Tailwind CSS 4, TypeScript 5)
 - `backend/` — Express 5 API server (TypeScript 7, tsx)
 
+## Deployment (Vercel serverless + MongoDB Atlas)
+
+Both `frontend/` and `backend/` deploy to Vercel as serverless. MongoDB
+Atlas hosts both dev and prod databases; the owner supplies `MONGODB_URI`
+per environment. Treat these as hard constraints for all future changes.
+
+- **No persistent local filesystem.** Serverless functions are read-only
+  except ephemeral `/tmp`. Never write or serve files from disk. Store
+  uploads in object storage (Vercel Blob, S3, Cloudinary, etc.) and save the
+  public URL in MongoDB.
+- **No long-lived server process in production.** `backend/src/server.ts`
+  (`app.listen`) is local-development only. Production must call
+  `createApp()` through a Vercel serverless handler.
+- **Reuse the DB connection** across invocations (cached global promise) so
+  cold starts do not exhaust Atlas connections.
+- **Function limits.** Vercel caps request/response body size (~4.5 MB by
+  default) and execution time. Reject or stream oversized uploads; avoid
+  heavy synchronous work.
+- **No in-process background jobs or cron.** Use Vercel Cron or a separate
+  worker.
+- **Secrets via Vercel env vars**, scoped per environment. Never commit
+  `.env`; only `NEXT_PUBLIC_*` values reach the browser.
+- **CORS** must allow the deployed frontend origin.
+
 ## Commands
 
 All commands run from their respective subdirectory.
@@ -24,10 +48,13 @@ npm run lint     # ESLint (next/core-web-vitals + next/typescript)
 ### Backend (`cd backend`)
 
 ```bash
-npm run dev      # tsx watch main.ts — hot-reload on :3001
-npm run build    # tsc → dist/
-npm start        # node dist/main.js
+npm run dev        # tsx watch src/server.ts — hot-reload (PORT, default 5000)
+npm run build      # tsc → dist/
+npm start          # node dist/server.js
+npm run typecheck  # tsc --noEmit
 ```
+
+See `backend/CLAUDE.md` for the full backend architecture guide.
 
 ## Architecture
 
@@ -43,8 +70,8 @@ Tailwind CSS 4 is wired through the Turbopack loader in `next.config.ts` — do 
 
 ### Backend
 
-Single entrypoint: `backend/main.ts`. Express app, JSON body parsing enabled by default.
+Source lives under `backend/src/`: `app.ts` exports `createApp()` (no DB/listen) and `server.ts` bootstraps env, DB, and HTTP. Layered as `routes/` (HTTP) + `services/` (business/data) + `models/`, `validators/`, `middleware/`, `utils/`. `tsconfig.json` sets `rootDir: "src"` and only compiles `src/`.
 
-`tsconfig.json` sets `rootDir: "src"` (for `tsc` builds) but `tsx` runs `main.ts` directly from the root — dev works fine; production build would require moving sources into `src/` or adjusting `rootDir`.
+See `backend/CLAUDE.md` for folder structure, conventions, and decisions.
 
 No shared code or types between frontend and backend yet.
