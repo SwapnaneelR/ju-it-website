@@ -1,0 +1,37 @@
+import express, { type Express } from "express";
+import cors from "cors";
+import path from "node:path";
+import { env } from "./config/env";
+import noticeRouter from "./routes/notice.routes";
+import authRouter from "./routes/auth.routes";
+import adminRouter from "./routes/admin.routes";
+import { errorHandler, notFoundHandler } from "./middleware/error.middleware";
+
+export function createApp(): Express {
+  const app = express();
+
+  app.use(
+    cors({
+      origin: env.CORS_ORIGIN,
+      methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+      allowedHeaders: ["Content-Type", "Authorization"],
+      credentials: true,
+    }),
+  );
+
+  app.use(express.json());
+  app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
+
+  app.get("/", (_req, res) => {
+    res.json({ status: "ok", message: "Backend is running" });
+  });
+
+  app.use("/", noticeRouter);
+  app.use("/api/auth", authRouter);
+  app.use("/api/admins", adminRouter);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
+  return app;
+}
