@@ -17,9 +17,9 @@
 
 ## Community Hubs (Navigation)
 - lib/logger.ts
-- cn
+- next
 - index.ts
-- dependencies
+- frontend/package.json
 - admin/alumni/page.tsx
 - devDependencies
 - AppError
@@ -36,7 +36,21 @@
 - frontend/package.json
 - alumni.service.ts
 - scripts
+- app.ts
+- lucide-react
+- event.service.ts
+- @testing-library/react
+- AppError
+- admin.routes.ts
+- ManageNotices.tsx
+- contact.routes.ts
+- NoticeBoard.tsx
+- devDependencies
+- Achievements.tsx
+- cn
 - dependencies
+- validate.middleware.ts
+- ManageMessages
 - eslint.config.mjs
 - scripts
 - ref_vitest
@@ -87,17 +101,17 @@
 
 ## Communities (42 total, 9 thin omitted)
 
-### Community 1 - "cn"
-Cohesion: 0.06
-Nodes (44): PublicLayout(), AdminNoticeForm(), save(), dateFormatter, ACCEPT, AttachmentInput(), Preview(), NoticeCategory (+36 more)
+### Community 1 - "next"
+Cohesion: 0.05
+Nodes (27): body, heading, metadata, metadata, metadata, PublicLayout(), SiteFooter(), socialHoverClasses (+19 more)
 
 ### Community 2 - "index.ts"
 Cohesion: 0.08
 Nodes (44): AlumniFallback(), AlumniPage(), metadata, Result, dateFormatter, Result, TABS, AlumniBrowser() (+36 more)
 
-### Community 3 - "dependencies"
+### Community 3 - "frontend/package.json"
 Cohesion: 0.20
-Nodes (10): dependencies, lenis@^1.3.29, lucide-react@^1.84.0, next@16.4.6, react@19.3.0, react-dom@19.3.0, react-icons@^5.7.0, lenis (+2 more)
+Nodes (9): @tailwindcss/turbopack@4.3.3, @types/node@^22.20.8, typescript@^5, @types/node, typescript, name, private, version (+1 more)
 
 ### Community 4 - "admin/alumni/page.tsx"
 Cohesion: 0.16
@@ -128,8 +142,8 @@ Cohesion: 0.06
 Nodes (69): main(), copy(), main(), main(), createApp(), connectDB(), disconnectDB(), env (+61 more)
 
 ### Community 11 - "routes.test.ts"
-Cohesion: 0.23
-Nodes (9): DriveFile, AlumniRow, auth(), createAlum(), drive, login(), postNotice(), registerSuperAdmin() (+1 more)
+Cohesion: 0.22
+Nodes (10): DriveFile, add(), AlumniRow, auth(), createAlum(), drive, login(), postNotice() (+2 more)
 
 ### Community 12 - "devDependencies"
 Cohesion: 0.15
@@ -139,9 +153,9 @@ Nodes (13): devDependencies, jsdom@^31.3.0, tailwindcss@4.3.3, @testing-library/
 Cohesion: 0.11
 Nodes (28): Event, EVENT_CATEGORIES, EVENT_STATUSES, EventCategory, eventSchema, EventStatus, IEvent, buildPagination() (+20 more)
 
-### Community 14 - "drive-setup.ts"
-Cohesion: 0.29
-Nodes (5): createFolder(), main(), openBrowser(), saveToEnv(), waitForCode()
+### Community 14 - "AdminNoticeForm.tsx"
+Cohesion: 0.19
+Nodes (15): AdminNoticeForm(), save(), dateFormatter, ACCEPT, AttachmentInput(), Preview(), ATTACHMENT_MAX_MB, ATTACHMENT_TYPES (+7 more)
 
 ### Community 15 - "extramural/page.tsx"
 Cohesion: 0.05
@@ -167,13 +181,29 @@ Nodes (7): scripts, build, dev, lint, start, test, test:watch
 Cohesion: 0.13
 Nodes (14): dependencies, bcryptjs@^3.0.3, cors@^2.8.6, dotenv@^18.0.10, express@^5.3.0, jsonwebtoken@^9.0.3, mongoose@^9.13.1, nodemailer@^10.6.6 (+6 more)
 
-### Community 21 - "eslint.config.mjs"
-Cohesion: 0.33
-Nodes (5): eslintConfig, eslint@^9, eslint-config-next@16.4.6, eslint, eslint-config-next
+### Community 21 - "lucide-react"
+Cohesion: 0.10
+Nodes (22): AdminSetupPage(), Field(), API_BASE, ContactPage(), AdminEventForm(), EVENT_STATUSES, CATEGORY_FILTERS, CategoryFilter (+14 more)
 
-### Community 22 - "scripts"
+### Community 22 - "event.service.ts"
+Cohesion: 0.12
+Nodes (26): Event, EVENT_CATEGORIES, EVENT_STATUSES, EventCategory, eventSchema, EventStatus, IEvent, buildPagination() (+18 more)
+
+### Community 24 - "@testing-library/react"
+Cohesion: 0.40
+Nodes (4): @testing-library/jest-dom@^8.0.0, @testing-library/react@^16.3.3, @testing-library/jest-dom, @testing-library/react
+
+### Community 25 - "AppError"
+Cohesion: 0.15
+Nodes (22): bcryptjs@^3.0.3, jsonwebtoken@^9.0.3, authenticate(), Express, Request, getAuthPayload(), requireSuperAdmin(), AppError (+14 more)
+
+### Community 26 - "admin.routes.ts"
 Cohesion: 0.18
-Nodes (11): scripts, build, dev, drive:check, drive:migrate, drive:setup, fix-status, start (+3 more)
+Nodes (18): Admin, adminSchema, AdminStatus, IAdmin, toPublicAdmin(), approveAdmin(), createAdmin(), deleteAdmin() (+10 more)
+
+### Community 27 - "ManageNotices.tsx"
+Cohesion: 0.17
+Nodes (18): dateFormatter, fmt(), ManageNotices(), act(), reload(), togglePin(), Result, TABS (+10 more)
 
 ### Community 24 - "ref_vitest"
 Cohesion: 0.40

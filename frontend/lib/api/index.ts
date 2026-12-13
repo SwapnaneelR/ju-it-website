@@ -27,7 +27,14 @@ export type {
 } from "./alumni";
 export { alumniApi } from "./alumni";
 
+export type { Program, CurriculumEntry, CurriculumInput } from "./curriculum";
+export { curriculumApi } from "./curriculum";
+export type { VideoLecture, VideoInput } from "./videos";
+export { videosApi } from "./videos";
+
 import { authApi, adminsApi } from "./admins";
+import { curriculumApi } from "./curriculum";
+import { videosApi } from "./videos";
 import { eventsApi } from "./events";
 import { noticesApi } from "./notices";
 import { alumniApi } from "./alumni";
@@ -38,6 +45,8 @@ export { contactApi } from "./contact";
 
 export const api = {
   auth: authApi,
+  curriculum: curriculumApi,
+  videos: videosApi,
   admins: adminsApi,
   events: eventsApi,
   notices: noticesApi,

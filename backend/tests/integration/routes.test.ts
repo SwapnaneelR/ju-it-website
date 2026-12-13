@@ -196,6 +196,130 @@ describeDb("integration routes", () => {
     });
   });
 
+  describe("curriculum routes", () => {
+    const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+    function add(token: string, body: Record<string, unknown>) {
+      return request(app).post("/api/curriculum").set("Authorization", auth(token)).send(body);
+    }
+
+    it("requires a login to change anything, but not to read", async () => {
+      expect((await request(app).post("/api/curriculum").send({})).status).toBe(401);
+      const res = await request(app).get("/api/curriculum");
+      expect(res.status).toBe(200);
+      expect(res.body.data).toEqual([]);
+    });
+
+    it("lists UG first, newest years first, with download links", async () => {
+      const token = await superToken();
+      await add(token, { program: "PG", years: "2019-2021" });
+      await add(token, { program: "UG", years: "2014-2019" });
+      const syllabusFileId = uploaded();
+      const made = await add(token, { program: "UG", years: "2019-2024", syllabusFileId });
+      expect(made.status).toBe(201);
+      expect(drive.shared.has(syllabusFileId)).toBe(true);
+
+      const { data } = (await request(app).get("/api/curriculum")).body;
+      expect(data.map((r: { program: string; years: string }) => `${r.program} ${r.years}`)).toEqual([
+        "UG 2019–2024",
+        "UG 2014–2019",
+        "PG 2019–2021",
+      ]);
+      expect(data[0].syllabus_url).toContain(syllabusFileId);
+      expect(data[0].curriculum_url).toBeNull();
+    });
+
+    it("rejects a repeated year range and trashes its upload", async () => {
+      const token = await superToken();
+      await add(token, { program: "UG", years: "2019-2024" });
+      const syllabusFileId = uploaded();
+      const res = await add(token, { program: "UG", years: "2019–2024", syllabusFileId });
+      expect(res.status).toBe(409);
+      expect(drive.files.get(syllabusFileId)?.trashed).toBe(true);
+    });
+
+    it("accepts PDF and Word only", async () => {
+      const token = await superToken();
+      const image = uploaded({ mimeType: "image/png" });
+      expect((await add(token, { program: "UG", years: "2019-2024", syllabusFileId: image })).status).toBe(400);
+      const word = uploaded({ mimeType: DOCX });
+      expect((await add(token, { program: "UG", years: "2019-2024", syllabusFileId: word })).status).toBe(201);
+    });
+
+    it("trashes files that are replaced, removed or deleted", async () => {
+      const token = await superToken();
+      const first = uploaded();
+      const curriculum = uploaded();
+      const made = await add(token, {
+        program: "UG",
+        years: "2019-2024",
+        syllabusFileId: first,
+        curriculumFileId: curriculum,
+      });
+      const url = `/api/curriculum/${made.body.data.id}`;
+
+      const second = uploaded();
+      const changed = await request(app)
+        .put(url)
+        .set("Authorization", auth(token))
+        .send({ syllabusFileId: second, curriculumFileId: null });
+      expect(changed.status).toBe(200);
+      expect(changed.body.data.curriculum_url).toBeNull();
+      expect(drive.files.get(first)?.trashed).toBe(true);
+      expect(drive.files.get(curriculum)?.trashed).toBe(true);
+
+      await request(app).delete(url).set("Authorization", auth(token));
+      expect(drive.files.get(second)?.trashed).toBe(true);
+    });
+
+    it("never trashes a syllabus because a notice request named it", async () => {
+      const token = await superToken();
+      const syllabusFileId = uploaded();
+      await add(token, { program: "UG", years: "2019-2024", syllabusFileId });
+      const res = await postNotice(token, { title: "Reuse" }, syllabusFileId);
+      expect(res.status).toBe(400);
+      expect(drive.files.get(syllabusFileId)?.trashed).toBe(false);
+    });
+  });
+
+  describe("video routes", () => {
+    const VIDEO = {
+      subject: "Web Technology",
+      title: "Session 1",
+      url: "https://youtu.be/abcdefghijk",
+      date: "2023-03-17",
+    };
+
+    it("requires a login to add a video", async () => {
+      expect((await request(app).post("/api/videos").send(VIDEO)).status).toBe(401);
+    });
+
+    it("adds, lists, edits and deletes a video", async () => {
+      const token = await superToken();
+      const made = await request(app).post("/api/videos").set("Authorization", auth(token)).send(VIDEO);
+      expect(made.status).toBe(201);
+      const url = `/api/videos/${made.body.data.id}`;
+
+      const changed = await request(app).put(url).set("Authorization", auth(token)).send({ date: "" });
+      expect(changed.body.data).toMatchObject({ title: "Session 1", date: null });
+
+      expect((await request(app).get("/api/videos")).body.data).toHaveLength(1);
+      await request(app).delete(url).set("Authorization", auth(token));
+      expect((await request(app).get("/api/videos")).body.data).toHaveLength(0);
+    });
+
+    it("rejects links it cannot play", async () => {
+      const token = await superToken();
+      for (const url of ["https://example.com/a.mp4", "javascript:alert(1)", "http://youtu.be/abcdefghijk"]) {
+        const res = await request(app)
+          .post("/api/videos")
+          .set("Authorization", auth(token))
+          .send({ ...VIDEO, url });
+        expect(res.status).toBe(400);
+      }
+    });
+  });
+
   describe("notice routes", () => {
     it("requires authentication to create a notice", async () => {
       const res = await request(app).post("/addnotice").send({ title: "x" });
