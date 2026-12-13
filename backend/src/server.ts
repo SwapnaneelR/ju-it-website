@@ -2,6 +2,7 @@ import { createApp } from "./app";
 import { env } from "./config/env";
 import { connectDB, disconnectDB } from "./config/db";
 import { ensureDir, UPLOADS_DIR } from "./utils/file";
+import logger from "./utils/logger";
 
 async function start(): Promise<void> {
   ensureDir(UPLOADS_DIR);
@@ -9,18 +10,17 @@ async function start(): Promise<void> {
 
   const app = createApp();
   const server = app.listen(env.PORT, () => {
-    console.log(`Server running on http://localhost:${env.PORT}`);
+    logger.info(`Server running on http://localhost:${env.PORT}`);
   });
 
   const shutdown = (signal: NodeJS.Signals): void => {
-    console.log(`Received ${signal}. Shutting down gracefully…`);
+    logger.info(`Received ${signal}. Shutting down gracefully…`);
     server.close(() => {
       void disconnectDB()
         .catch((err) => {
-          console.error(
-            "Failed to disconnect MongoDB:",
-            err instanceof Error ? err.message : err,
-          );
+          logger.error("Failed to disconnect MongoDB", {
+            error: err instanceof Error ? err.message : err,
+          });
         })
         .finally(() => process.exit(0));
     });
@@ -31,9 +31,8 @@ async function start(): Promise<void> {
 }
 
 start().catch((err) => {
-  console.error(
-    "Failed to start server:",
-    err instanceof Error ? err.message : err,
-  );
+  logger.error("Failed to start server", {
+    error: err instanceof Error ? err.message : err,
+  });
   process.exit(1);
 });
