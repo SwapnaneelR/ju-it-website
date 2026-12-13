@@ -9,8 +9,8 @@ import type { AdminUser } from "@/lib/api";
 
 function NoticesContent({ user }: { user: AdminUser }) {
   return (
-    <div className="flex min-h-screen flex-col bg-bg pt-[var(--nav-h)] md:flex-row">
-      <div className="hidden md:block [&>aside]:h-[calc(100dvh-var(--nav-h))]">
+    <div className="flex min-h-screen flex-col bg-bg md:flex-row">
+      <div className="hidden md:block">
         <AdminSidebar user={user} />
       </div>
       {/* On phones the sidebar would fill the screen, so show a link back instead. */}

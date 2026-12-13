@@ -4,26 +4,8 @@ import { useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { api, type AdminNotice } from "@/lib/api";
+import { NOTICE_CATEGORIES, NOTICE_EXPIRY_OPTIONS, computeExpiresAt } from "@/config/notices";
 import { AttachmentInput } from "./AttachmentInput";
-
-const CATEGORIES = ["General", "Examination", "Placement", "Internship", "Academic", "Holiday", "Events"] as const;
-
-const EXPIRY_OPTIONS = [
-  { label: "7 days",  value: "7" },
-  { label: "15 days", value: "15" },
-  { label: "30 days", value: "30" },
-  { label: "90 days", value: "90" },
-  { label: "Custom",  value: "custom" },
-  { label: "Never",   value: "never" },
-] as const;
-
-function computeExpiresAt(option: string, customDate: string): string {
-  if (option === "never") return "never";
-  if (option === "custom") return customDate;
-  const d = new Date();
-  d.setDate(d.getDate() + parseInt(option, 10));
-  return d.toISOString();
-}
 
 const dateFormatter = new Intl.DateTimeFormat("en-GB", {
   day: "2-digit",
@@ -59,8 +41,8 @@ export function AdminNoticeForm({
 
   const hasAttachment = !!file || !!notice?.attachment_url;
   const expiryOptions = canKeepExpiry
-    ? [{ label: "Keep current", value: "keep" }, ...EXPIRY_OPTIONS]
-    : EXPIRY_OPTIONS;
+    ? [{ label: "Keep current", value: "keep" }, ...NOTICE_EXPIRY_OPTIONS]
+    : NOTICE_EXPIRY_OPTIONS;
 
   async function save(status: "published" | "draft") {
     if (!title.trim()) return setError("Please add a title.");
@@ -136,7 +118,7 @@ export function AdminNoticeForm({
         <div>
           <label className={labelClass} htmlFor="n-category">Category</label>
           <select id="n-category" value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass}>
-            {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            {NOTICE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </div>
 

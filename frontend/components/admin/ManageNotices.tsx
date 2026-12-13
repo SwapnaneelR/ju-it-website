@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Paperclip, Pencil, Pin, PinOff, Plus, Search, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
-import { AttachmentModal } from "@/components/pages/notices/NoticeCard";
+import { AttachmentModal } from "@/components/features/notices/NoticeCard";
 import { api, type AdminNotice, type ManageTab, type PaginationMeta } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { AdminNoticeForm } from "./AdminNoticeForm";

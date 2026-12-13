@@ -5,6 +5,7 @@ import { env } from "./config/env";
 import noticeRouter from "./routes/notice.routes";
 import authRouter from "./routes/auth.routes";
 import adminRouter from "./routes/admin.routes";
+import eventRouter from "./routes/event.routes";
 import { errorHandler, notFoundHandler } from "./middleware/error.middleware";
 
 export function createApp(): Express {
@@ -29,6 +30,7 @@ export function createApp(): Express {
   app.use("/", noticeRouter);
   app.use("/api/auth", authRouter);
   app.use("/api/admins", adminRouter);
+  app.use("/api/events", eventRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
