@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 import { Logo } from "@/components/ui/Logo";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import { useUI } from "@/components/ui/UIProvider";
+import { CurriculumMenu, MobileCurriculumMenu } from "@/components/layout/CurriculumMenu";
 import { SITE_EMAIL, SITE_SOCIALS } from "@/config/site";
 
 const focusableSelector =
@@ -198,7 +199,7 @@ export function SiteNav() {
         </div>
         <nav
           aria-label="Primary"
-          className="pointer-events-auto relative hidden items-center gap-[clamp(2rem,7vw,7rem)] lg:flex"
+          className="pointer-events-auto relative hidden items-center gap-[clamp(1.25rem,calc(9vw-4.5rem),5rem)] lg:flex"
         >
           <Link
             href={navItems[0].href}
@@ -296,6 +297,8 @@ export function SiteNav() {
               </div>
             )}
           </div>
+
+          <CurriculumMenu />
 
           <div
             ref={eventsRef}
@@ -495,6 +498,8 @@ export function SiteNav() {
                   </ul>
                 )}
               </li>
+
+              <MobileCurriculumMenu rowClass={mobileNavLinkClass} onNavigate={handleCloseMenu} />
 
               <li className="border-b border-line">
                 <button

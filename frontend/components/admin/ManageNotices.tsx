@@ -103,9 +103,8 @@ export function ManageNotices() {
   }
 
   function togglePin(notice: AdminNotice) {
-    const form = new FormData();
-    form.append("isPinned", String(!notice.is_pinned));
-    void act(notice, () => api.notices.update(notice.id, form), notice.is_pinned ? "Notice unpinned." : "Notice pinned.");
+    const input = { isPinned: String(!notice.is_pinned) };
+    void act(notice, () => api.notices.update(notice.id, input), notice.is_pinned ? "Notice unpinned." : "Notice pinned.");
   }
 
   if (editing) {
@@ -237,11 +236,16 @@ export function ManageNotices() {
                 </div>
               ) : (
                 <div className="flex shrink-0 flex-wrap gap-2">
-                  {notice.attachment_url && (
-                    <button type="button" onClick={() => setViewing(notice)} className={actionClass}>
-                      <Paperclip className="size-3.5" /> View
-                    </button>
-                  )}
+                  {notice.attachment_url &&
+                    (notice.attachment_download_url ? (
+                      <a href={notice.attachment_url} target="_blank" rel="noopener noreferrer" className={actionClass}>
+                        <Paperclip className="size-3.5" /> View
+                      </a>
+                    ) : (
+                      <button type="button" onClick={() => setViewing(notice)} className={actionClass}>
+                        <Paperclip className="size-3.5" /> View
+                      </button>
+                    ))}
                   <button type="button" onClick={() => { setMessage(null); setEditing(notice); }} className={actionClass}>
                     <Pencil className="size-3.5" /> {tab === "drafts" ? "Edit / Publish" : tab === "expired" ? "Republish" : "Edit"}
                   </button>

@@ -1,11 +1,11 @@
+/**
+ * Files uploaded before attachments moved to Google Drive. They are only read
+ * (and deleted with their notice); nothing new is written here.
+ */
 import fs from "node:fs";
 import path from "node:path";
 
 export const UPLOADS_DIR = path.join(process.cwd(), "uploads", "notices");
-
-export function ensureDir(dir: string): void {
-  fs.mkdirSync(dir, { recursive: true });
-}
 
 export function safeDeleteFile(filename: string): void {
   try {

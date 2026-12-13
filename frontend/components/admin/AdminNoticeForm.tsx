@@ -3,8 +3,13 @@
 import { useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { api, type AdminNotice } from "@/lib/api";
-import { NOTICE_CATEGORIES, NOTICE_EXPIRY_OPTIONS, computeExpiresAt } from "@/config/notices";
+import { api, uploadAttachment, type AdminNotice, type NoticeInput } from "@/lib/api";
+import {
+  NOTICE_CATEGORIES,
+  NOTICE_EXPIRY_OPTIONS,
+  attachmentMimeType,
+  computeExpiresAt,
+} from "@/config/notices";
 import { AttachmentInput } from "./AttachmentInput";
 
 const dateFormatter = new Intl.DateTimeFormat("en-GB", {
@@ -37,6 +42,7 @@ export function AdminNoticeForm({
   const [isPinned, setIsPinned]     = useState(notice?.is_pinned ?? false);
   const [file, setFile]             = useState<File | null>(null);
   const [saving, setSaving]         = useState(false);
+  const [progress, setProgress]     = useState<number | null>(null);
   const [error, setError]           = useState("");
 
   const hasAttachment = !!file || !!notice?.attachment_url;
@@ -52,18 +58,23 @@ export function AdminNoticeForm({
     setSaving(true);
     setError("");
 
-    const form = new FormData();
-    form.append("title", title.trim());
-    form.append("description", description.trim());
-    form.append("category", category);
-    form.append("status", status);
-    form.append("isPinned", String(isPinned));
-    if (expiry !== "keep") form.append("expiresAt", computeExpiresAt(expiry, customDate));
-    if (file) form.append("attachment", file);
+    const input: NoticeInput = {
+      title: title.trim(),
+      description: description.trim(),
+      category,
+      status,
+      isPinned: String(isPinned),
+    };
+    if (expiry !== "keep") input.expiresAt = computeExpiresAt(expiry, customDate);
 
     try {
-      if (notice) await api.notices.update(notice.id, form);
-      else await api.notices.create(form);
+      if (file) {
+        setProgress(0);
+        // AttachmentInput only accepts files whose type is known.
+        input.driveFileId = await uploadAttachment(file, attachmentMimeType(file)!, setProgress);
+      }
+      if (notice) await api.notices.update(notice.id, input);
+      else await api.notices.create(input);
       onSaved(
         status === "draft"
           ? "Draft saved. It is not visible on the notice board."
@@ -72,6 +83,7 @@ export function AdminNoticeForm({
     } catch (err) {
       // The typed details stay on screen so nothing has to be re-entered.
       setError(err instanceof TypeError ? "Could not reach the backend." : (err as Error).message);
+      setProgress(null);
       setSaving(false);
     }
   }
@@ -196,6 +208,17 @@ export function AdminNoticeForm({
               setError("");
             }} hasExisting={!!notice?.attachment_url} />
         </div>
+
+        {saving && progress !== null && (
+          <div role="status">
+            <p className="mb-2 font-body text-small text-fg-muted">
+              {progress < 100 ? `Uploading the file… ${progress}%` : "Upload complete. Saving…"}
+            </p>
+            <div className="h-1 bg-surface-4">
+              <div className="h-full bg-accent-cyan transition-[width]" style={{ width: `${progress}%` }} />
+            </div>
+          </div>
+        )}
 
         {error && (
           <div role="alert" className="flex items-center gap-3 border border-accent-red-soft/30 bg-accent-red/5 px-5 py-4">

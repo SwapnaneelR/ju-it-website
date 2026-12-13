@@ -31,3 +31,22 @@ export function computeExpiresAt(option: string, customDate: string): string {
   d.setDate(d.getDate() + parseInt(option, 10));
   return d.toISOString();
 }
+
+// Keep in step with the backend: utils/attachment.ts and MAX_FILE_SIZE_MB.
+export const ATTACHMENT_MAX_MB = 20;
+export const ATTACHMENT_TYPES: Record<string, string> = {
+  pdf: "application/pdf",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+};
+
+/** The file's type, falling back to its extension when the browser has none. */
+export function attachmentMimeType(file: File): string | null {
+  if (Object.values(ATTACHMENT_TYPES).includes(file.type)) return file.type;
+  const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
+  return file.type ? null : (ATTACHMENT_TYPES[extension] ?? null);
+}
