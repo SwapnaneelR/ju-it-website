@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { NoticeBoard } from "@/components/pages/notices/NoticeBoard";
+import { NoticeBoard } from "@/components/features/notices/NoticeBoard";
 
 export const metadata: Metadata = {
   title: "Notices",

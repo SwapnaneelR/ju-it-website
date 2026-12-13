@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { LayoutDashboard, Users, LogOut, Shield, Bell } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { AdminUser } from "@/lib/api";
+import { clearToken } from "@/lib/auth";
 
 const navItems = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -17,7 +18,7 @@ export function AdminSidebar({ user }: { user: AdminUser }) {
   const router = useRouter();
 
   function logout() {
-    localStorage.removeItem("admin_token");
+    clearToken();
     router.push("/admin/login");
   }
 

@@ -1,23 +1,13 @@
 import Link from "next/link";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import type { SocialIconName } from "@/components/ui/SocialIcon";
+import { SITE_EMAIL, SITE_SOCIALS, SITE_CONTACTS } from "@/config/site";
 
 const eyebrow = "Send us a mail";
-const email = "department@example.edu";
-const contacts = [
-  {
-    name: "Add contact name",
-    role: "Placeholder point of contact",
-    email,
-  },
-];
+const email = SITE_EMAIL;
+const contacts = SITE_CONTACTS;
 const socialEyebrow = "Socials";
-const socials: { label: string; href: string; icon: SocialIconName }[] = [
-  { label: "Instagram", href: "#", icon: "instagram" },
-  { label: "Facebook", href: "#", icon: "facebook" },
-  { label: "X", href: "#", icon: "x" },
-  { label: "LinkedIn", href: "#", icon: "linkedin" },
-];
+const socials = SITE_SOCIALS;
 const socialHoverClasses: Record<SocialIconName, string> = {
   instagram: "hover:text-[#e1306c]",
   facebook: "hover:text-[#1877f2]",
