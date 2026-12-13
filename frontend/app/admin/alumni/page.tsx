@@ -121,7 +121,7 @@ function AlumniContent({ user }: { user: AdminUser }) {
             </button>
             <button
               onClick={() => setModal({ mode: "add" })}
-              className="flex items-center gap-2 rounded-lg bg-accent-cyan px-4 py-2.5 font-heading text-[0.78rem] font-semibold uppercase tracking-wider text-ink transition-all hover:brightness-110"
+              className="flex items-center gap-2 rounded-lg bg-accent-cyan px-4 py-2.5 font-heading text-[0.78rem] font-semibold uppercase tracking-wider text-bg transition-all hover:brightness-110"
             >
               <Plus className="h-4 w-4" />
               Add Alumni
@@ -423,7 +423,7 @@ function AlumniModal({
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 rounded-lg bg-accent-cyan py-2.5 font-heading text-[0.78rem] font-semibold text-ink hover:brightness-110 disabled:opacity-50"
+              className="flex-1 rounded-lg bg-accent-cyan py-2.5 font-heading text-[0.78rem] font-semibold text-bg hover:brightness-110 disabled:opacity-50"
             >
               {loading ? "Saving…" : mode === "add" ? "Add Alumni" : "Save"}
             </button>
@@ -673,7 +673,7 @@ function ImportModal({
                 parsed.rows.length === 0 ||
                 parsed.errors.length > 0
               }
-              className="flex-1 rounded-lg bg-accent-cyan py-2.5 font-heading text-[0.78rem] font-semibold text-ink hover:brightness-110 disabled:opacity-50"
+              className="flex-1 rounded-lg bg-accent-cyan py-2.5 font-heading text-[0.78rem] font-semibold text-bg hover:brightness-110 disabled:opacity-50"
             >
               {submitting ? "Importing…" : "Import"}
             </button>

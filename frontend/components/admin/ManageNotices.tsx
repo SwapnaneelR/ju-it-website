@@ -147,7 +147,7 @@ export function ManageNotices() {
               }}
               className={cn(
                 "h-9 rounded-full border px-4 font-heading text-[0.72rem] font-semibold uppercase tracking-[0.1em]",
-                tab === t.value ? "border-transparent bg-white text-ink" : "border-line-strong bg-surface-4 text-fg-muted hover:text-fg-2",
+                tab === t.value ? "border-transparent bg-contrast text-contrast-fg" : "border-line-strong bg-surface-4 text-fg-muted hover:text-fg-2",
               )}
             >
               {t.label}
@@ -172,7 +172,7 @@ export function ManageNotices() {
               setMessage(null);
               setEditing("new");
             }}
-            className="inline-flex h-10 items-center justify-center gap-2 border border-white bg-white px-5 font-heading text-[0.75rem] font-semibold uppercase tracking-[0.1em] text-ink"
+            className="inline-flex h-10 items-center justify-center gap-2 border border-contrast bg-contrast px-5 font-heading text-[0.75rem] font-semibold uppercase tracking-[0.1em] text-contrast-fg"
           >
             <Plus className="size-4" /> New notice
           </button>

@@ -68,10 +68,7 @@ export function CurriculumMenu() {
         aria-haspopup="true"
         aria-expanded={open}
         aria-controls="curriculum-menu"
-        className={cn(
-          "flex items-center gap-1.5 whitespace-nowrap font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors hover:text-fg",
-          isActive ? "italic text-fg" : "text-fg-3",
-        )}
+        className="flex items-center gap-1.5 whitespace-nowrap font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors text-nav-text"
       >
         Course &amp; Curriculum
         <ChevronDown
@@ -159,7 +156,7 @@ export function MobileCurriculumMenu({
                   onClick={onNavigate}
                   aria-current={current ? "page" : undefined}
                   className={cn(
-                    "flex min-h-[clamp(3rem,6vh,4.5rem)] items-center border-t border-line-faint font-heading text-[clamp(1.3rem,2.4vw,2rem)] font-light tracking-[-0.01em] transition-colors hover:text-[#efefef]",
+                    "flex min-h-[clamp(3rem,6vh,4.5rem)] items-center border-t border-line-faint font-heading text-[clamp(1.3rem,2.4vw,2rem)] font-light tracking-[-0.01em] transition-colors hover:text-fg",
                     current ? "italic text-fg" : "text-fg-3",
                   )}
                 >
