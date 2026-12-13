@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import { fetchNotices } from "@/lib/api";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -17,6 +18,7 @@ function isNew(createdAt: string): boolean {
 
 export async function Announcements() {
   "use cache";
+  cacheLife("minutes");
 
   let notices: Awaited<ReturnType<typeof fetchNotices>>["data"] = [];
 

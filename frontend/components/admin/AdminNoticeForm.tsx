@@ -1,113 +1,90 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { CheckCircle, AlertCircle, Upload, X, FileText, Image as ImageIcon } from "lucide-react";
+import { useState } from "react";
+import { AlertCircle } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { API_BASE } from "@/lib/api/client";
-import {
-  NOTICE_CATEGORIES,
-  NOTICE_EXPIRY_OPTIONS,
-  computeExpiresAt,
-} from "@/config/notices";
+import { api, type AdminNotice } from "@/lib/api";
+import { NOTICE_CATEGORIES, NOTICE_EXPIRY_OPTIONS, computeExpiresAt } from "@/config/notices";
+import { AttachmentInput } from "./AttachmentInput";
 
-const CATEGORIES = NOTICE_CATEGORIES;
-const EXPIRY_OPTIONS = NOTICE_EXPIRY_OPTIONS;
+const dateFormatter = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+});
 
-type SubmitState = "idle" | "loading" | "success" | "error";
+/** Creates a notice, or edits `notice` when one is given. */
+export function AdminNoticeForm({
+  notice,
+  onSaved,
+  onCancel,
+}: {
+  notice?: AdminNotice;
+  onSaved: (message: string) => void;
+  onCancel: () => void;
+}) {
+  const [opened] = useState(() => Date.now());
+  const expired = !!notice?.expires_at && new Date(notice.expires_at).getTime() <= opened;
+  const isLive = notice?.status === "published" && !expired;
+  // An expired notice needs a new date before it can return to the board.
+  const canKeepExpiry = !!notice && !expired;
 
-export function AdminNoticeForm() {
-  const fileRef = useRef<HTMLInputElement>(null);
-
-  const [title, setTitle]           = useState("");
-  const [description, setDesc]      = useState("");
-  const [category, setCategory]     = useState("General");
-  const [expiry, setExpiry]         = useState("30");
+  const [title, setTitle]           = useState(notice?.title ?? "");
+  const [description, setDesc]      = useState(notice?.description ?? "");
+  const [category, setCategory]     = useState(notice?.category ?? "General");
+  const [expiry, setExpiry]         = useState(canKeepExpiry ? "keep" : "30");
   const [customDate, setCustomDate] = useState("");
-  const [isPinned, setIsPinned]     = useState(false);
-  const [status, setStatus]         = useState<"published" | "draft">("published");
+  const [isPinned, setIsPinned]     = useState(notice?.is_pinned ?? false);
   const [file, setFile]             = useState<File | null>(null);
+  const [saving, setSaving]         = useState(false);
+  const [error, setError]           = useState("");
 
-  const [submitState, setSubmitState] = useState<SubmitState>("idle");
-  const [message, setMessage]         = useState("");
+  const hasAttachment = !!file || !!notice?.attachment_url;
+  const expiryOptions = canKeepExpiry
+    ? [{ label: "Keep current", value: "keep" }, ...NOTICE_EXPIRY_OPTIONS]
+    : NOTICE_EXPIRY_OPTIONS;
 
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    setFile(e.target.files?.[0] ?? null);
-  }
+  async function save(status: "published" | "draft") {
+    if (!title.trim()) return setError("Please add a title.");
+    if (!hasAttachment) return setError("Please attach the notice file.");
+    if (expiry === "custom" && !customDate) return setError("Please select a custom expiry date.");
 
-  function clearFile() {
-    setFile(null);
-    if (fileRef.current) fileRef.current.value = "";
-  }
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!title.trim() || !file) return;
-
-    if (expiry === "custom" && !customDate) {
-      setSubmitState("error");
-      setMessage("Please select a custom expiry date.");
-      return;
-    }
-
-    setSubmitState("loading");
-    setMessage("");
-
-    const token = localStorage.getItem("admin_token");
+    setSaving(true);
+    setError("");
 
     const form = new FormData();
     form.append("title", title.trim());
-    if (description.trim()) form.append("description", description.trim());
+    form.append("description", description.trim());
     form.append("category", category);
     form.append("status", status);
     form.append("isPinned", String(isPinned));
-    form.append("expiresAt", computeExpiresAt(expiry, customDate));
-    form.append("attachment", file);
+    if (expiry !== "keep") form.append("expiresAt", computeExpiresAt(expiry, customDate));
+    if (file) form.append("attachment", file);
 
     try {
-      const res = await fetch(`${API_BASE}/addnotice`, {
-        method: "POST",
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-        body: form,
-      });
-      const data = await res.json() as { success: boolean; error?: string };
-
-      if (!res.ok || !data.success) {
-        setSubmitState("error");
-        setMessage(data.error ?? "Something went wrong.");
-        return;
-      }
-
-      setSubmitState("success");
-      setMessage("Notice published successfully.");
-      setTitle(""); setDesc(""); setCategory("General");
-      setExpiry("30"); setCustomDate(""); setIsPinned(false);
-      setStatus("published"); clearFile();
-    } catch {
-      setSubmitState("error");
-      setMessage("Could not reach the backend.");
+      if (notice) await api.notices.update(notice.id, form);
+      else await api.notices.create(form);
+      onSaved(
+        status === "draft"
+          ? "Draft saved. It is not visible on the notice board."
+          : isLive ? "Changes saved." : "Notice published.",
+      );
+    } catch (err) {
+      // The typed details stay on screen so nothing has to be re-entered.
+      setError(err instanceof TypeError ? "Could not reach the backend." : (err as Error).message);
+      setSaving(false);
     }
   }
 
-  const fileIcon = file?.type === "application/pdf"
-    ? <FileText className="size-4 shrink-0 text-fg-muted" strokeWidth={1.5} />
-    : <ImageIcon className="size-4 shrink-0 text-fg-muted" strokeWidth={1.5} />;
-
   return (
-    <div className="mx-auto max-w-2xl">
-      {submitState === "success" && (
-        <div className="mb-6 flex items-center gap-3 border border-accent-green/30 bg-accent-green/5 px-5 py-4">
-          <CheckCircle className="size-5 shrink-0 text-accent-green" strokeWidth={1.5} />
-          <p className="font-body text-small text-accent-green">{message}</p>
-        </div>
-      )}
-      {submitState === "error" && (
-        <div className="mb-6 flex items-center gap-3 border border-accent-red-soft/30 bg-accent-red/5 px-5 py-4">
-          <AlertCircle className="size-5 shrink-0 text-accent-red-soft" strokeWidth={1.5} />
-          <p className="font-body text-small text-accent-red-soft">{message}</p>
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} noValidate className="space-y-6">
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save("published");
+      }}
+      noValidate
+      className="space-y-6"
+    >
         {/* Title */}
         <div>
           <label className={labelClass} htmlFor="n-title">
@@ -137,28 +114,19 @@ export function AdminNoticeForm() {
           />
         </div>
 
-        {/* Category + Status */}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label className={labelClass} htmlFor="n-category">Category</label>
-            <select id="n-category" value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass}>
-              {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
-          </div>
-          <div>
-            <label className={labelClass} htmlFor="n-status">Status</label>
-            <select id="n-status" value={status} onChange={(e) => setStatus(e.target.value as "published" | "draft")} className={inputClass}>
-              <option value="published">Published</option>
-              <option value="draft">Draft (hidden)</option>
-            </select>
-          </div>
+        {/* Category */}
+        <div>
+          <label className={labelClass} htmlFor="n-category">Category</label>
+          <select id="n-category" value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass}>
+            {NOTICE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
         </div>
 
         {/* Validity */}
         <div>
           <span className={labelClass}>Validity</span>
           <div className="mt-2 flex flex-wrap gap-2">
-            {EXPIRY_OPTIONS.map((opt) => (
+            {expiryOptions.map((opt) => (
               <button
                 key={opt.value}
                 type="button"
@@ -175,11 +143,16 @@ export function AdminNoticeForm() {
               </button>
             ))}
           </div>
+          {expiry === "keep" && (
+            <p className="mt-2 font-body text-[0.72rem] text-fg-ghost">
+              {notice?.expires_at ? `Expires ${dateFormatter.format(new Date(notice.expires_at))}` : "Never expires"}
+            </p>
+          )}
           {expiry === "custom" && (
             <input
               type="date"
               value={customDate}
-              min={new Date().toISOString().split("T")[0]}
+              min={new Date(opened).toLocaleDateString("en-CA")}
               onChange={(e) => setCustomDate(e.target.value)}
               className={cn(inputClass, "mt-3")}
             />
@@ -211,48 +184,38 @@ export function AdminNoticeForm() {
           <span className={labelClass}>
             Attachment <span className="text-accent-red-soft">*</span>
           </span>
-          <p className="mb-3 font-body text-[0.72rem] text-fg-ghost">PDF, JPG or PNG — max 10 MB.</p>
-
-          {file ? (
-            <div className="flex items-center gap-3 border border-line-strong bg-surface-4 px-4 py-3">
-              {fileIcon}
-              <span className="min-w-0 flex-1 truncate font-body text-small text-fg-2">{file.name}</span>
-              <span className="shrink-0 font-heading text-[0.68rem] text-fg-ghost">
-                {(file.size / 1024 / 1024).toFixed(1)} MB
-              </span>
-              <button type="button" onClick={clearFile} aria-label="Remove" className="ml-2 text-fg-ghost hover:text-fg-2">
-                <X className="size-4" strokeWidth={1.5} />
-              </button>
-            </div>
-          ) : (
-            <label
-              htmlFor="n-file"
-              className="flex cursor-pointer flex-col items-center gap-3 border border-dashed border-line-strong bg-surface-4 px-6 py-8 transition-colors hover:border-line-hover hover:bg-surface-3"
-            >
-              <Upload className="size-6 text-fg-ghost" strokeWidth={1.5} />
-              <span className="font-body text-small text-fg-muted">Click to choose a file</span>
-              <input
-                id="n-file"
-                ref={fileRef}
-                type="file"
-                accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
-                onChange={handleFileChange}
-                className="sr-only"
-              />
-            </label>
+          {notice?.attachment_url && !file && (
+            <a href={notice.attachment_url} target="_blank" rel="noreferrer" className="mb-3 inline-block font-body text-small text-accent-cyan underline">
+              View current file
+            </a>
           )}
+          <AttachmentInput
+            file={file}
+            onChange={(next) => {
+              setFile(next);
+              setError("");
+            }} hasExisting={!!notice?.attachment_url} />
         </div>
 
-        {/* Submit */}
-        <button
-          type="submit"
-          disabled={submitState === "loading" || !title.trim() || !file}
-          className="inline-flex h-11 w-full items-center justify-center gap-3 border border-white bg-white font-heading text-[0.82rem] font-semibold uppercase tracking-[0.12em] text-ink transition-all duration-300 hover:-translate-y-0.5 hover:border-accent-cyan hover:bg-accent-cyan/10 hover:text-accent-cyan disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
-        >
-          {submitState === "loading" ? "Publishing…" : "Publish Notice"}
-        </button>
+        {error && (
+          <div role="alert" className="flex items-center gap-3 border border-accent-red-soft/30 bg-accent-red/5 px-5 py-4">
+            <AlertCircle className="size-5 shrink-0 text-accent-red-soft" strokeWidth={1.5} />
+            <p className="font-body text-small text-accent-red-soft">{error}</p>
+          </div>
+        )}
+
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <button type="submit" disabled={saving} className={cn(buttonClass, "border-white bg-white text-ink hover:border-accent-cyan hover:bg-accent-cyan/10 hover:text-accent-cyan sm:flex-1")}>
+            {saving ? "Saving…" : isLive ? "Save changes" : "Publish"}
+          </button>
+          <button type="button" disabled={saving} onClick={() => void save("draft")} className={cn(buttonClass, "border-line-strong bg-surface-4 text-fg-2 hover:border-line-hover")}>
+            {isLive ? "Move to drafts" : "Save draft"}
+          </button>
+          <button type="button" disabled={saving} onClick={onCancel} className={cn(buttonClass, "border-transparent text-fg-muted hover:text-fg-2")}>
+            Cancel
+          </button>
+        </div>
       </form>
-    </div>
   );
 }
 
@@ -261,3 +224,6 @@ const labelClass =
 
 const inputClass =
   "w-full border border-line-strong bg-surface-5 px-4 py-3 font-body text-small text-fg placeholder:text-fg-ghost focus:border-fg-muted focus:outline-none focus:ring-4 focus:ring-fg-ghost/20";
+
+const buttonClass =
+  "inline-flex h-11 items-center justify-center border px-6 font-heading text-[0.78rem] font-semibold uppercase tracking-[0.12em] transition-colors disabled:cursor-not-allowed disabled:opacity-40";

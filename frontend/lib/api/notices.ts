@@ -1,4 +1,4 @@
-import { API_BASE } from "./client";
+import { API_BASE, request } from "./client";
 
 export interface Notice {
   id: string;
@@ -52,3 +52,25 @@ export async function fetchNotices(params: {
   if (!res.ok) throw new Error(`Failed to load notices (HTTP ${res.status})`);
   return res.json() as Promise<NoticesApiResponse>;
 }
+
+export type ManageTab = "live" | "drafts" | "expired";
+
+export interface AdminNotice extends Notice {
+  created_by_name: string | null;
+}
+
+export const noticesApi = {
+  manage: (params: { tab: ManageTab; page: number; search: string }) => {
+    const query = new URLSearchParams({ tab: params.tab, page: String(params.page) });
+    if (params.search) query.set("search", params.search);
+    return request<{ data: AdminNotice[]; pagination: PaginationMeta }>(
+      `/notices/manage?${query}`,
+    );
+  },
+  create: (body: FormData) =>
+    request<{ data: Notice }>("/addnotice", { method: "POST", body }),
+  update: (id: string, body: FormData) =>
+    request<{ data: Notice }>(`/notices/${id}`, { method: "PUT", body }),
+  remove: (id: string) =>
+    request<{ success: true }>(`/notices/${id}`, { method: "DELETE" }),
+};

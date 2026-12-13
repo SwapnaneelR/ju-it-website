@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { Pin, ExternalLink, Download, X } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/cn";
@@ -17,7 +18,23 @@ function fmt(iso: string) {
   return dateFormatter.format(new Date(iso));
 }
 
-function AttachmentModal({
+/** Saves the file. A plain `download` link is ignored for other origins. */
+async function downloadFile(url: string, title: string) {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(await res.blob());
+    const extension = url.split(".").pop();
+    link.download = `${title.replace(/[\\/:*?"<>|]+/g, "-")}.${extension}`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  } catch {
+    window.open(url, "_blank", "noopener");
+  }
+}
+
+export function AttachmentModal({
   url,
   type,
   title,
@@ -41,7 +58,7 @@ function AttachmentModal({
     };
   }, [onClose]);
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-[200] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
       onClick={onClose}
@@ -56,14 +73,14 @@ function AttachmentModal({
             {title}
           </h2>
           <div className="flex shrink-0 items-center gap-2">
-            <a
-              href={url}
-              download
+            <button
+              type="button"
+              onClick={() => void downloadFile(url, title)}
               className="inline-flex h-9 items-center gap-1.5 border border-line-strong bg-surface-4 px-3.5 font-heading text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-fg-2 transition-colors hover:border-line-hover hover:text-fg"
             >
               <Download className="size-3.5" strokeWidth={1.5} />
               Download
-            </a>
+            </button>
             <button
               onClick={onClose}
               aria-label="Close"
@@ -92,7 +109,8 @@ function AttachmentModal({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
