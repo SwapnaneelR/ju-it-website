@@ -58,6 +58,12 @@ export async function fetchNotices(params: {
   return res.json() as Promise<NoticesApiResponse>;
 }
 
+export type ManageTab = "live" | "drafts" | "expired";
+
+export interface AdminNotice extends Notice {
+  created_by_name: string | null;
+}
+
 // ── Admin types ───────────────────────────────────────────────────────────────
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
 
@@ -86,7 +92,8 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     ...options,
     headers: {
-      "Content-Type": "application/json",
+      // The browser sets the multipart header itself for file uploads.
+      ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
@@ -110,6 +117,21 @@ export const api = {
         body: JSON.stringify({ email, password }),
       }),
     me: () => request<{ admin: AdminUser }>("/api/auth/me"),
+  },
+  notices: {
+    manage: (params: { tab: ManageTab; page: number; search: string }) => {
+      const query = new URLSearchParams({ tab: params.tab, page: String(params.page) });
+      if (params.search) query.set("search", params.search);
+      return request<{ data: AdminNotice[]; pagination: PaginationMeta }>(
+        `/notices/manage?${query}`,
+      );
+    },
+    create: (body: FormData) =>
+      request<{ data: Notice }>("/addnotice", { method: "POST", body }),
+    update: (id: string, body: FormData) =>
+      request<{ data: Notice }>(`/notices/${id}`, { method: "PUT", body }),
+    remove: (id: string) =>
+      request<{ success: true }>(`/notices/${id}`, { method: "DELETE" }),
   },
   admins: {
     list: () => request<{ admins: AdminUser[] }>("/api/admins"),

@@ -9,6 +9,7 @@ import {
 import mongoose from "mongoose";
 import request from "supertest";
 import { createApp } from "../../src/app";
+import { ensureDir, safeDeleteFile, UPLOADS_DIR } from "../../src/utils/file";
 
 const testUri = process.env.TEST_MONGODB_URI ?? "";
 
@@ -30,6 +31,7 @@ describeDb("integration routes", () => {
 
   beforeAll(async () => {
     await mongoose.connect(testUri, { dbName: deriveTestDbName(testUri) });
+    ensureDir(UPLOADS_DIR);
     app = createApp();
   });
 
@@ -42,6 +44,11 @@ describeDb("integration routes", () => {
 
   afterEach(async () => {
     const { collections } = mongoose.connection;
+    // Remove the files the tests uploaded before forgetting their names.
+    const notices = (await collections["notices"]?.find().toArray()) ?? [];
+    for (const notice of notices) {
+      if (notice["attachment_url"]) safeDeleteFile(notice["attachment_url"] as string);
+    }
     await Promise.all(
       Object.values(collections).map((collection) => collection.deleteMany({})),
     );
@@ -71,6 +78,15 @@ describeDb("integration routes", () => {
 
   function auth(token: string): string {
     return `Bearer ${token}`;
+  }
+
+  /** Post a notice with a small attachment, as the admin form does. */
+  function postNotice(token: string, fields: Record<string, string>) {
+    return request(app)
+      .post("/addnotice")
+      .set("Authorization", auth(token))
+      .field(fields)
+      .attach("attachment", Buffer.from("%PDF-1.4 test"), "test.pdf");
   }
 
   describe("auth routes", () => {
@@ -156,16 +172,13 @@ describeDb("integration routes", () => {
 
     it("creates, lists, and fetches a published notice", async () => {
       const token = await superToken();
-      const created = await request(app)
-        .post("/addnotice")
-        .set("Authorization", auth(token))
-        .send({
-          title: "Exam schedule",
-          description: "Final exams",
-          category: "Academics",
-          status: "published",
-          expiresAt: "never",
-        });
+      const created = await postNotice(token, {
+        title: "Exam schedule",
+        description: "Final exams",
+        category: "Academics",
+        status: "published",
+        expiresAt: "never",
+      });
 
       expect(created.status).toBe(201);
       const id = created.body.data.id as string;
@@ -185,10 +198,7 @@ describeDb("integration routes", () => {
 
     it("escapes regex metacharacters in search", async () => {
       const token = await superToken();
-      await request(app)
-        .post("/addnotice")
-        .set("Authorization", auth(token))
-        .send({ title: "Fee notice", status: "published", expiresAt: "never" });
+      await postNotice(token, { title: "Fee notice", expiresAt: "never" });
 
       const res = await request(app).get("/notices").query({ search: ".*" });
       expect(res.status).toBe(200);
@@ -201,19 +211,20 @@ describeDb("integration routes", () => {
       const badLimit = await request(app).get("/notices").query({ limit: 999 });
       expect(badLimit.status).toBe(400);
 
-      const badExpiry = await request(app)
-        .post("/addnotice")
-        .set("Authorization", auth(token))
-        .send({ title: "Bad expiry", expiresAt: "not-a-date" });
+      const badExpiry = await postNotice(token, {
+        title: "Bad expiry",
+        expiresAt: "not-a-date",
+      });
       expect(badExpiry.status).toBe(400);
     });
 
     it("lists archived notices only for authenticated users", async () => {
       const token = await superToken();
-      await request(app)
-        .post("/addnotice")
-        .set("Authorization", auth(token))
-        .send({ title: "Old", status: "archived", expiresAt: "never" });
+      await postNotice(token, {
+        title: "Old",
+        status: "archived",
+        expiresAt: "never",
+      });
 
       const unauth = await request(app).get("/notices/archive");
       expect(unauth.status).toBe(401);
@@ -223,6 +234,60 @@ describeDb("integration routes", () => {
         .set("Authorization", auth(token));
       expect(res.status).toBe(200);
       expect(res.body.pagination.total).toBe(1);
+    });
+
+    it("rejects a new notice without an attachment", async () => {
+      const token = await superToken();
+      const res = await request(app)
+        .post("/addnotice")
+        .set("Authorization", auth(token))
+        .send({ title: "No file" });
+      expect(res.status).toBe(400);
+      expect(res.body.error).toMatch(/attachment/i);
+    });
+
+    it("lets any admin publish, pin, and delete another admin's draft", async () => {
+      const token = await superToken();
+      await request(app)
+        .post("/api/admins")
+        .set("Authorization", auth(token))
+        .send({ username: "mod", email: "mod@ju.edu", password: "secret123" });
+      const mod = (await login("mod@ju.edu")).body.token as string;
+
+      const draft = await postNotice(token, { title: "Draft", status: "draft" });
+      const id = draft.body.data.id as string;
+      expect((await request(app).get("/notices")).body.pagination.total).toBe(0);
+
+      const drafts = await request(app)
+        .get("/notices/manage")
+        .query({ tab: "drafts" })
+        .set("Authorization", auth(mod));
+      expect(drafts.body.data[0].created_by_name).toBe("root");
+
+      const published = await request(app)
+        .put(`/notices/${id}`)
+        .set("Authorization", auth(mod))
+        .send({ status: "published", isPinned: "true" });
+      expect(published.status).toBe(200);
+      expect(published.body.data.is_pinned).toBe(true);
+      expect(published.body.data.title).toBe("Draft");
+      expect(new Date(published.body.data.created_at).getTime()).toBeGreaterThan(
+        new Date(draft.body.data.created_at).getTime(),
+      );
+      expect((await request(app).get("/notices")).body.pagination.total).toBe(1);
+
+      const removed = await request(app)
+        .delete(`/notices/${id}`)
+        .set("Authorization", auth(mod));
+      expect(removed.status).toBe(200);
+      expect((await request(app).get("/notices")).body.pagination.total).toBe(0);
+    });
+
+    it("requires a login to manage, edit, or delete notices", async () => {
+      const id = new mongoose.Types.ObjectId().toString();
+      expect((await request(app).get("/notices/manage")).status).toBe(401);
+      expect((await request(app).put(`/notices/${id}`)).status).toBe(401);
+      expect((await request(app).delete(`/notices/${id}`)).status).toBe(401);
     });
 
     it("returns 404 for invalid or missing notice ids", async () => {

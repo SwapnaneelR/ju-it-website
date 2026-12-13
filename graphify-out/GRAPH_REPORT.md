@@ -1,50 +1,51 @@
 # Graph Report - ju-it-website  (2026-12-13)
 
 ## Corpus Check
-- 74 files · ~23,878 words
+- 74 files · ~26,065 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 5 file(s) not represented in the graph (top: (none) 3, .example 1, .ico 1)
+- Unclassified: 6 file(s) not represented in the graph (top: (none) 4, .example 1, .ico 1)
 
 ## Summary
-- 447 nodes · 890 edges · 17 communities (16 shown, 1 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 8 edges (avg confidence: 0.85)
+- 464 nodes · 976 edges · 18 communities
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 9 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e5547609`
+- Built from commit: `6a4da076`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- dependencies
 - cn
-- api.ts
+- app/layout.tsx
+- admins/page.tsx
 - frontend/package.json
 - NoticeBoard.tsx
-- devDependencies
+- backend/package.json
 - AppError
 - compilerOptions
 - compilerOptions
 - production.yaml
 - notice.service.ts
 - upload.middleware.ts
-- backend/package.json
-- routes.test.ts
-- scripts
-- vitest
-- @types/supertest@^7.2.1
+- NoticeCard.tsx
+- api.ts
+- AdminNoticeForm.tsx
+- next
+- react
+- SiteFooter.tsx
 
 ## God Nodes (most connected - your core abstractions)
-1. `AppError` - 29 edges
-2. `cn()` - 23 edges
-3. `next` - 18 edges
-4. `react` - 16 edges
+1. `AppError` - 33 edges
+2. `cn()` - 25 edges
+3. `next` - 20 edges
+4. `react` - 17 edges
 5. `compilerOptions` - 16 edges
-6. `compilerOptions` - 14 edges
-7. `lucide-react` - 14 edges
-8. `express` - 10 edges
-9. `toPublicAdmin()` - 10 edges
-10. `AdminsContent()` - 10 edges
+6. `lucide-react` - 15 edges
+7. `compilerOptions` - 14 edges
+8. `ManageNotices()` - 11 edges
+9. `express` - 10 edges
+10. `toPublicAdmin()` - 10 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `fileFilter()` --calls--> `AppError`  [EXTRACTED]
@@ -53,43 +54,43 @@
   backend/src/app.ts → backend/src/middleware/error.middleware.ts
 - `createApp()` --indirect_call--> `notFoundHandler()`  [INFERRED]
   backend/src/app.ts → backend/src/middleware/error.middleware.ts
-- `start()` --calls--> `createApp()`  [EXTRACTED]
-  backend/src/server.ts → backend/src/app.ts
 - `shutdown()` --calls--> `disconnectDB()`  [EXTRACTED]
   backend/src/server.ts → backend/src/config/db.ts
+- `getAuthPayload()` --calls--> `AppError`  [EXTRACTED]
+  backend/src/middleware/auth.middleware.ts → backend/src/middleware/error.middleware.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (17 total, 1 thin omitted)
+## Communities (18 total, 0 thin omitted)
 
-### Community 0 - "dependencies"
-Cohesion: 0.20
-Nodes (10): dependencies, cors@^2.8.6, express@^5.3.0, jsonwebtoken@^9.0.3, mongoose@^9.13.1, multer@^2.5.0, cors, jsonwebtoken (+2 more)
+### Community 0 - "cn"
+Cohesion: 0.14
+Nodes (15): navItems, CATEGORIES, NoticeCategory, academicsLinks, navItems, SiteNav(), socials, ButtonVariant (+7 more)
 
-### Community 1 - "cn"
-Cohesion: 0.07
-Nodes (32): body, heading, metadata, RootLayout(), SiteLayout(), AddNoticeForm(), clearFile(), handleSubmit() (+24 more)
+### Community 1 - "app/layout.tsx"
+Cohesion: 0.16
+Nodes (12): body, heading, metadata, RootLayout(), SiteFooter(), SmoothScroll(), SmoothScrollInstance, UIContext (+4 more)
 
-### Community 2 - "api.ts"
-Cohesion: 0.05
-Nodes (42): AdminModal(), AdminsContent(), handleApprove(), refresh(), AdminsPage(), RoleBadge(), Th(), DashboardContent() (+34 more)
+### Community 2 - "admins/page.tsx"
+Cohesion: 0.16
+Nodes (18): AdminModal(), AdminsContent(), handleApprove(), refresh(), AdminsPage(), RoleBadge(), Th(), DashboardContent() (+10 more)
 
 ### Community 3 - "frontend/package.json"
 Cohesion: 0.07
-Nodes (36): eslintConfig, dependencies, lenis@^1.3.29, lucide-react@^1.84.0, next@16.4.6, react@19.3.0, react-dom@19.3.0, react-icons@^5.7.0 (+28 more)
+Nodes (34): eslintConfig, dependencies, lucide-react@^1.84.0, next@16.4.6, react@19.3.0, react-dom@19.3.0, react-icons@^5.7.0, devDependencies (+26 more)
 
 ### Community 4 - "NoticeBoard.tsx"
-Cohesion: 0.06
-Nodes (44): metadata, NoticesPage(), Home(), AboutDepartment(), paragraphs, specs, tags, Achievements() (+36 more)
+Cohesion: 0.10
+Nodes (31): metadata, NoticesPage(), Home(), AboutDepartment(), paragraphs, specs, Achievements(), stagger (+23 more)
 
-### Community 5 - "devDependencies"
-Cohesion: 0.13
-Nodes (15): devDependencies, tsx@^4.23.15, @types/bcryptjs@^2.4.6, @types/dotenv@^6.1.1, @types/express@^5.0.6, @types/jsonwebtoken@^9.0.10, @types/node@^26.6.11, typescript@^7.0.2 (+7 more)
+### Community 5 - "backend/package.json"
+Cohesion: 0.05
+Nodes (50): author, dependencies, bcryptjs@^3.0.3, cors@^2.8.6, dotenv@^18.0.10, express@^5.3.0, jsonwebtoken@^9.0.3, multer@^2.5.0 (+42 more)
 
 ### Community 6 - "AppError"
-Cohesion: 0.08
-Nodes (50): bcryptjs@^3.0.3, zod@^4.6.7, createApp(), authenticate(), Express, Request, getAuthPayload(), requireSuperAdmin() (+42 more)
+Cohesion: 0.09
+Nodes (38): authenticate(), Express, Request, getAuthPayload(), requireSuperAdmin(), Admin, AdminRole, adminSchema (+30 more)
 
 ### Community 7 - "compilerOptions"
 Cohesion: 0.11
@@ -104,46 +105,51 @@ Cohesion: 0.12
 Nodes (15): runs-on, steps, env, VERCEL_ORG_ID, VERCEL_PROJECT_ID, jobs, Deploy-Production, name (+7 more)
 
 ### Community 10 - "notice.service.ts"
-Cohesion: 0.12
-Nodes (26): INotice, Notice, NOTICE_STATUSES, noticeSchema, NoticeStatus, router, ATTACHMENT_BASE_URL, buildPagination() (+18 more)
+Cohesion: 0.09
+Nodes (43): zod@^4.6.7, AppError, formatZodError(), validateBody(), validateObjectId(), validateQuery(), INotice, Notice (+35 more)
 
 ### Community 11 - "upload.middleware.ts"
-Cohesion: 0.14
-Nodes (17): main(), connectDB(), disconnectDB(), env, envSchema, parsed, ALLOWED_EXTENSIONS, ALLOWED_MIME_TYPES (+9 more)
+Cohesion: 0.09
+Nodes (30): mongoose@^9.13.1, main(), createApp(), connectDB(), disconnectDB(), env, envSchema, parsed (+22 more)
 
-### Community 12 - "backend/package.json"
+### Community 12 - "NoticeCard.tsx"
+Cohesion: 0.21
+Nodes (13): fmt(), ManageNotices(), act(), reload(), togglePin(), AttachmentModal(), dateFormatter, downloadFile() (+5 more)
+
+### Community 13 - "api.ts"
+Cohesion: 0.22
+Nodes (12): dateFormatter, Result, TABS, AdminNotice, AdminStatus, API_BASE, getToken(), ManageTab (+4 more)
+
+### Community 14 - "AdminNoticeForm.tsx"
+Cohesion: 0.21
+Nodes (9): AdminNoticeForm(), save(), CATEGORIES, computeExpiresAt(), dateFormatter, EXPIRY_OPTIONS, ALLOWED_TYPES, AttachmentInput() (+1 more)
+
+### Community 15 - "next"
 Cohesion: 0.17
-Nodes (11): author, description, @types/cors@^2.8.19, @types/multer@^2.3.0, keywords, license, main, name (+3 more)
+Nodes (3): metadata, nextConfig, next
 
-### Community 13 - "routes.test.ts"
-Cohesion: 0.32
-Nodes (5): supertest@^7.3.2, login(), registerSuperAdmin(), superToken(), supertest
+### Community 16 - "react"
+Cohesion: 0.22
+Nodes (5): AdminLoginPage(), AdminSetupPage(), Field(), api, react
 
-### Community 14 - "scripts"
-Cohesion: 0.25
-Nodes (8): scripts, build, dev, fix-status, start, test, test:watch, typecheck
-
-### Community 15 - "vitest"
-Cohesion: 0.40
-Nodes (4): dotenv@^18.0.10, vitest@^5.1.2, dotenv, vitest
-
-## Knowledge Gaps
-- **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+### Community 17 - "SiteFooter.tsx"
+Cohesion: 0.33
+Nodes (5): contacts, socialHoverClasses, socials, icons, SocialIconName
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `next` connect `api.ts` to `cn`, `frontend/package.json`, `NoticeBoard.tsx`?**
-  _High betweenness centrality (0.061) - this node is a cross-community bridge._
+- **Why does `next` connect `next` to `cn`, `app/layout.tsx`, `admins/page.tsx`, `frontend/package.json`, `NoticeBoard.tsx`, `react`, `SiteFooter.tsx`?**
+  _High betweenness centrality (0.060) - this node is a cross-community bridge._
 - **Should `cn` be split into smaller, more focused modules?**
-  _Cohesion score 0.07439613526570048 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `api.ts` to `cn`, `frontend/package.json`, `NoticeBoard.tsx`?**
-  _High betweenness centrality (0.050) - this node is a cross-community bridge._
-- **Should `api.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.05413469735720375 - nodes in this community are weakly interconnected._
-- **Why does `lucide-react` connect `api.ts` to `cn`, `frontend/package.json`, `NoticeBoard.tsx`?**
-  _High betweenness centrality (0.029) - this node is a cross-community bridge._
+  _Cohesion score 0.1422924901185771 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `react` to `cn`, `app/layout.tsx`, `admins/page.tsx`, `frontend/package.json`, `NoticeBoard.tsx`, `NoticeCard.tsx`, `api.ts`, `AdminNoticeForm.tsx`?**
+  _High betweenness centrality (0.043) - this node is a cross-community bridge._
 - **Should `frontend/package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.06970128022759602 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07301587301587302 - nodes in this community are weakly interconnected._
+- **Why does `cn()` connect `cn` to `admins/page.tsx`, `NoticeBoard.tsx`, `NoticeCard.tsx`, `api.ts`, `AdminNoticeForm.tsx`?**
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
 - **Should `NoticeBoard.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.06412583182093164 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09523809523809523 - nodes in this community are weakly interconnected._
+- **Should `backend/package.json` be split into smaller, more focused modules?**
+  _Cohesion score 0.05052790346907994 - nodes in this community are weakly interconnected._
