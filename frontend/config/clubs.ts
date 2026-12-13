@@ -29,7 +29,7 @@ export const CLUBS: readonly Club[] = [
     id: "acm-ju",
     name: "ACM JU Student Chapter",
     tagline: "Student society fostering innovation, design, and collaboration.",
-    websiteUrl: "https://ju-acm.com",
+    websiteUrl: "https://acm-ju.vercel.app",
     logo: "/club-logos/acm.jpg",
     socials: {
       linkedin: "https://www.linkedin.com/company/jadavpur-university-acm-student-chapter",

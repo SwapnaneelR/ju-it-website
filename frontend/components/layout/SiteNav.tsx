@@ -23,9 +23,12 @@ const eventsLinks = [
   { label: "Extramural", href: "/events/extramural" },
   { label: "Departmental", href: "/events/departmental" },
 ];
+const placementsLinks = [
+  { label: "Placements", href: "/placements" },
+  { label: "Internships", href: "/internships" },
+];
 const navItems = [
   { label: "Notices", href: "/notices" },
-  { label: "Placements", href: "/placements" },
   { label: "Contact", href: "/contact" },
 ];
 const mobileNavLinkClass =
@@ -51,10 +54,19 @@ export function SiteNav() {
   const [eventsPinned, setEventsPinned] = useState(false);
   const [mobileEventsOpen, setMobileEventsOpen] = useState(false);
 
+  const placementsRef = useRef<HTMLDivElement | null>(null);
+  const placementsButtonRef = useRef<HTMLButtonElement | null>(null);
+  const [placementsOpen, setPlacementsOpen] = useState(false);
+  const [placementsPinned, setPlacementsPinned] = useState(false);
+  const [mobilePlacementsOpen, setMobilePlacementsOpen] = useState(false);
+
   const isAcademicsActive = academicsLinks.some(
     (item) => pathname === item.href,
   );
   const isEventsActive = eventsLinks.some((item) => pathname === item.href);
+  const isPlacementsActive = placementsLinks.some(
+    (item) => pathname === item.href,
+  );
 
   const closeAcademics = () => {
     setAcademicsOpen(false);
@@ -66,9 +78,15 @@ export function SiteNav() {
     setEventsPinned(false);
   };
 
+  const closePlacements = () => {
+    setPlacementsOpen(false);
+    setPlacementsPinned(false);
+  };
+
   const handleCloseMenu = () => {
     setMobileAcademicsOpen(false);
     setMobileEventsOpen(false);
+    setMobilePlacementsOpen(false);
     closeMenu();
   };
 
@@ -128,6 +146,32 @@ export function SiteNav() {
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [eventsOpen]);
+
+  useEffect(() => {
+    if (!placementsOpen) return;
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (placementsRef.current && !placementsRef.current.contains(event.target as Node)) {
+        closePlacements();
+      }
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closePlacements();
+        placementsButtonRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [placementsOpen]);
 
   useEffect(() => {
     if (!menuOpen) {
@@ -371,18 +415,79 @@ export function SiteNav() {
             )}
           </div>
 
-          <Link
-            href={navItems[1].href}
-            aria-current={pathname === navItems[1].href ? "page" : undefined}
-            className={cn(
-              "font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors hover:text-nav-text-hover",
-              pathname === navItems[1].href
-                ? "italic text-nav-text"
-                : "text-nav-text",
-            )}
+          <div
+            ref={placementsRef}
+            onMouseEnter={() => setPlacementsOpen(true)}
+            onMouseLeave={() => { if (!placementsPinned) setPlacementsOpen(false); }}
+            className="relative"
           >
-            {navItems[1].label}
-          </Link>
+            <button
+              ref={placementsButtonRef}
+              type="button"
+              onClick={() => {
+                if (placementsPinned) {
+                  closePlacements();
+                } else {
+                  setPlacementsPinned(true);
+                  setPlacementsOpen(true);
+                }
+              }}
+              aria-haspopup="true"
+              aria-expanded={placementsOpen}
+              aria-controls="placements-menu"
+              className={cn(
+                "flex items-center gap-1.5 font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors text-nav-text",
+                isPlacementsActive && "italic",
+              )}
+            >
+              Placements
+              <ChevronDown
+                aria-hidden="true"
+                strokeWidth={1.75}
+                className={cn(
+                  "size-3.5 transition-transform duration-200",
+                  placementsOpen && "rotate-180",
+                )}
+              />
+            </button>
+
+            {placementsOpen && (
+              <div id="placements-menu" className="absolute right-0 top-full z-50 pt-3">
+                <ul className="min-w-[13rem] overflow-hidden rounded-panel border border-line-strong bg-surface-1 p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.95)] backdrop-blur-md">
+                  {placementsLinks.map((item) => {
+                    const isActive = pathname === item.href;
+                    return (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          onClick={closePlacements}
+                          aria-current={isActive ? "page" : undefined}
+                          className={cn(
+                            "group flex items-center justify-between gap-6 rounded-tile px-3.5 py-2.5 font-heading text-[0.82rem] uppercase tracking-[0.08em] transition-colors",
+                            isActive
+                              ? "bg-surface-3 text-fg"
+                              : "text-fg-3 hover:bg-surface-3 hover:text-fg",
+                          )}
+                        >
+                          <span className={cn(isActive && "italic")}>{item.label}</span>
+                          <ArrowUpRight
+                            aria-hidden="true"
+                            strokeWidth={1.5}
+                            className={cn(
+                              "size-3.5 transition-all duration-200",
+                              isActive
+                                ? "text-fg-2 opacity-100"
+                                : "text-fg-ghost opacity-0 group-hover:translate-x-0.5 group-hover:opacity-100",
+                            )}
+                          />
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+          </div>
 
           <div className="flex items-center gap-6">
             <button
@@ -552,21 +657,50 @@ export function SiteNav() {
               </li>
 
               <li className="border-b border-line">
-                <Link
-                  href={navItems[1].href}
-                  onClick={handleCloseMenu}
-                  aria-current={
-                    pathname === navItems[1].href ? "page" : undefined
-                  }
+                <button
+                  type="button"
+                  onClick={() => setMobilePlacementsOpen((open) => !open)}
+                  aria-expanded={mobilePlacementsOpen}
+                  aria-controls="mobile-placements-menu"
                   className={cn(
                     mobileNavLinkClass,
-                    pathname === navItems[1].href
-                      ? "italic text-fg"
-                      : "text-fg-2",
+                    "w-full justify-between gap-4 text-left",
+                    isPlacementsActive ? "italic text-fg" : "text-fg-2",
                   )}
                 >
-                  {navItems[1].label}
-                </Link>
+                  <span>Placements</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    strokeWidth={1.25}
+                    className={cn(
+                      "size-[clamp(1.5rem,2.4vw,2.4rem)] shrink-0 transition-transform duration-200",
+                      mobilePlacementsOpen && "rotate-180",
+                    )}
+                  />
+                </button>
+
+                {mobilePlacementsOpen && (
+                  <ul id="mobile-placements-menu" className="pb-4 pl-[clamp(0.5rem,2vw,1.5rem)]">
+                    {placementsLinks.map((item) => {
+                      const isActive = pathname === item.href;
+                      return (
+                        <li key={item.href}>
+                          <Link
+                            href={item.href}
+                            onClick={handleCloseMenu}
+                            aria-current={isActive ? "page" : undefined}
+                            className={cn(
+                              "flex min-h-[clamp(3rem,6vh,4.5rem)] items-center border-t border-line-faint font-heading text-[clamp(1.3rem,2.4vw,2rem)] font-light tracking-[-0.01em] transition-colors hover:text-fg",
+                              isActive ? "italic text-fg" : "text-fg-3",
+                            )}
+                          >
+                            {item.label}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
               </li>
 
               <li className="border-b border-line">
@@ -599,19 +733,19 @@ export function SiteNav() {
 
               <li className="border-b border-line">
                 <Link
-                  href={navItems[2].href}
+                  href={navItems[1].href}
                   onClick={handleCloseMenu}
                   aria-current={
-                    pathname === navItems[2].href ? "page" : undefined
+                    pathname === navItems[1].href ? "page" : undefined
                   }
                   className={cn(
                     mobileNavLinkClass,
-                    pathname === navItems[2].href
+                    pathname === navItems[1].href
                       ? "italic text-fg"
                       : "text-fg-2",
                   )}
                 >
-                  {navItems[2].label}
+                  {navItems[1].label}
                 </Link>
               </li>
             </ul>

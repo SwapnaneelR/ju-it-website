@@ -13,6 +13,7 @@ const socialHoverClasses: Record<SocialIconName, string> = {
   facebook: "hover:text-[#1877f2]",
   x: "hover:text-contrast-fg",
   linkedin: "hover:text-[#0a66c2]",
+  youtube: "hover:text-[#0a66c2]",
 };
 
 export function SiteFooter() {
