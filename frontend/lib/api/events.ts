@@ -94,6 +94,15 @@ export const eventsApi = {
     const q = qs.toString();
     return request<EventsApiResponse>(`/api/events${q ? `?${q}` : ""}`);
   },
+  manage: (params?: { status?: string; category?: string; page?: number; search?: string }) => {
+    const qs = new URLSearchParams();
+    if (params?.status) qs.set("status", params.status);
+    if (params?.category) qs.set("category", params.category);
+    if (params?.page != null) qs.set("page", String(params.page));
+    if (params?.search?.trim()) qs.set("search", params.search.trim());
+    const q = qs.toString();
+    return request<EventsApiResponse>(`/api/events${q ? `?${q}` : ""}`);
+  },
   get: (id: string) =>
     request<{ success: true; data: AnyEvent }>(`/api/events/${id}`),
   create: (data: Record<string, unknown>) =>
