@@ -3,9 +3,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FileText, Upload, X } from "lucide-react";
 import { cn } from "@/lib/cn";
+import {
+  ATTACHMENT_MAX_MB,
+  ATTACHMENT_TYPES,
+  attachmentMimeType,
+} from "@/config/notices";
 
-const MAX_SIZE_MB = 10;
-const ALLOWED_TYPES = ["application/pdf", "image/jpeg", "image/png"];
+const ACCEPT = [
+  ...Object.keys(ATTACHMENT_TYPES).map((extension) => `.${extension}`),
+  ...new Set(Object.values(ATTACHMENT_TYPES)),
+].join(",");
+const TYPE_LABEL = "PDF, JPG, PNG, Word, Excel or PowerPoint";
 
 function Preview({ file }: { file: File }) {
   const imageRef = useRef<HTMLImageElement>(null);
@@ -37,10 +45,12 @@ export function AttachmentInput({
 
   const accept = useCallback(
     (next: File) => {
-      if (!ALLOWED_TYPES.includes(next.type)) {
-        setError("Only PDF, JPG or PNG files can be attached.");
-      } else if (next.size > MAX_SIZE_MB * 1024 * 1024) {
-        setError(`The file is larger than ${MAX_SIZE_MB} MB.`);
+      if (!attachmentMimeType(next)) {
+        setError(`Only ${TYPE_LABEL} files can be attached.`);
+      } else if (next.size === 0) {
+        setError("The file is empty.");
+      } else if (next.size > ATTACHMENT_MAX_MB * 1024 * 1024) {
+        setError(`The file is larger than ${ATTACHMENT_MAX_MB} MB.`);
       } else {
         setError("");
         onChange(next);
@@ -97,7 +107,7 @@ export function AttachmentInput({
         id="n-file"
         ref={inputRef}
         type="file"
-        accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+        accept={ACCEPT}
         onChange={(e) => {
           const chosen = e.target.files?.[0];
           if (chosen) accept(chosen);
@@ -132,7 +142,7 @@ export function AttachmentInput({
           <span className="font-body text-small text-fg-muted">
             {hasExisting ? "Replace the current file (optional)" : "Choose a file, drag it here, or press Ctrl+V"}
           </span>
-          <span className="font-body text-[0.72rem] text-fg-ghost">PDF, JPG or PNG, up to {MAX_SIZE_MB} MB</span>
+          <span className="font-body text-[0.72rem] text-fg-ghost">{TYPE_LABEL}, up to {ATTACHMENT_MAX_MB} MB</span>
         </label>
       )}
 

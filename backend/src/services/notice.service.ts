@@ -6,6 +6,9 @@ import { AppError } from "../middleware/error.middleware";
 import { parsePagination, type Pagination } from "../utils/pagination";
 import { escapeRegex } from "../utils/regex";
 import { safeDeleteFile } from "../utils/file";
+import { ATTACHMENT_TYPES } from "../utils/attachment";
+import logger from "../utils/logger";
+import * as drive from "./drive.service";
 import type {
   CreateNoticeInput,
   ManageQueryInput,
@@ -15,17 +18,13 @@ import type {
 
 const ATTACHMENT_BASE_URL = env.ATTACHMENT_BASE_URL.replace(/\/$/, "");
 
-export interface UploadedFile {
-  filename: string;
-  mimetype: string;
-}
-
 interface NoticeLike {
   _id: mongoose.Types.ObjectId;
   title: string;
   description: string | null;
   category: string;
   attachment_url: string | null;
+  drive_file_id?: string | null;
   attachment_type: string | null;
   expires_at: Date | null;
   is_pinned: boolean;
@@ -45,13 +44,47 @@ export interface NoticeListResult {
   };
 }
 
-function mimeToType(mime: string): string {
-  const map: Record<string, string> = {
-    "application/pdf": "pdf",
-    "image/jpeg": "jpeg",
-    "image/png": "png",
-  };
-  return map[mime] ?? "unknown";
+/** Check a file the browser put in Drive, then make it viewable by link. */
+async function claimUpload(fileId: string): Promise<string> {
+  if (await Notice.exists({ drive_file_id: fileId })) {
+    throw new AppError(400, "That file already belongs to a notice.");
+  }
+  const file = await drive.getFile(fileId);
+  if (!file || file.trashed || !file.parents.includes(env.GOOGLE_DRIVE_FOLDER_ID)) {
+    throw new AppError(400, "The uploaded file could not be found. Please attach it again.");
+  }
+  const type = ATTACHMENT_TYPES[file.mimeType];
+  if (!type) {
+    throw new AppError(400, "Only PDF, JPG, PNG, Word, Excel or PowerPoint files can be attached.");
+  }
+  if (file.size > env.MAX_FILE_SIZE_MB * 1024 * 1024) {
+    throw new AppError(400, `File too large. Maximum allowed size is ${env.MAX_FILE_SIZE_MB} MB.`);
+  }
+  await drive.shareWithLink(fileId);
+  return type;
+}
+
+/** Trash an upload that did not end up on a notice. Never throws. */
+export async function discardUpload(fileId: string): Promise<void> {
+  try {
+    if (await Notice.exists({ drive_file_id: fileId })) return;
+    const file = await drive.getFile(fileId);
+    if (file?.parents.includes(env.GOOGLE_DRIVE_FOLDER_ID)) await drive.trashFile(fileId);
+  } catch (err) {
+    logger.warn("Could not discard an upload", { fileId, error: (err as Error).message });
+  }
+}
+
+/** Remove the stored file of a notice that no longer uses it. Never throws. */
+async function removeStored(driveFileId: string | null, filename: string | null): Promise<void> {
+  if (filename) safeDeleteFile(filename);
+  if (!driveFileId) return;
+  try {
+    await drive.trashFile(driveFileId);
+  } catch (err) {
+    // The notice is already updated; a leftover file must not fail the request.
+    logger.warn("Could not remove a file from Drive", { driveFileId, error: (err as Error).message });
+  }
 }
 
 export function toPublicNotice(doc: NoticeLike): Record<string, unknown> {
@@ -60,9 +93,13 @@ export function toPublicNotice(doc: NoticeLike): Record<string, unknown> {
     title: doc.title,
     description: doc.description ?? null,
     category: doc.category,
-    attachment_url: doc.attachment_url
-      ? `${ATTACHMENT_BASE_URL}/uploads/notices/${doc.attachment_url}`
-      : null,
+    attachment_url: doc.drive_file_id
+      ? drive.viewUrl(doc.drive_file_id)
+      : doc.attachment_url
+        ? `${ATTACHMENT_BASE_URL}/uploads/notices/${doc.attachment_url}`
+        : null,
+    // Only Drive files have one; older files are downloaded from attachment_url.
+    attachment_download_url: doc.drive_file_id ? drive.downloadUrl(doc.drive_file_id) : null,
     attachment_type: doc.attachment_type ?? null,
     created_at: new Date(doc.createdAt).toISOString(),
     updated_at: new Date(doc.updatedAt).toISOString(),
@@ -262,21 +299,23 @@ function parsePinned(raw: string): boolean {
 
 export async function createNotice(
   input: CreateNoticeInput,
-  file: UploadedFile | undefined,
   createdBy: string | null,
 ): Promise<Record<string, unknown>> {
-  if (!file) {
+  const fileId = input.driveFileId;
+  if (!fileId) {
     throw new AppError(400, "An attachment is required.");
   }
 
   try {
+    const expiresAt = computeExpiresAt(input.expiresAt);
+    const type = await claimUpload(fileId);
     const doc = await Notice.create({
       title: input.title,
       description: input.description || null,
       category: input.category || "General",
-      attachment_url: file.filename,
-      attachment_type: mimeToType(file.mimetype),
-      expires_at: computeExpiresAt(input.expiresAt),
+      drive_file_id: fileId,
+      attachment_type: type,
+      expires_at: expiresAt,
       is_pinned: parsePinned(input.isPinned ?? ""),
       status: input.status,
       created_by: createdBy ? new mongoose.Types.ObjectId(createdBy) : null,
@@ -284,7 +323,7 @@ export async function createNotice(
 
     return toPublicNotice(doc.toObject());
   } catch (err) {
-    safeDeleteFile(file.filename);
+    await discardUpload(fileId);
     throw err;
   }
 }
@@ -292,8 +331,8 @@ export async function createNotice(
 export async function updateNotice(
   id: string,
   input: UpdateNoticeInput,
-  file: UploadedFile | undefined,
 ): Promise<Record<string, unknown>> {
+  const fileId = input.driveFileId;
   try {
     const doc = await Notice.findById(id);
     if (!doc) {
@@ -301,7 +340,9 @@ export async function updateNotice(
     }
 
     const wasDraft = doc.status === "draft";
+    const oldDriveId = doc.drive_file_id;
     const oldFile = doc.attachment_url;
+    const replacing = !!fileId && fileId !== oldDriveId;
 
     if (input.title !== undefined) doc.title = input.title;
     if (input.description !== undefined) doc.description = input.description || null;
@@ -309,17 +350,18 @@ export async function updateNotice(
     if (input.status) doc.status = input.status;
     if (input.isPinned !== undefined) doc.is_pinned = parsePinned(input.isPinned);
     if (input.expiresAt !== undefined) doc.expires_at = computeExpiresAt(input.expiresAt);
-    if (file) {
-      doc.attachment_url = file.filename;
-      doc.attachment_type = mimeToType(file.mimetype);
-    }
 
     const publishing = input.status === "published";
-    if (publishing && !doc.attachment_url) {
+    if (publishing && !replacing && !doc.drive_file_id && !doc.attachment_url) {
       throw new AppError(400, "An attachment is required.");
     }
     if (publishing && doc.expires_at && doc.expires_at <= new Date()) {
       throw new AppError(400, "This notice has expired. Choose a new expiry date.");
+    }
+    if (replacing) {
+      doc.attachment_type = await claimUpload(fileId);
+      doc.drive_file_id = fileId;
+      doc.attachment_url = null;
     }
     // A draft counts as posted on the day it is published.
     if (publishing && wasDraft) {
@@ -327,11 +369,11 @@ export async function updateNotice(
     }
 
     await doc.save();
-    if (file && oldFile) safeDeleteFile(oldFile);
+    if (replacing) await removeStored(oldDriveId, oldFile);
 
     return toPublicNotice(doc.toObject());
   } catch (err) {
-    if (file) safeDeleteFile(file.filename);
+    if (fileId) await discardUpload(fileId);
     throw err;
   }
 }
@@ -341,5 +383,5 @@ export async function deleteNotice(id: string): Promise<void> {
   if (!doc) {
     throw new AppError(404, "Notice not found.");
   }
-  if (doc.attachment_url) safeDeleteFile(doc.attachment_url);
+  await removeStored(doc.drive_file_id, doc.attachment_url);
 }

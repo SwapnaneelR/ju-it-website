@@ -9,7 +9,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "fix-status": "tsx scripts/fix-status.ts"
+    "fix-status": "tsx scripts/fix-status.ts",
+    "drive:setup": "tsx scripts/drive-setup.ts",
+    "drive:check": "tsx scripts/drive-check.ts",
+    "drive:migrate": "tsx scripts/drive-migrate.ts"
   },
   "keywords": [],
   "author": "",
@@ -22,7 +25,6 @@
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.1",
-    "multer": "^2.5.0",
     "winston": "^3.19.0",
     "zod": "^4.6.7"
   },
@@ -32,7 +34,6 @@
     "@types/dotenv": "^6.1.1",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
-    "@types/multer": "^2.3.0",
     "@types/node": "^26.6.11",
     "@types/supertest": "^7.2.1",
     "supertest": "^7.3.2",

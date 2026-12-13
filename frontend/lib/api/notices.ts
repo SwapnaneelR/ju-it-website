@@ -6,6 +6,8 @@ export interface Notice {
   description: string | null;
   category: string;
   attachment_url: string | null;
+  /** Set for files in Google Drive. */
+  attachment_download_url: string | null;
   attachment_type: string | null;
   created_at: string;
   updated_at: string;
@@ -59,6 +61,52 @@ export interface AdminNotice extends Notice {
   created_by_name: string | null;
 }
 
+/** The fields the admin form sends. Only those present are changed. */
+export interface NoticeInput {
+  title?: string;
+  description?: string;
+  category?: string;
+  status?: "published" | "draft";
+  isPinned?: string;
+  expiresAt?: string;
+  driveFileId?: string;
+}
+
+/**
+ * Sends a file straight to Google Drive, using a one-off link from the backend,
+ * and returns its Drive id. Large files never pass through our server.
+ */
+export async function uploadAttachment(
+  file: File,
+  mimeType: string,
+  onProgress: (percent: number) => void,
+): Promise<string> {
+  const { uploadUrl } = await request<{ uploadUrl: string }>("/attachments/upload-link", {
+    method: "POST",
+    body: JSON.stringify({ name: file.name, mimeType, size: file.size }),
+  });
+
+  return new Promise((resolve, reject) => {
+    // XMLHttpRequest, because fetch cannot report upload progress.
+    const xhr = new XMLHttpRequest();
+    const fail = () => reject(new Error("The file could not be uploaded. Please try again."));
+    xhr.open("PUT", uploadUrl);
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100));
+    };
+    xhr.onerror = fail;
+    xhr.onload = () => {
+      if (xhr.status < 200 || xhr.status >= 300) return fail();
+      try {
+        resolve((JSON.parse(xhr.responseText) as { id: string }).id);
+      } catch {
+        fail();
+      }
+    };
+    xhr.send(file);
+  });
+}
+
 export const noticesApi = {
   manage: (params: { tab: ManageTab; page: number; search: string }) => {
     const query = new URLSearchParams({ tab: params.tab, page: String(params.page) });
@@ -67,10 +115,10 @@ export const noticesApi = {
       `/notices/manage?${query}`,
     );
   },
-  create: (body: FormData) =>
-    request<{ data: Notice }>("/addnotice", { method: "POST", body }),
-  update: (id: string, body: FormData) =>
-    request<{ data: Notice }>(`/notices/${id}`, { method: "PUT", body }),
+  create: (input: NoticeInput) =>
+    request<{ data: Notice }>("/addnotice", { method: "POST", body: JSON.stringify(input) }),
+  update: (id: string, input: NoticeInput) =>
+    request<{ data: Notice }>(`/notices/${id}`, { method: "PUT", body: JSON.stringify(input) }),
   remove: (id: string) =>
     request<{ success: true }>(`/notices/${id}`, { method: "DELETE" }),
 };

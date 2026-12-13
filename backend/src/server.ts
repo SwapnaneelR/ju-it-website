@@ -1,11 +1,9 @@
 import { createApp } from "./app";
 import { env } from "./config/env";
 import { connectDB, disconnectDB } from "./config/db";
-import { ensureDir, UPLOADS_DIR } from "./utils/file";
 import logger from "./utils/logger";
 
 async function start(): Promise<void> {
-  ensureDir(UPLOADS_DIR);
   await connectDB();
 
   const app = createApp();

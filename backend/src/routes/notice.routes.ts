@@ -1,15 +1,17 @@
 import { Router, type Request, type Response } from "express";
 import type { ZodType } from "zod";
 import { authenticate, getAuthPayload } from "../middleware/auth.middleware";
-import { uploadNoticeAttachment } from "../middleware/upload.middleware";
 import { validateObjectId, validateQuery } from "../middleware/validate.middleware";
 import { AppError } from "../middleware/error.middleware";
-import { safeDeleteFile } from "../utils/file";
+import { env } from "../config/env";
+import { DRIVE_ID_PATTERN } from "../utils/attachment";
+import * as drive from "../services/drive.service";
 import {
   createNoticeSchema,
   manageQuerySchema,
   noticeQuerySchema,
   updateNoticeSchema,
+  uploadLinkSchema,
   type ManageQueryInput,
   type NoticeQueryInput,
 } from "../validators/notice.validator";
@@ -61,11 +63,14 @@ router.get(
   },
 );
 
-/** Validate multipart fields, removing the uploaded file if they are bad. */
-function parseUpload<T>(schema: ZodType<T>, req: Request): T {
+/** Validate the body, removing the file it refers to if the rest is bad. */
+async function parseBody<T>(schema: ZodType<T>, req: Request): Promise<T> {
   const parsed = schema.safeParse(req.body ?? {});
   if (!parsed.success) {
-    if (req.file) safeDeleteFile(req.file.filename);
+    const fileId: unknown = req.body?.driveFileId;
+    if (typeof fileId === "string" && DRIVE_ID_PATTERN.test(fileId)) {
+      await noticeService.discardUpload(fileId);
+    }
     throw new AppError(
       400,
       parsed.error.issues.map((issue) => issue.message).join("; "),
@@ -74,14 +79,28 @@ function parseUpload<T>(schema: ZodType<T>, req: Request): T {
   return parsed.data;
 }
 
+// Step one of an upload: the browser sends the file straight to Drive, then
+// posts the notice with the id Drive gave it.
+router.post(
+  "/attachments/upload-link",
+  authenticate,
+  async (req: Request, res: Response) => {
+    const file = await parseBody(uploadLinkSchema, req);
+    if (file.size > env.MAX_FILE_SIZE_MB * 1024 * 1024) {
+      throw new AppError(400, `File too large. Maximum allowed size is ${env.MAX_FILE_SIZE_MB} MB.`);
+    }
+    const uploadUrl = await drive.createUploadSession(file, env.CORS_ORIGIN);
+    res.json({ success: true, uploadUrl });
+  },
+);
+
 router.post(
   "/addnotice",
   authenticate,
-  uploadNoticeAttachment,
   async (req: Request, res: Response) => {
-    const input = parseUpload(createNoticeSchema, req);
+    const input = await parseBody(createNoticeSchema, req);
     const { id } = getAuthPayload(req);
-    const data = await noticeService.createNotice(input, req.file, id);
+    const data = await noticeService.createNotice(input, id);
     res.status(201).json({ success: true, data });
   },
 );
@@ -90,10 +109,9 @@ router.put(
   "/notices/:id",
   authenticate,
   validateObjectId(),
-  uploadNoticeAttachment,
   async (req: Request<{ id: string }>, res: Response) => {
-    const input = parseUpload(updateNoticeSchema, req as Request);
-    const data = await noticeService.updateNotice(req.params.id, input, req.file);
+    const input = await parseBody(updateNoticeSchema, req as Request);
+    const data = await noticeService.updateNotice(req.params.id, input);
     res.json({ success: true, data });
   },
 );

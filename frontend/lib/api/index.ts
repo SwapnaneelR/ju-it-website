@@ -1,7 +1,8 @@
 export { API_BASE, ApiError, request } from "./client";
 
 export type { Notice, PaginationMeta, NoticesApiResponse, ManageTab, AdminNotice } from "./notices";
-export { fetchNotices, noticesApi } from "./notices";
+export { fetchNotices, noticesApi, uploadAttachment } from "./notices";
+export type { NoticeInput } from "./notices";
 
 export type { AdminRole, AdminStatus, AdminUser } from "./admins";
 export { authApi, adminsApi } from "./admins";
