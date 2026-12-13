@@ -36,9 +36,9 @@
     "semantic_hash": ""
   },
   "backend/src/app.ts": {
-    "mtime": 1797178615.3837194,
-    "seen": 1797178620.3488958,
-    "ast_hash": "888860f68ce563cc49f5ca7c0f900a46",
+    "mtime": 1797178726.2497962,
+    "seen": 1797179663.1055746,
+    "ast_hash": "de75a1a7c049e0fa96e43a36cbbc05fd",
     "semantic_hash": ""
   },
   "backend/src/config/db.ts": {
@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "frontend/components/admin/AdminSidebar.tsx": {
-    "mtime": 1797178615.3934338,
-    "seen": 1797178620.3488958,
-    "ast_hash": "d7c88f5480d0cd8cc301181209b20670",
+    "mtime": 1797178727.4080083,
+    "seen": 1797179663.1055746,
+    "ast_hash": "9361bed059b340600eef900b4751736d",
     "semantic_hash": ""
   },
   "frontend/components/admin/AttachmentInput.tsx": {
@@ -738,9 +738,9 @@
     "semantic_hash": ""
   },
   "frontend/lib/api/index.ts": {
-    "mtime": 1797178615.3986576,
-    "seen": 1797178620.3488958,
-    "ast_hash": "48dfac61610de6e8516143a5da7ff660",
+    "mtime": 1797178728.0370457,
+    "seen": 1797179663.1055746,
+    "ast_hash": "9abca54a3de37ba68a9ff409fd06ad3e",
     "semantic_hash": ""
   },
   "frontend/lib/api/notices.ts": {
@@ -869,15 +869,207 @@
     "ast_hash": "bb20c53a58e22c7d4afdedfb7628a3ee",
     "semantic_hash": ""
   },
+  "backend/scripts/curriculum-init.ts": {
+    "mtime": 1797178615.4998832,
+    "seen": 1797179663.1055746,
+    "ast_hash": "20953f22e510ca162a49e894f57149ae",
+    "semantic_hash": ""
+  },
+  "backend/src/models/Curriculum.ts": {
+    "mtime": 1797178615.5008914,
+    "seen": 1797179663.1055746,
+    "ast_hash": "28df4f065511ac0809e2278383f08330",
+    "semantic_hash": ""
+  },
+  "backend/src/models/VideoLecture.ts": {
+    "mtime": 1797178615.501894,
+    "seen": 1797179663.1055746,
+    "ast_hash": "1c1939c4d2732ffb8c9e455046802a17",
+    "semantic_hash": ""
+  },
+  "backend/src/routes/curriculum.routes.ts": {
+    "mtime": 1797178615.501894,
+    "seen": 1797179663.1055746,
+    "ast_hash": "ed48aeadc914ca2e5e1371f9edb7fd2c",
+    "semantic_hash": ""
+  },
+  "backend/src/routes/video.routes.ts": {
+    "mtime": 1797178615.5033972,
+    "seen": 1797179663.1055746,
+    "ast_hash": "0e13a87e13bf12a10b21b0333b242dcc",
+    "semantic_hash": ""
+  },
+  "backend/src/services/curriculum.service.ts": {
+    "mtime": 1797178615.5044074,
+    "seen": 1797179663.1055746,
+    "ast_hash": "5ab36a03cf95abae27fb671429eec7c1",
+    "semantic_hash": ""
+  },
+  "backend/src/services/upload.service.ts": {
+    "mtime": 1797178615.5053427,
+    "seen": 1797179663.1055746,
+    "ast_hash": "3ce3e2df5e2e2f9fa965c2a955e0fb15",
+    "semantic_hash": ""
+  },
+  "backend/src/services/video.service.ts": {
+    "mtime": 1797178615.506358,
+    "seen": 1797179663.1055746,
+    "ast_hash": "79d8f42cca8c52c4b8962590e0469d2b",
+    "semantic_hash": ""
+  },
+  "backend/src/utils/video.ts": {
+    "mtime": 1797178615.5073524,
+    "seen": 1797179663.1055746,
+    "ast_hash": "e3b77f162393379d10d024dbc8df99d1",
+    "semantic_hash": ""
+  },
+  "backend/src/validators/curriculum.validator.ts": {
+    "mtime": 1797178615.5083566,
+    "seen": 1797179663.1055746,
+    "ast_hash": "0a17540147db7514202957bcc7ffe88b",
+    "semantic_hash": ""
+  },
+  "backend/src/validators/video.validator.ts": {
+    "mtime": 1797178615.5095804,
+    "seen": 1797179663.1055746,
+    "ast_hash": "62f323421a0213e8147920f5ac337b03",
+    "semantic_hash": ""
+  },
+  "frontend/app/admin/curriculum/page.tsx": {
+    "mtime": 1797178615.5105798,
+    "seen": 1797179663.1055746,
+    "ast_hash": "6ae6ff0f5a85573c495d3b6535ed6601",
+    "semantic_hash": ""
+  },
+  "frontend/app/admin/videos/page.tsx": {
+    "mtime": 1797178615.5120862,
+    "seen": 1797179663.1055746,
+    "ast_hash": "48a829d2960b884acd1a8ac734c3c420",
+    "semantic_hash": ""
+  },
+  "frontend/components/admin/AdminPage.tsx": {
+    "mtime": 1797178615.5133593,
+    "seen": 1797179663.1055746,
+    "ast_hash": "1fc00a8ba3d966047bf34a5c83cf60f2",
+    "semantic_hash": ""
+  },
+  "frontend/components/admin/DeleteButton.tsx": {
+    "mtime": 1797178615.5133593,
+    "seen": 1797179663.1055746,
+    "ast_hash": "6b37c1e0d4ea053617665f572dc571e2",
+    "semantic_hash": ""
+  },
+  "frontend/components/admin/ManageCurriculum.tsx": {
+    "mtime": 1797178615.514359,
+    "seen": 1797179663.1055746,
+    "ast_hash": "5e2fc52db0a2daefd8a7643cecff61ad",
+    "semantic_hash": ""
+  },
+  "frontend/components/admin/ManageVideos.tsx": {
+    "mtime": 1797178615.5153592,
+    "seen": 1797179663.1055746,
+    "ast_hash": "d8b2bccdfdf798746558e34710f3feef",
+    "semantic_hash": ""
+  },
+  "frontend/components/admin/styles.ts": {
+    "mtime": 1797178762.8766286,
+    "seen": 1797179663.1055746,
+    "ast_hash": "785868f82151ed48fc3fbcacd1fcd010",
+    "semantic_hash": ""
+  },
+  "frontend/components/features/courses/CurrentCurriculum.tsx": {
+    "mtime": 1797178615.5166132,
+    "seen": 1797179663.1055746,
+    "ast_hash": "1b4fe2c7e96ad36620da6b87555d4712",
+    "semantic_hash": ""
+  },
+  "frontend/components/features/courses/InfrastructureTables.tsx": {
+    "mtime": 1797178745.3563576,
+    "seen": 1797179663.1055746,
+    "ast_hash": "702b1cb41f0d4dae2277a81bbabfcd6f",
+    "semantic_hash": ""
+  },
+  "frontend/components/features/courses/ProgramPage.tsx": {
+    "mtime": 1797178739.570597,
+    "seen": 1797179663.1055746,
+    "ast_hash": "6906b741ee7c083fe227962a9b4bb0e6",
+    "semantic_hash": ""
+  },
+  "frontend/components/features/courses/Timeline.tsx": {
+    "mtime": 1797178764.1336708,
+    "seen": 1797179663.1055746,
+    "ast_hash": "7fd1011bc7ba20a9a26dfaa2555db37a",
+    "semantic_hash": ""
+  },
+  "frontend/components/features/courses/VideoLectures.tsx": {
+    "mtime": 1797178740.2824588,
+    "seen": 1797179663.1055746,
+    "ast_hash": "6e567d6bdab10340c90cc34a279f16d7",
+    "semantic_hash": ""
+  },
+  "frontend/components/features/courses/VideoPlayer.tsx": {
+    "mtime": 1797178615.5203831,
+    "seen": 1797179663.1055746,
+    "ast_hash": "d15f1aec152135318279ebbb4e5d65b5",
+    "semantic_hash": ""
+  },
+  "frontend/components/features/courses/VideoRail.tsx": {
+    "mtime": 1797178764.5766873,
+    "seen": 1797179663.1055746,
+    "ast_hash": "e7c2b79901a2857049cb149567989db6",
+    "semantic_hash": ""
+  },
+  "frontend/components/ui/Accordion.tsx": {
+    "mtime": 1797178762.2405941,
+    "seen": 1797179663.1055746,
+    "ast_hash": "54228284df75327b91a8e377e9c325d2",
+    "semantic_hash": ""
+  },
+  "frontend/content/infrastructure.ts": {
+    "mtime": 1797178615.5228877,
+    "seen": 1797179663.1055746,
+    "ast_hash": "d8939d5b843998142f51d71b4502fd79",
+    "semantic_hash": ""
+  },
+  "frontend/content/programs.ts": {
+    "mtime": 1797178615.5238867,
+    "seen": 1797179663.1055746,
+    "ast_hash": "95e642a2c51a1c6c3b9eb40842e3b53e",
+    "semantic_hash": ""
+  },
+  "frontend/lib/api/curriculum.ts": {
+    "mtime": 1797178615.5248845,
+    "seen": 1797179663.1055746,
+    "ast_hash": "78193109d1d3e081286993ba6d6c386d",
+    "semantic_hash": ""
+  },
+  "frontend/lib/api/videos.ts": {
+    "mtime": 1797178615.5248845,
+    "seen": 1797179663.1055746,
+    "ast_hash": "fa33395a22f9f99ef0eb84a62a29322b",
+    "semantic_hash": ""
+  },
+  "frontend/lib/useList.ts": {
+    "mtime": 1797178615.52627,
+    "seen": 1797179663.1055746,
+    "ast_hash": "996f630a41c32a344c2bada134dcf8ee",
+    "semantic_hash": ""
+  },
+  "frontend/lib/video.ts": {
+    "mtime": 1797178615.52627,
+    "seen": 1797179663.1055746,
+    "ast_hash": "2bd9c6aa554e2defb4223d1763a4f376",
+    "semantic_hash": ""
+  },
   "backend/package-lock.json": {
-    "mtime": 1797178612.7443984,
-    "seen": 1797178620.3488958,
+    "mtime": 1797178771.462463,
+    "seen": 1797179663.1055746,
     "ast_hash": "fbdea6d0fcf61067b25c194f6fbe048c",
     "semantic_hash": ""
   },
   "frontend/package-lock.json": {
-    "mtime": 1797178612.7891018,
-    "seen": 1797178620.3488958,
+    "mtime": 1797178781.2894611,
+    "seen": 1797179663.1055746,
     "ast_hash": "38c65f5d2d6a903b26fc56513accab71",
     "semantic_hash": ""
   }
