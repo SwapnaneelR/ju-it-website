@@ -571,6 +571,20 @@ export function SiteNav() {
 
               <li className="border-b border-line">
                 <Link
+                  href="/magazine"
+                  onClick={handleCloseMenu}
+                  aria-current={pathname === "/magazine" ? "page" : undefined}
+                  className={cn(
+                    mobileNavLinkClass,
+                    pathname === "/magazine" ? "italic text-fg" : "text-fg-2",
+                  )}
+                >
+                  Magazine
+                </Link>
+              </li>
+
+              <li className="border-b border-line">
+                <Link
                   href={navItems[2].href}
                   onClick={handleCloseMenu}
                   aria-current={
