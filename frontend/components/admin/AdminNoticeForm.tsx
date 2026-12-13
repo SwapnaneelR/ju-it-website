@@ -3,29 +3,17 @@
 import { useState, useRef } from "react";
 import { CheckCircle, AlertCircle, Upload, X, FileText, Image as ImageIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { API_BASE } from "@/lib/api/client";
+import {
+  NOTICE_CATEGORIES,
+  NOTICE_EXPIRY_OPTIONS,
+  computeExpiresAt,
+} from "@/config/notices";
 
-const API_BASE = (process.env["NEXT_PUBLIC_API_URL"] ?? "http://localhost:5000").replace(/\/$/, "");
-
-const CATEGORIES = ["General", "Examination", "Placement", "Internship", "Academic", "Holiday", "Events"] as const;
-
-const EXPIRY_OPTIONS = [
-  { label: "7 days",  value: "7" },
-  { label: "15 days", value: "15" },
-  { label: "30 days", value: "30" },
-  { label: "90 days", value: "90" },
-  { label: "Custom",  value: "custom" },
-  { label: "Never",   value: "never" },
-] as const;
+const CATEGORIES = NOTICE_CATEGORIES;
+const EXPIRY_OPTIONS = NOTICE_EXPIRY_OPTIONS;
 
 type SubmitState = "idle" | "loading" | "success" | "error";
-
-function computeExpiresAt(option: string, customDate: string): string {
-  if (option === "never") return "never";
-  if (option === "custom") return customDate;
-  const d = new Date();
-  d.setDate(d.getDate() + parseInt(option, 10));
-  return d.toISOString();
-}
 
 export function AdminNoticeForm() {
   const fileRef = useRef<HTMLInputElement>(null);

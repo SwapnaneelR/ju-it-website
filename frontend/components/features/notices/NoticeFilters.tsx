@@ -2,19 +2,11 @@
 
 import { Search } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { FILTER_CATEGORIES, type FilterCategory } from "@/config/notices";
 
-export const CATEGORIES = [
-  "All",
-  "Examination",
-  "Placement",
-  "Internship",
-  "Academic",
-  "Holiday",
-  "Events",
-  "General",
-] as const;
+export type NoticeCategory = FilterCategory;
 
-export type NoticeCategory = (typeof CATEGORIES)[number];
+const CATEGORIES = FILTER_CATEGORIES;
 
 export function NoticeFilters({
   activeCategory,

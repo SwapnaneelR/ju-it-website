@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, type AdminUser, type AdminRole } from "@/lib/api";
+import { getToken, clearToken } from "@/lib/auth";
 
 interface AuthGuardProps {
   children: (user: AdminUser) => React.ReactNode;
@@ -15,7 +16,7 @@ export function AuthGuard({ children, requiredRole }: AuthGuardProps) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem("admin_token");
+    const token = getToken();
     if (!token) {
       router.replace("/admin/login");
       return;
@@ -29,7 +30,7 @@ export function AuthGuard({ children, requiredRole }: AuthGuardProps) {
         setUser(admin);
       })
       .catch(() => {
-        localStorage.removeItem("admin_token");
+        clearToken();
         router.replace("/admin/login");
       })
       .finally(() => setLoading(false));
