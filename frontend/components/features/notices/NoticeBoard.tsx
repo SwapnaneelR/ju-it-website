@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { RefreshCw } from "lucide-react";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Reveal } from "@/components/ui/Reveal";
@@ -51,6 +51,9 @@ export function NoticeBoard() {
   const [errorMsg, setErrorMsg] = useState("");
   const [loadingMore, setLoadingMore] = useState(false);
 
+  // Only the newest request may update the list
+  const latestRequest = useRef(0);
+
   // Debounce search input by 400 ms
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search), 400);
@@ -59,8 +62,9 @@ export function NoticeBoard() {
 
   const load = useCallback(
     async (page: number, reset: boolean) => {
+      const requestId = ++latestRequest.current;
       if (page === 1) setFetchState("loading");
-      else setLoadingMore(true);
+      setLoadingMore(page > 1);
 
       try {
         const result = await fetchNotices({
@@ -70,6 +74,7 @@ export function NoticeBoard() {
           search: debouncedSearch || undefined,
           revalidate: false,
         });
+        if (requestId !== latestRequest.current) return;
 
         setNotices((prev) =>
           reset ? result.data : [...prev, ...result.data],
@@ -81,12 +86,13 @@ export function NoticeBoard() {
         });
         setFetchState("idle");
       } catch (err) {
+        if (requestId !== latestRequest.current) return;
         setErrorMsg(
           err instanceof Error ? err.message : "Failed to load notices.",
         );
         setFetchState("error");
       } finally {
-        setLoadingMore(false);
+        if (requestId === latestRequest.current) setLoadingMore(false);
       }
     },
     [category, debouncedSearch],

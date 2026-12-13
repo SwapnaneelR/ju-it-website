@@ -1,5 +1,6 @@
 import mongoose, { type QueryFilter } from "mongoose";
 import { Notice, type INotice } from "../models/Notice";
+import { Admin } from "../models/Admin";
 import { env } from "../config/env";
 import { AppError } from "../middleware/error.middleware";
 import { parsePagination, type Pagination } from "../utils/pagination";
@@ -7,7 +8,9 @@ import { escapeRegex } from "../utils/regex";
 import { safeDeleteFile } from "../utils/file";
 import type {
   CreateNoticeInput,
+  ManageQueryInput,
   NoticeQueryInput,
+  UpdateNoticeInput,
 } from "../validators/notice.validator";
 
 const ATTACHMENT_BASE_URL = env.ATTACHMENT_BASE_URL.replace(/\/$/, "");
@@ -77,6 +80,68 @@ function buildPagination(
   return { page, limit, total, totalPages: Math.ceil(total / limit) };
 }
 
+function searchFilter(search: string): QueryFilter<INotice> {
+  const pattern = escapeRegex(search);
+  return {
+    $or: [
+      { title: { $regex: pattern, $options: "i" } },
+      { description: { $regex: pattern, $options: "i" } },
+    ],
+  };
+}
+
+function tabFilter(tab: ManageQueryInput["tab"]): QueryFilter<INotice> {
+  const now = new Date();
+
+  if (tab === "drafts") return { status: "draft" };
+  if (tab === "expired") {
+    return {
+      $or: [
+        { status: "archived" },
+        { status: "published", expires_at: { $ne: null, $lte: now } },
+      ],
+    };
+  }
+  return {
+    status: "published",
+    $or: [{ expires_at: null }, { expires_at: { $gt: now } }],
+  };
+}
+
+/** Admin view: every notice in a tab, with the name of whoever posted it. */
+export async function listForAdmin(
+  input: ManageQueryInput,
+): Promise<NoticeListResult> {
+  const pagination = parsePagination(input.page, input.limit);
+  const search = input.search?.trim();
+  const filters = [tabFilter(input.tab)];
+  if (search) filters.push(searchFilter(search));
+  const query: QueryFilter<INotice> = { $and: filters };
+
+  const [total, rows] = await Promise.all([
+    Notice.countDocuments(query),
+    Notice.find(query)
+      .sort({ is_pinned: -1, createdAt: -1 })
+      .skip(pagination.offset)
+      .limit(pagination.limit)
+      .lean(),
+  ]);
+
+  const posterIds = rows.flatMap((row) => (row.created_by ? [row.created_by] : []));
+  const posters = await Admin.find({ _id: { $in: posterIds } })
+    .select("username")
+    .lean();
+  const names = new Map(posters.map((p) => [p._id.toString(), p.username]));
+
+  return {
+    data: rows.map((row) => ({
+      ...toPublicNotice(row),
+      created_by_name: names.get(row.created_by?.toString() ?? "") ?? null,
+    })),
+    pagination: buildPagination(pagination, total),
+  };
+}
+
 export async function listPublished(
   input: NoticeQueryInput,
 ): Promise<NoticeListResult> {
@@ -95,13 +160,7 @@ export async function listPublished(
   }
 
   if (search) {
-    const pattern = escapeRegex(search);
-    filters.push({
-      $or: [
-        { title: { $regex: pattern, $options: "i" } },
-        { description: { $regex: pattern, $options: "i" } },
-      ],
-    });
+    filters.push(searchFilter(search));
   }
 
   const query: QueryFilter<INotice> = { $and: filters };
@@ -169,10 +228,7 @@ export async function getPublishedById(
   return toPublicNotice(doc);
 }
 
-function computeExpiresAt(
-  raw: string | undefined,
-  file: UploadedFile | undefined,
-): Date | null {
+export function computeExpiresAt(raw: string | undefined): Date | null {
   const value = raw?.trim() ?? "";
 
   if (value === "never" || value === "null") {
@@ -185,17 +241,23 @@ function computeExpiresAt(
     return expiresAt;
   }
 
-  const parsed = new Date(value);
+  // A date without a time stays valid until the end of that day in India.
+  const parsed = /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ? new Date(`${value}T23:59:59.999+05:30`)
+    : new Date(value);
   if (Number.isNaN(parsed.getTime())) {
-    if (file) safeDeleteFile(file.filename);
     throw new AppError(400, `Invalid expiresAt: "${value}".`);
   }
   if (parsed <= new Date()) {
-    if (file) safeDeleteFile(file.filename);
     throw new AppError(400, "expiresAt must be a future date.");
   }
 
   return parsed;
+}
+
+function parsePinned(raw: string): boolean {
+  const value = raw.toLowerCase();
+  return value === "true" || value === "1";
 }
 
 export async function createNotice(
@@ -203,26 +265,81 @@ export async function createNotice(
   file: UploadedFile | undefined,
   createdBy: string | null,
 ): Promise<Record<string, unknown>> {
-  const expiresAt = computeExpiresAt(input.expiresAt, file);
-  const isPinnedRaw = input.isPinned?.toLowerCase();
-  const isPinned = isPinnedRaw === "true" || isPinnedRaw === "1";
+  if (!file) {
+    throw new AppError(400, "An attachment is required.");
+  }
 
   try {
     const doc = await Notice.create({
       title: input.title,
       description: input.description || null,
       category: input.category || "General",
-      attachment_url: file ? file.filename : null,
-      attachment_type: file ? mimeToType(file.mimetype) : null,
-      expires_at: expiresAt,
-      is_pinned: isPinned,
+      attachment_url: file.filename,
+      attachment_type: mimeToType(file.mimetype),
+      expires_at: computeExpiresAt(input.expiresAt),
+      is_pinned: parsePinned(input.isPinned ?? ""),
       status: input.status,
       created_by: createdBy ? new mongoose.Types.ObjectId(createdBy) : null,
     });
 
     return toPublicNotice(doc.toObject());
   } catch (err) {
+    safeDeleteFile(file.filename);
+    throw err;
+  }
+}
+
+export async function updateNotice(
+  id: string,
+  input: UpdateNoticeInput,
+  file: UploadedFile | undefined,
+): Promise<Record<string, unknown>> {
+  try {
+    const doc = await Notice.findById(id);
+    if (!doc) {
+      throw new AppError(404, "Notice not found.");
+    }
+
+    const wasDraft = doc.status === "draft";
+    const oldFile = doc.attachment_url;
+
+    if (input.title !== undefined) doc.title = input.title;
+    if (input.description !== undefined) doc.description = input.description || null;
+    if (input.category) doc.category = input.category;
+    if (input.status) doc.status = input.status;
+    if (input.isPinned !== undefined) doc.is_pinned = parsePinned(input.isPinned);
+    if (input.expiresAt !== undefined) doc.expires_at = computeExpiresAt(input.expiresAt);
+    if (file) {
+      doc.attachment_url = file.filename;
+      doc.attachment_type = mimeToType(file.mimetype);
+    }
+
+    const publishing = input.status === "published";
+    if (publishing && !doc.attachment_url) {
+      throw new AppError(400, "An attachment is required.");
+    }
+    if (publishing && doc.expires_at && doc.expires_at <= new Date()) {
+      throw new AppError(400, "This notice has expired. Choose a new expiry date.");
+    }
+    // A draft counts as posted on the day it is published.
+    if (publishing && wasDraft) {
+      doc.set("createdAt", new Date(), { overwriteImmutable: true });
+    }
+
+    await doc.save();
+    if (file && oldFile) safeDeleteFile(oldFile);
+
+    return toPublicNotice(doc.toObject());
+  } catch (err) {
     if (file) safeDeleteFile(file.filename);
     throw err;
   }
+}
+
+export async function deleteNotice(id: string): Promise<void> {
+  const doc = await Notice.findByIdAndDelete(id);
+  if (!doc) {
+    throw new AppError(404, "Notice not found.");
+  }
+  if (doc.attachment_url) safeDeleteFile(doc.attachment_url);
 }

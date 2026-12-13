@@ -109,6 +109,16 @@ deliberately did **not** move notices under `/api/notices` because that is a
 breaking change for the frontend. Coordinate both packages before changing
 URLs or response shapes.
 
+### Notice management
+
+`GET /notices/manage?tab=live|drafts|expired`, `PUT /notices/:id` and
+`DELETE /notices/:id` need a login. Any approved admin may change any notice;
+there is deliberately no ownership or super-admin check. `PUT` changes only
+the fields sent (multipart, so the file can be replaced). An attachment is
+required to create a notice. Publishing a draft resets `createdAt`, so it
+counts as posted that day. A date-only `expiresAt` lasts until the end of
+that day in India.
+
 ### Auth
 
 JWT signing/verification lives in `auth.service.ts`; the middleware only
