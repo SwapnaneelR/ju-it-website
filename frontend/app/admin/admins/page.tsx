@@ -81,7 +81,7 @@ function AdminsContent({ user }: { user: AdminUser }) {
           </div>
           <button
             onClick={() => { setModal("add"); setError(""); }}
-            className="flex items-center gap-2 rounded-lg bg-accent-cyan px-4 py-2.5 font-heading text-[0.78rem] font-semibold uppercase tracking-wider text-ink transition-all hover:brightness-110"
+            className="flex items-center gap-2 rounded-lg bg-accent-cyan px-4 py-2.5 font-heading text-[0.78rem] font-semibold uppercase tracking-wider text-bg transition-all hover:brightness-110"
           >
             <Plus className="h-4 w-4" />
             Add Admin
@@ -331,7 +331,7 @@ function AdminModal({ mode, target, error, onError, onClose, onSuccess }: {
           )}
           <div className="flex gap-3 pt-1">
             <button type="button" onClick={onClose} className="flex-1 rounded-lg border border-line py-2.5 font-heading text-[0.78rem] font-medium text-fg-muted hover:border-line-hover hover:text-fg">Cancel</button>
-            <button type="submit" disabled={loading} className="flex-1 rounded-lg bg-accent-cyan py-2.5 font-heading text-[0.78rem] font-semibold text-ink hover:brightness-110 disabled:opacity-50">
+            <button type="submit" disabled={loading} className="flex-1 rounded-lg bg-accent-cyan py-2.5 font-heading text-[0.78rem] font-semibold text-bg hover:brightness-110 disabled:opacity-50">
               {loading ? "Saving…" : mode === "add" ? "Add Admin" : "Save"}
             </button>
           </div>

@@ -16,13 +16,31 @@ export type {
 } from "./events";
 export { fetchDepartmentalEvents, fetchExtramuralEvents, eventsApi } from "./events";
 
+export type {
+  Alumni,
+  AlumniApiResponse,
+  AlumniInput,
+  AlumniImportItem,
+  AlumniImportMode,
+  AlumniImportPayload,
+  AlumniImportResult,
+} from "./alumni";
+export { alumniApi } from "./alumni";
+
 import { authApi, adminsApi } from "./admins";
 import { eventsApi } from "./events";
 import { noticesApi } from "./notices";
+import { alumniApi } from "./alumni";
+import { contactApi } from "./contact";
+
+export type { ContactMessage, ContactApiResponse } from "./contact";
+export { contactApi } from "./contact";
 
 export const api = {
   auth: authApi,
   admins: adminsApi,
   events: eventsApi,
   notices: noticesApi,
+  alumni: alumniApi,
+  contact: contactApi,
 };

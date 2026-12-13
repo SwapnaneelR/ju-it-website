@@ -11,21 +11,21 @@ const socials = SITE_SOCIALS;
 const socialHoverClasses: Record<SocialIconName, string> = {
   instagram: "hover:text-[#e1306c]",
   facebook: "hover:text-[#1877f2]",
-  x: "hover:text-black",
+  x: "hover:text-contrast-fg",
   linkedin: "hover:text-[#0a66c2]",
 };
 
 export function SiteFooter() {
   return (
-    <footer className="bg-white px-[var(--gutter)] pb-[6vh] pt-[10vh] font-heading font-light text-ink">
+    <footer className="bg-contrast px-[var(--gutter)] pb-[6vh] pt-[10vh] font-heading font-light text-contrast-fg">
       <div className="mx-auto max-w-page">
-        <p className="font-heading text-eyebrow font-semibold uppercase tracking-[0.2em] text-ink-muted">
+        <p className="font-heading text-eyebrow font-semibold uppercase tracking-[0.2em] text-contrast-muted">
           {eyebrow}
         </p>
 
         <a
           href={`mailto:${email}`}
-          className="mt-6 inline-block w-fit origin-left border-b border-black text-[8vw] leading-[1.05] tracking-[-0.02em] transition-transform duration-[400ms] ease-out-expo hover:scale-[1.025] sm:text-[clamp(2rem,5.5vw,5.5rem)]"
+          className="mt-6 inline-block w-fit origin-left border-b border-contrast text-[8vw] leading-[1.05] tracking-[-0.02em] transition-transform duration-[400ms] ease-out-expo hover:scale-[1.025] sm:text-[clamp(2rem,5.5vw,5.5rem)]"
         >
           {email}
         </a>
@@ -34,12 +34,12 @@ export function SiteFooter() {
           {contacts.map((contact) => (
             <div key={`${contact.name}-${contact.email}`}>
               <p className="text-[1rem] font-normal">{contact.name}</p>
-              <p className="mt-1 text-[0.9rem] font-light text-ink-muted">
+              <p className="mt-1 text-[0.9rem] font-light text-contrast-muted">
                 {contact.role}
               </p>
               <a
                 href={`mailto:${contact.email}`}
-                className="mt-3 inline-block text-[0.9rem] font-normal text-ink-soft underline decoration-1 underline-offset-4 transition-colors hover:text-accent-red-soft"
+                className="mt-3 inline-block text-[0.9rem] font-normal text-contrast-soft underline decoration-1 underline-offset-4 transition-colors hover:text-accent-red-soft"
               >
                 {contact.email}
               </a>
@@ -47,8 +47,8 @@ export function SiteFooter() {
           ))}
         </div>
 
-        <div className="mt-[clamp(3rem,8vh,5rem)] border-t border-black/15 pt-8">
-          <p className="font-heading text-eyebrow font-semibold uppercase tracking-[0.2em] text-ink-muted">
+        <div className="mt-[clamp(3rem,8vh,5rem)] border-t border-contrast/15 pt-8">
+          <p className="font-heading text-eyebrow font-semibold uppercase tracking-[0.2em] text-contrast-muted">
             {socialEyebrow}
           </p>
           <ul className="mt-4 flex items-center gap-2">
@@ -57,7 +57,7 @@ export function SiteFooter() {
                 <a
                   href={social.href}
                   aria-label={social.label}
-                  className={`flex size-11 items-center justify-center text-ink-soft transition-colors hover:bg-[#f0f0f0] ${socialHoverClasses[social.icon]}`}
+                  className={`flex size-11 items-center justify-center text-contrast-soft transition-colors hover:bg-contrast/10 ${socialHoverClasses[social.icon]}`}
                 >
                   <SocialIcon icon={social.icon} className="size-8" />
                 </a>
@@ -67,13 +67,13 @@ export function SiteFooter() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-10 flex items-center justify-between border-t border-black/10 pt-6">
-          <p className="text-[0.68rem] font-light tracking-wider text-ink-muted uppercase">
+        <div className="mt-10 flex items-center justify-between border-t border-contrast/10 pt-6">
+          <p className="text-[0.68rem] font-light tracking-wider text-contrast-muted uppercase">
             © 2026 Department of Information Technology, Jadavpur University
           </p>
           <Link
             href="/admin"
-            className="text-[0.65rem] font-light tracking-widest text-ink-muted/40 uppercase transition-colors hover:text-ink-muted"
+            className="text-[0.65rem] font-light tracking-widest text-contrast-muted/40 uppercase transition-colors hover:text-contrast-muted"
           >
             Admin
           </Link>

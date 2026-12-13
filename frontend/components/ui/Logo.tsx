@@ -25,7 +25,7 @@ export function Logo({
                 priority
                 className="h-[clamp(2.5rem,8.8vh,3.5rem)] w-auto object-contain"
             />
-            <div className="uppercase font-body font-semibold text-small">
+            <div className="uppercase font-body font-semibold text-small text-nav-text">
               <h2>Information Technology</h2>
               <h2>Jadavpur University</h2>
             </div>

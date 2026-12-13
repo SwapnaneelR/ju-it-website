@@ -110,7 +110,7 @@ export default function AdminSetupPage() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-1 w-full rounded-lg bg-accent-cyan px-4 py-3 font-heading text-[0.82rem] font-semibold uppercase tracking-widest text-ink transition-all hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="mt-1 w-full rounded-lg bg-accent-cyan px-4 py-3 font-heading text-[0.82rem] font-semibold uppercase tracking-widest text-bg transition-all hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? "Creating account…" : "Create Super Admin"}
             </button>

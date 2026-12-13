@@ -147,7 +147,7 @@ export function AdminNoticeForm({
                 className={cn(
                   "h-8 rounded-full border px-3.5 font-heading text-[0.68rem] font-semibold uppercase tracking-[0.1em] transition-colors",
                   expiry === opt.value
-                    ? "border-transparent bg-white text-ink"
+                    ? "border-transparent bg-contrast text-contrast-fg"
                     : "border-line-strong bg-surface-4 text-fg-muted hover:border-line-hover hover:text-fg-2",
                 )}
               >
@@ -228,7 +228,7 @@ export function AdminNoticeForm({
         )}
 
         <div className="flex flex-col gap-3 sm:flex-row">
-          <button type="submit" disabled={saving} className={cn(buttonClass, "border-white bg-white text-ink hover:border-accent-cyan hover:bg-accent-cyan/10 hover:text-accent-cyan sm:flex-1")}>
+          <button type="submit" disabled={saving} className={cn(buttonClass, "border-contrast bg-contrast text-contrast-fg hover:border-accent-cyan hover:bg-accent-cyan/10 hover:text-accent-cyan sm:flex-1")}>
             {saving ? "Saving…" : isLive ? "Save changes" : "Publish"}
           </button>
           <button type="button" disabled={saving} onClick={() => void save("draft")} className={cn(buttonClass, "border-line-strong bg-surface-4 text-fg-2 hover:border-line-hover")}>

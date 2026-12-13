@@ -59,7 +59,7 @@ export function Achievements() {
           <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {recruiters.map((recruiter, index) => (
               <Reveal key={recruiter.id} delay={stagger[index % stagger.length]}>
-                <div className="group flex aspect-square w-full items-center justify-center border border-[#676767] bg-bg p-4 transition-colors hover:border-line-hover">
+                <div className="group flex aspect-square w-full items-center justify-center border border-line-strong bg-bg p-4 transition-colors hover:border-line-hover">
                   {recruiter.logoSrc ? (
                     <Image
                       src={recruiter.logoSrc}

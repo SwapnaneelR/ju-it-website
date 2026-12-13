@@ -21,7 +21,7 @@ function DownloadButton({ href, label }: { href: string | null; label: string })
   }
 
   return (
-    <a href={href} aria-label={label} target="_blank" rel="noopener noreferrer" className={`${buttonClass} border-white bg-white text-black transition-colors hover:bg-transparent hover:text-fg`}>
+    <a href={href} aria-label={label} target="_blank" rel="noopener noreferrer" className={`${buttonClass} border-contrast bg-contrast text-contrast-fg transition-colors hover:bg-transparent hover:text-fg`}>
       {content}
     </a>
   );

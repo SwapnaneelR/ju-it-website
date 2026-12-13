@@ -522,4 +522,187 @@ describeDb("integration routes", () => {
       expect(conflict.status).toBe(409);
     });
   });
+
+  describe("alumni routes", () => {
+    type AlumniRow = {
+      name: string;
+      company: string | null;
+      linkedin_url: string | null;
+      batch: number;
+    };
+
+    function createAlum(token: string, body: Record<string, unknown>) {
+      return request(app)
+        .post("/api/alumni")
+        .set("Authorization", auth(token))
+        .send(body);
+    }
+
+    it("returns an empty default on an empty database", async () => {
+      const res = await request(app).get("/api/alumni");
+      expect(res.status).toBe(200);
+      expect(res.body).toMatchObject({
+        success: true,
+        data: [],
+        batch: null,
+        batches: [],
+      });
+    });
+
+    it("requires auth to create, update, delete, or import", async () => {
+      const id = new mongoose.Types.ObjectId().toString();
+      expect(
+        (await request(app).post("/api/alumni").send({ name: "x", batch: 2020 }))
+          .status,
+      ).toBe(401);
+      expect(
+        (await request(app).put(`/api/alumni/${id}`).send({ name: "y" }))
+          .status,
+      ).toBe(401);
+      expect((await request(app).delete(`/api/alumni/${id}`)).status).toBe(401);
+      expect(
+        (
+          await request(app)
+            .post("/api/alumni/import")
+            .send({ items: [{ name: "x", batch: 2020 }], mode: "append" })
+        ).status,
+      ).toBe(401);
+    });
+
+    it("defaults to the latest batch and filters by batch and search", async () => {
+      const token = await superToken();
+      await createAlum(token, { name: "Zara", company: "Acme", batch: 2020 });
+      const latest = await createAlum(token, {
+        name: "Alice",
+        company: "Beta",
+        batch: 2024,
+        linkedin_url: "https://www.linkedin.com/in/alice",
+      });
+      expect(latest.status).toBe(201);
+      await createAlum(token, { name: "Bob", batch: 2024 });
+
+      const all = await request(app).get("/api/alumni");
+      expect(all.body.batch).toBe(2024);
+      expect(all.body.batches).toEqual([2024, 2020]);
+      expect((all.body.data as AlumniRow[]).map((row) => row.name)).toEqual([
+        "Alice",
+        "Bob",
+      ]);
+
+      const searched = await request(app)
+        .get("/api/alumni")
+        .query({ batch: 2024, search: "beta" });
+      expect(searched.body.data).toHaveLength(1);
+      expect(searched.body.data[0].name).toBe("Alice");
+    });
+
+    it("updates and deletes an alum", async () => {
+      const token = await superToken();
+      const created = await createAlum(token, { name: "Alice", batch: 2024 });
+      const id = created.body.data.id as string;
+
+      const updated = await request(app)
+        .put(`/api/alumni/${id}`)
+        .set("Authorization", auth(token))
+        .send({ company: "Beta" });
+      expect(updated.status).toBe(200);
+      expect(updated.body.data.company).toBe("Beta");
+
+      const removed = await request(app)
+        .delete(`/api/alumni/${id}`)
+        .set("Authorization", auth(token));
+      expect(removed.status).toBe(200);
+      expect(
+        (await request(app).get("/api/alumni").query({ batch: 2024 })).body.data,
+      ).toHaveLength(0);
+    });
+
+    it("append upserts by batch and linkedin url", async () => {
+      const token = await superToken();
+      const first = await request(app)
+        .post("/api/alumni/import")
+        .set("Authorization", auth(token))
+        .send({
+          mode: "append",
+          items: [
+            {
+              name: "Alice",
+              batch: 2024,
+              linkedin_url: "https://www.linkedin.com/in/alice",
+            },
+            { name: "Bob", batch: 2024 },
+          ],
+        });
+      expect(first.body).toMatchObject({ created: 2, updated: 0, deleted: 0 });
+
+      const second = await request(app)
+        .post("/api/alumni/import")
+        .set("Authorization", auth(token))
+        .send({
+          mode: "append",
+          items: [
+            {
+              name: "Alice Updated",
+              company: "Beta",
+              batch: 2024,
+              linkedin_url: "https://www.linkedin.com/in/alice",
+            },
+            { name: "Bob", batch: 2024 },
+          ],
+        });
+      expect(second.body).toMatchObject({ created: 0, updated: 2, deleted: 0 });
+
+      const listed = await request(app)
+        .get("/api/alumni")
+        .query({ batch: 2024 });
+      expect(listed.body.data).toHaveLength(2);
+      const alice = (listed.body.data as AlumniRow[]).find(
+        (row) => row.linkedin_url != null,
+      );
+      expect(alice?.company).toBe("Beta");
+    });
+
+    it("single-batch import backfills the payload batch", async () => {
+      const token = await superToken();
+      const res = await request(app)
+        .post("/api/alumni/import")
+        .set("Authorization", auth(token))
+        .send({ mode: "append", batch: 2022, items: [{ name: "Carol" }] });
+      expect(res.status).toBe(200);
+      expect(
+        (await request(app).get("/api/alumni").query({ batch: 2022 })).body
+          .data[0].name,
+      ).toBe("Carol");
+    });
+
+    it("rejects rows with no batch at all", async () => {
+      const token = await superToken();
+      const res = await request(app)
+        .post("/api/alumni/import")
+        .set("Authorization", auth(token))
+        .send({ mode: "append", items: [{ name: "Nobody" }] });
+      expect(res.status).toBe(400);
+    });
+
+    it("replace removes only the batches present in the import", async () => {
+      const token = await superToken();
+      await createAlum(token, { name: "Old2020", batch: 2020 });
+      await createAlum(token, { name: "Old2024", batch: 2024 });
+
+      const res = await request(app)
+        .post("/api/alumni/import")
+        .set("Authorization", auth(token))
+        .send({ mode: "replace", items: [{ name: "New2024", batch: 2024 }] });
+      expect(res.body).toMatchObject({ created: 1, deleted: 1 });
+
+      expect(
+        (await request(app).get("/api/alumni").query({ batch: 2020 })).body.data
+          .map((row: AlumniRow) => row.name),
+      ).toEqual(["Old2020"]);
+      expect(
+        (await request(app).get("/api/alumni").query({ batch: 2024 })).body.data
+          .map((row: AlumniRow) => row.name),
+      ).toEqual(["New2024"]);
+    });
+  });
 });

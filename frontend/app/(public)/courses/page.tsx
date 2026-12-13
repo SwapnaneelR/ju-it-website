@@ -21,7 +21,7 @@ export default function CoursesPage() {
           <li key={item.href}>
             <Link
               href={item.href}
-              className="group flex h-full items-start justify-between gap-6 rounded-card border border-line-glass bg-surface-alt p-8 transition duration-300 ease-out-expo hover:-translate-y-1 hover:border-white/30"
+              className="group flex h-full items-start justify-between gap-6 rounded-card border border-line-glass bg-surface-alt p-8 transition duration-300 ease-out-expo hover:-translate-y-1 hover:border-line-glass-hover"
             >
               <span>
                 <span className="block font-heading text-[1.5rem] font-light uppercase">

@@ -38,7 +38,7 @@ export function NoticeFilters({
               className={cn(
                 "h-9 min-w-11 rounded-full border px-4 font-heading text-[0.72rem] font-semibold uppercase tracking-[0.1em] transition-colors duration-200",
                 isActive
-                  ? "border-transparent bg-white text-ink shadow-[0_0_16px_rgba(255,255,255,.18)]"
+                  ? "border-transparent bg-contrast text-contrast-fg shadow-[0_0_16px_rgba(255,255,255,.18)]"
                   : "border-line-strong bg-surface-4 text-fg-muted hover:border-line-hover hover:text-fg-2",
               )}
             >
