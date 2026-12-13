@@ -35,7 +35,8 @@ backend/
 │   ├── services/               # Business + data layer (no req/res)
 │   │   ├── auth.service.ts     # hashing, JWT sign/verify, register/login
 │   │   ├── admin.service.ts    # admin CRUD, approval/rejection
-│   │   └── notice.service.ts   # queries, pagination, expiry, DTO mapping
+│   │   ├── notice.service.ts   # queries, pagination, expiry, DTO mapping
+│   │   └── drive.service.ts    # Google Drive REST calls
 │   ├── routes/                 # HTTP layer only
 │   │   ├── auth.routes.ts
 │   │   ├── admin.routes.ts
@@ -43,16 +44,16 @@ backend/
 │   ├── validators/             # Zod request schemas + inferred types
 │   ├── middleware/
 │   │   ├── auth.middleware.ts      # authenticate, requireSuperAdmin
-│   │   ├── upload.middleware.ts    # Multer + error-normalizing wrapper
 │   │   ├── validate.middleware.ts  # validateBody/validateQuery/ObjectId
 │   │   └── error.middleware.ts     # AppError + global JSON error handler
 │   ├── utils/
 │   │   ├── pagination.ts
-│   │   ├── file.ts             # UPLOADS_DIR, ensureDir, safeDeleteFile
+│   │   ├── file.ts             # files from before Drive (read and delete only)
+│   │   ├── attachment.ts       # allowed types, Drive id pattern
 │   │   └── regex.ts            # escapeRegex
 │   ├── app.ts                  # createApp() factory, no DB/listen
 │   └── server.ts               # bootstrap: env, dirs, DB, HTTP, shutdown
-├── scripts/fix-status.ts
+├── scripts/                    # fix-status, drive-setup, drive-check, drive-migrate
 ├── tests/
 │   ├── unit/                   # validators, utils, auth service
 │   └── integration/            # supertest against <db>_test from MONGODB_URI
@@ -75,7 +76,7 @@ add indirection without value at this size.
 ### `app.ts` vs `server.ts`
 
 `createApp()` builds and returns the Express app only. `server.ts` owns
-side effects: env validation, upload directory creation, DB connection,
+side effects: env validation, DB connection,
 `listen`, and graceful shutdown on `SIGINT`/`SIGTERM`. Integration tests can
 import `createApp()` directly (as the integration tests do with `supertest`)
 without binding a port.
@@ -114,7 +115,7 @@ URLs or response shapes.
 `GET /notices/manage?tab=live|drafts|expired`, `PUT /notices/:id` and
 `DELETE /notices/:id` need a login. Any approved admin may change any notice;
 there is deliberately no ownership or super-admin check. `PUT` changes only
-the fields sent (multipart, so the file can be replaced). An attachment is
+the fields sent (send `driveFileId` to replace the file). An attachment is
 required to create a notice. Publishing a draft resets `createdAt`, so it
 counts as posted that day. A date-only `expiresAt` lasts until the end of
 that day in India.
@@ -141,22 +142,41 @@ payload without non-null assertions.
 
 Request validation uses Zod schemas in `validators/`. Use
 `validateBody(schema)` and `validateQuery(schema)` middleware; query results
-are available via `res.locals.query`. Most query/body values from
-`multipart/form-data` are strings, so `createNoticeSchema` validates strings
-and the service parses expiry/pin flags. On validation failure of
-`POST /addnotice`, the already-uploaded file is deleted to avoid orphans.
+are available via `res.locals.query`. Notice writes are JSON, with
+`isPinned` and `expiresAt` as strings that the service parses. When
+`POST /addnotice` or `PUT /notices/:id` is rejected, the file it referred to
+is trashed to avoid orphans.
 
-### Uploads
+### Uploads (Google Drive)
 
-Multer config lives in `upload.middleware.ts` and exports
-`uploadNoticeAttachment`, a wrapper that converts `MulterError`/filter
-errors into `AppError`. The uploads directory is created in `server.ts` via
-`ensureDir(UPLOADS_DIR)`, not at module import time. Allowed: PDF/JPG/PNG up
-to `MAX_FILE_SIZE_MB`.
+The browser uploads straight to Drive, so file size is not bound by the
+request limit of the host:
+
+1. `POST /attachments/upload-link` (login) returns a one-off resumable upload
+   URL. Google ties it to `CORS_ORIGIN`.
+2. The browser `PUT`s the file there and gets a Drive file id.
+3. The notice is posted with `driveFileId`. The service checks that the file
+   is in our folder, unused, of an allowed type and within
+   `MAX_FILE_SIZE_MB`, then shares it as "anyone with the link: reader".
+
+Replacing or deleting a notice moves its file to Drive's trash. Drafts and
+expired notices keep a working link for anyone who has it.
+
+The app signs in as one Google account with the `drive.file` scope. To connect
+or switch accounts: set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, run
+`npm run drive:setup`, then `npm run drive:check`. The OAuth app must be
+published ("In production"), or the sign-in expires after 7 days. After
+switching accounts, older files stay in the old account: their links keep
+working, but the app can no longer trash them.
+
+Notices from before Drive have only `attachment_url` (a local file name),
+served from `/uploads`. `npm run drive:migrate` copies them to Drive. Once
+every environment has run it, the `/uploads` route, `utils/file.ts` and
+`ATTACHMENT_BASE_URL` can go.
 
 ### Security fixes applied
 
-- `POST /addnotice` requires `authenticate` before the upload middleware.
+- `POST /addnotice` and the upload link require `authenticate`.
 - Notice search escapes regex metacharacters via `escapeRegex`.
 - Admin `:id` routes validate ObjectId via `validateObjectId` (400, not 500).
 - Duplicate-key errors map to 409 in the global handler.
@@ -191,24 +211,10 @@ environment via Vercel env vars (never commit them).
 - **No background work.** No in-process cron, timers, or long jobs; use
   Vercel Cron or a separate worker.
 
-### Current code is NOT serverless-ready for uploads
+### Serverless status
 
-The following pieces assume a persistent local disk and must change before
-deploying file uploads:
-
-- `src/middleware/upload.middleware.ts` uses `multer.diskStorage`.
-- `src/utils/file.ts` defines `UPLOADS_DIR`, `ensureDir`, and
-  `safeDeleteFile` against `process.cwd()`.
-- `src/app.ts` serves `/uploads` via `express.static`.
-- `src/services/notice.service.ts` prefixes stored filenames with
-  `ATTACHMENT_BASE_URL/uploads/notices/`.
-
-Recommended replacement: use `multer.memoryStorage`, upload the buffer to an
-object store (Vercel Blob, S3, Cloudinary, etc.), store the absolute public
-URL in `Notice.attachment_url`, and drop the static `/uploads` route and the
-`/uploads/notices/` prefixing. Derive `attachment_type` from the MIME type as
-today. Deleting a notice must delete the object from storage, not a local
-file.
+Uploads no longer write to disk. Still to do before deploying: a serverless
+entrypoint and a cached database connection.
 
 ## Tests
 
@@ -220,6 +226,7 @@ file.
   data. They are skipped when no `MONGODB_URI` is set.
 - The test suite drops and recreates the `<db>_test` database, not the
   source database. Do not point `MONGODB_URI` at production.
+- Drive is mocked, and `vitest.config.mts` sets fake Google credentials.
 - `vitest.config.mts` injects test env vars (`JWT_SECRET`, etc.) so
   `src/config/env.ts` validates. To run integration tests, set
   `MONGODB_URI` in `.env` (or the shell) before `npm test`.

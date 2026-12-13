@@ -19,6 +19,11 @@ export default defineConfig({
       ATTACHMENT_BASE_URL: "http://localhost:5000",
       MAX_FILE_SIZE_MB: "5",
       DEFAULT_EXPIRY_DAYS: "30",
+      // Fake values, so a test can never reach the real Drive.
+      GOOGLE_CLIENT_ID: "test-client",
+      GOOGLE_CLIENT_SECRET: "test-secret",
+      GOOGLE_REFRESH_TOKEN: "test-refresh",
+      GOOGLE_DRIVE_FOLDER_ID: "test-folder",
     },
   },
 });

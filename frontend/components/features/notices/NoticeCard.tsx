@@ -114,6 +114,9 @@ export function AttachmentModal({
   );
 }
 
+const actionClass =
+  "inline-flex h-9 items-center gap-1.5 border border-line-strong bg-surface-4 px-3.5 font-heading text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-fg-2 transition-colors hover:border-line-hover hover:text-fg";
+
 export function NoticeCard({ notice }: { notice: Notice }) {
   const [modalOpen, setModalOpen] = useState(false);
   const hasAttachment = !!notice.attachment_url;
@@ -177,14 +180,25 @@ export function NoticeCard({ notice }: { notice: Notice }) {
 
           {/* View button */}
           {hasAttachment && (
-            <div className="shrink-0 self-start">
-              <button
-                onClick={() => setModalOpen(true)}
-                className="inline-flex h-9 items-center gap-1.5 border border-line-strong bg-surface-4 px-3.5 font-heading text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-fg-2 transition-colors hover:border-line-hover hover:text-fg"
-              >
-                <ExternalLink className="size-3.5" strokeWidth={1.5} />
-                View
-              </button>
+            <div className="flex shrink-0 gap-2 self-start">
+              {notice.attachment_download_url ? (
+                // Drive files open on Drive's own view-only page.
+                <>
+                  <a href={notice.attachment_url!} target="_blank" rel="noopener noreferrer" className={actionClass}>
+                    <ExternalLink className="size-3.5" strokeWidth={1.5} />
+                    View
+                  </a>
+                  <a href={notice.attachment_download_url} className={actionClass}>
+                    <Download className="size-3.5" strokeWidth={1.5} />
+                    Download
+                  </a>
+                </>
+              ) : (
+                <button type="button" onClick={() => setModalOpen(true)} className={actionClass}>
+                  <ExternalLink className="size-3.5" strokeWidth={1.5} />
+                  View
+                </button>
+              )}
             </div>
           )}
         </div>

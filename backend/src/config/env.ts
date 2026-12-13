@@ -8,7 +8,12 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(1, "JWT_SECRET is required"),
   CORS_ORIGIN: z.string().min(1).default("http://localhost:3000"),
   ATTACHMENT_BASE_URL: z.string().min(1).default("http://localhost:5000"),
-  MAX_FILE_SIZE_MB: z.coerce.number().int().positive().default(10),
+  MAX_FILE_SIZE_MB: z.coerce.number().int().positive().default(20),
+  // Attachment storage. Uploads are refused until all four are set.
+  GOOGLE_CLIENT_ID: z.string().default(""),
+  GOOGLE_CLIENT_SECRET: z.string().default(""),
+  GOOGLE_REFRESH_TOKEN: z.string().default(""),
+  GOOGLE_DRIVE_FOLDER_ID: z.string().default(""),
   DEFAULT_EXPIRY_DAYS: z.coerce.number().int().positive().default(30),
 });
 
