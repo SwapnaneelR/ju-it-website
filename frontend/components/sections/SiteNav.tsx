@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { X } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { ArrowUpRight, ChevronDown, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { Logo } from "@/components/ui/Logo";
 import { SocialIcon } from "@/components/ui/SocialIcon";
@@ -12,21 +12,21 @@ import { useUI } from "@/components/ui/UIProvider";
 
 const focusableSelector =
   'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
-const navItems = [
-  { label: "Home", href: "/" },
-  { label: "Announcements", href: "/notices" },
+const academicsLinks = [
   { label: "Faculty", href: "/faculty" },
   { label: "Courses", href: "/courses" },
   { label: "Research", href: "/research" },
-  { label: "About", href: "/about" },
+];
+const navItems = [
+  { label: "Notices", href: "/notices" },
   { label: "Placements", href: "/placements" },
 ];
-const email = "department@example.edu";
+const mobileNavLinkClass =
+  "flex min-h-[clamp(4rem,8vh,6rem)] items-center font-heading text-[clamp(2rem,3vw,3.2rem)] font-light tracking-[-0.02em] transition-colors hover:text-[#efefef]";
+const email = "hodit@jadavpuruniversity.in";
 const socials: { label: string; href: string; icon: SocialIconName }[] = [
-  { label: "Instagram", href: "#", icon: "instagram" },
-  { label: "Facebook", href: "#", icon: "facebook" },
-  { label: "X", href: "#", icon: "x" },
-  { label: "LinkedIn", href: "#", icon: "linkedin" },
+  { label: "Facebook", href: "https://www.facebook.com/infotechju/", icon: "facebook" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/ju-it/", icon: "linkedin" },
 ];
 
 export function SiteNav() {
@@ -35,6 +35,56 @@ export function SiteNav() {
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const desktopMenuButtonRef = useRef<HTMLButtonElement | null>(null);
   const mobileMenuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const academicsRef = useRef<HTMLDivElement | null>(null);
+  const academicsButtonRef = useRef<HTMLButtonElement | null>(null);
+  const [academicsOpen, setAcademicsOpen] = useState(false);
+  const [academicsPinned, setAcademicsPinned] = useState(false);
+  const [mobileAcademicsOpen, setMobileAcademicsOpen] = useState(false);
+
+  const isAcademicsActive = academicsLinks.some(
+    (item) => pathname === item.href,
+  );
+
+  const closeAcademics = () => {
+    setAcademicsOpen(false);
+    setAcademicsPinned(false);
+  };
+
+  const handleCloseMenu = () => {
+    setMobileAcademicsOpen(false);
+    closeMenu();
+  };
+
+  useEffect(() => {
+    if (!academicsOpen) {
+      return;
+    }
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (
+        academicsRef.current &&
+        !academicsRef.current.contains(event.target as Node)
+      ) {
+        closeAcademics();
+      }
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeAcademics();
+        academicsButtonRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [academicsOpen]);
 
   useEffect(() => {
     if (!menuOpen) {
@@ -98,10 +148,10 @@ export function SiteNav() {
 
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex h-[var(--nav-h)] items-center justify-between px-[var(--gutter)]">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex h-(--nav-h) items-center justify-between px-(--gutter)">
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-[var(--nav-h)] bg-gradient-to-b from-black/70 to-transparent"
+          className="absolute inset-x-0 top-0 h-(--nav-h) bg-linear-to-b from-black/70 to-transparent"
         />
         <div className="pointer-events-auto relative">
           <Logo />
@@ -110,23 +160,113 @@ export function SiteNav() {
           aria-label="Primary"
           className="pointer-events-auto relative hidden items-center gap-[clamp(2rem,7vw,7rem)] lg:flex"
         >
-          {navItems.map((item) => {
-            const isActive = pathname === item.href;
+          <Link
+            href={navItems[0].href}
+            aria-current={pathname === navItems[0].href ? "page" : undefined}
+            className={cn(
+              "font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors hover:text-fg",
+              pathname === navItems[0].href
+                ? "italic text-fg"
+                : "text-fg-3",
+            )}
+          >
+            {navItems[0].label}
+          </Link>
 
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={isActive ? "page" : undefined}
+          <div
+            ref={academicsRef}
+            onMouseEnter={() => setAcademicsOpen(true)}
+            onMouseLeave={() => {
+              if (!academicsPinned) {
+                setAcademicsOpen(false);
+              }
+            }}
+            className="relative"
+          >
+            <button
+              ref={academicsButtonRef}
+              type="button"
+              onClick={() => {
+                if (academicsPinned) {
+                  closeAcademics();
+                } else {
+                  setAcademicsPinned(true);
+                  setAcademicsOpen(true);
+                }
+              }}
+              aria-haspopup="true"
+              aria-expanded={academicsOpen}
+              aria-controls="academics-menu"
+              className="flex items-center gap-1.5 font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors hover:text-fg"
+            >
+              Academics
+              <ChevronDown
+                aria-hidden="true"
+                strokeWidth={1.75}
                 className={cn(
-                  "font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors hover:text-fg",
-                  isActive ? "italic text-fg" : "text-fg-3",
+                  "size-3.5 transition-transform duration-200",
+                  academicsOpen && "rotate-180",
                 )}
+              />
+            </button>
+
+            {academicsOpen && (
+              <div
+                id="academics-menu"
+                className="absolute right-0 top-full z-50 pt-3"
               >
-                {item.label}
-              </Link>
-            );
-          })}
+                <ul className="min-w-[13rem] overflow-hidden rounded-panel border border-line-strong bg-surface-1 p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.95)] backdrop-blur-md">
+                  {academicsLinks.map((item) => {
+                    const isActive = pathname === item.href;
+
+                    return (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          onClick={closeAcademics}
+                          aria-current={isActive ? "page" : undefined}
+                          className={cn(
+                            "group flex items-center justify-between gap-6 rounded-tile px-3.5 py-2.5 font-heading text-[0.82rem] uppercase tracking-[0.08em] transition-colors",
+                            isActive
+                              ? "bg-surface-3 text-fg"
+                              : "text-fg-3 hover:bg-surface-3 hover:text-fg",
+                          )}
+                        >
+                          <span className={cn(isActive && "italic")}>
+                            {item.label}
+                          </span>
+                          <ArrowUpRight
+                            aria-hidden="true"
+                            strokeWidth={1.5}
+                            className={cn(
+                              "size-3.5 transition-all duration-200",
+                              isActive
+                                ? "text-fg-2 opacity-100"
+                                : "text-fg-ghost opacity-0 group-hover:translate-x-0.5 group-hover:opacity-100",
+                            )}
+                          />
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+          </div>
+
+          <Link
+            href={navItems[1].href}
+            aria-current={pathname === navItems[1].href ? "page" : undefined}
+            className={cn(
+              "font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors hover:text-fg",
+              pathname === navItems[1].href
+                ? "italic text-fg"
+                : "text-fg-3",
+            )}
+          >
+            {navItems[1].label}
+          </Link>
+
           <button
             ref={desktopMenuButtonRef}
             type="button"
@@ -157,12 +297,12 @@ export function SiteNav() {
           role="dialog"
           aria-modal="true"
           aria-label="Site menu"
-          className="fixed inset-0 z-50 animate-fade-in overflow-y-auto bg-bg px-[var(--gutter)] py-[calc(var(--nav-h)+2rem)]"
+          className="fixed inset-0 z-50 animate-fade-in overflow-y-auto bg-bg px-(--gutter) py-[calc(var(--nav-h)+2rem)]"
         >
           <button
             type="button"
-            onClick={closeMenu}
-            className="absolute right-[var(--gutter)] top-[1.6rem] flex min-h-11 items-center gap-2 font-heading text-[0.82rem] font-medium uppercase tracking-[0.12em] text-fg transition-colors hover:text-fg-2"
+            onClick={handleCloseMenu}
+            className="absolute right-(--gutter) top-[1.6rem] flex min-h-11 items-center gap-2 font-heading text-[0.82rem] font-medium uppercase tracking-[0.12em] text-fg transition-colors hover:text-fg-2"
           >
             <X aria-hidden="true" className="size-4" strokeWidth={1.5} />
             Close
@@ -170,41 +310,108 @@ export function SiteNav() {
 
           <nav aria-label="Expanded" className="mx-auto max-w-page">
             <ul className="border-t border-line">
-              {navItems.map((item) => {
-                const isActive = pathname === item.href;
+              <li className="border-b border-line">
+                <Link
+                  href={navItems[0].href}
+                  onClick={handleCloseMenu}
+                  aria-current={
+                    pathname === navItems[0].href ? "page" : undefined
+                  }
+                  className={cn(
+                    mobileNavLinkClass,
+                    pathname === navItems[0].href
+                      ? "italic text-fg"
+                      : "text-fg-2",
+                  )}
+                >
+                  {navItems[0].label}
+                </Link>
+              </li>
 
-                return (
-                  <li key={item.href} className="border-b border-line">
-                    <Link
-                      href={item.href}
-                      onClick={closeMenu}
-                      aria-current={isActive ? "page" : undefined}
-                      className={cn(
-                        "flex min-h-[clamp(4rem,8vh,6rem)] items-center font-heading text-[clamp(2rem,3vw,3.2rem)] font-light tracking-[-0.02em] transition-colors hover:text-[#efefef]",
-                        isActive ? "italic text-fg" : "text-fg-2",
-                      )}
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                );
-              })}
+              <li className="border-b border-line">
+                <button
+                  type="button"
+                  onClick={() => setMobileAcademicsOpen((open) => !open)}
+                  aria-expanded={mobileAcademicsOpen}
+                  aria-controls="mobile-academics-menu"
+                  className={cn(
+                    mobileNavLinkClass,
+                    "w-full justify-between gap-4 text-left",
+                    isAcademicsActive ? "italic text-fg" : "text-fg-2",
+                  )}
+                >
+                  <span>Academics</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    strokeWidth={1.25}
+                    className={cn(
+                      "size-[clamp(1.5rem,2.4vw,2.4rem)] shrink-0 transition-transform duration-200",
+                      mobileAcademicsOpen && "rotate-180",
+                    )}
+                  />
+                </button>
+
+                {mobileAcademicsOpen && (
+                  <ul
+                    id="mobile-academics-menu"
+                    className="pb-4 pl-[clamp(0.5rem,2vw,1.5rem)]"
+                  >
+                    {academicsLinks.map((item) => {
+                      const isActive = pathname === item.href;
+
+                      return (
+                        <li key={item.href}>
+                          <Link
+                            href={item.href}
+                            onClick={handleCloseMenu}
+                            aria-current={isActive ? "page" : undefined}
+                            className={cn(
+                              "flex min-h-[clamp(3rem,6vh,4.5rem)] items-center border-t border-line-faint font-heading text-[clamp(1.3rem,2.4vw,2rem)] font-light tracking-[-0.01em] transition-colors hover:text-[#efefef]",
+                              isActive ? "italic text-fg" : "text-fg-3",
+                            )}
+                          >
+                            {item.label}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </li>
+
+              <li className="border-b border-line">
+                <Link
+                  href={navItems[1].href}
+                  onClick={handleCloseMenu}
+                  aria-current={
+                    pathname === navItems[1].href ? "page" : undefined
+                  }
+                  className={cn(
+                    mobileNavLinkClass,
+                    pathname === navItems[1].href
+                      ? "italic text-fg"
+                      : "text-fg-2",
+                  )}
+                >
+                  {navItems[1].label}
+                </Link>
+              </li>
             </ul>
 
-            <div className="mt-10 flex flex-wrap items-end justify-between gap-8 border-t border-line pt-8">
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-8 border-t border-line pt-8">
               <a
                 href={`mailto:${email}`}
                 className="font-body text-small text-fg-2 underline decoration-1 underline-offset-4 transition-colors hover:text-accent-red-soft"
               >
                 {email}
               </a>
-              <ul className="flex items-center gap-5">
+              <ul className="flex items-center gap-3">
                 {socials.map((social) => (
                   <li key={social.label}>
                     <a
                       href={social.href}
                       aria-label={social.label}
-                      className="flex size-11 items-center justify-center text-fg-muted transition-colors hover:text-fg"
+                      className="flex size-11 items-center justify-center rounded-full border border-line text-fg-muted transition-colors hover:border-line-strong hover:bg-surface-2 hover:text-fg"
                     >
                       <SocialIcon icon={social.icon} className="size-4" />
                     </a>

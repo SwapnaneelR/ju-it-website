@@ -4,17 +4,16 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 const eyebrow = "About the department";
 const title = "A department built for what comes next";
 const lead =
-  "Add a concise introduction to the Department of Information Technology at Jadavpur University here.";
+  "Fusion of digital communication, network technologies and software methodologies necessitates new skills and theoretical background. There is a strong requirement of large number of trained professionals to meet the growing job market in IT sector. Thus, a new star is born in the form of a new academic programme at Jadavpur University in 2000 which in turn became a full-fledged department of Information Technology in 2001. ";
 const paragraphs = [
-  "Replace this paragraph with the department's history, academic philosophy, and the kind of problems its students and faculty work on.",
-  "Use this space for research culture, industry connections, labs, and community. Keep it direct and specific to the department.",
+  "Sometimes, we ask ourselves, “Why do we exist as a department? And, what really drives us?” Only two words answer these two questions: Hype and Trends. As we begin to mature, we see that the department is not growing vertically rather it penetrates horizontally through all bodies of knowledge: humanities, science and technology.",
+  "So, we grow and fly in an ever expanding space and, even, the sky is not the limit!",
 ];
-const tags = ["Teaching", "Research", "Industry"];
 const specs = [
-  { label: "Established", value: "Add year" },
-  { label: "Programs", value: "Add UG / PG / PhD programs" },
-  { label: "Focus areas", value: "Add research domains" },
-  { label: "Location", value: "Jadavpur, Kolkata" },
+  { label: "Established", value: "2000" },
+  { label: "Programs", value: "B.E. IT, M.E. IT" },
+  { label: "Focus areas", value: "Wireless Networks, Machine Learning and AI, Information Security, Algorithms, Automata, Discrete Mathematics" },
+  { label: "Location", value: "Jadavpur University Salt Lake Campus, Kolkata" },
 ];
 
 export function AboutDepartment() {
@@ -34,19 +33,6 @@ export function AboutDepartment() {
             <div className="mt-8 max-w-prose space-y-5 text-body text-fg-3">
               {paragraphs.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-            <div className="mt-9 flex flex-wrap gap-2">
-              {tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="inline-flex items-center gap-2 rounded-pill border border-line-glass bg-white/[.04] px-3 py-1.5 font-heading text-[0.78rem] font-medium text-fg-1"
-                >
-                  <span aria-hidden="true" className="text-accent-cyan">
-                    ✦
-                  </span>
-                  {tag}
-                </span>
               ))}
             </div>
           </Reveal>

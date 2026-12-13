@@ -11,7 +11,6 @@ export default function Home() {
       <Suspense fallback={null}>
         <Announcements />
       </Suspense>
-      <Announcements />
       <AboutDepartment />
       <Achievements />
     </main>
