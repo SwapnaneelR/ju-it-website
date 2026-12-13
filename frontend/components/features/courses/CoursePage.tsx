@@ -21,20 +21,3 @@ export function CoursePage({
     </main>
   );
 }
-
-export function ComingSoon({ items }: { items: string[] }) {
-  return (
-    <div className="max-w-2xl border border-line bg-surface-1 p-7">
-      <p className="mb-4 font-heading text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-fg-muted">
-        Content coming soon
-      </p>
-      <ul className="divide-y divide-line-faint">
-        {items.map((item) => (
-          <li key={item} className="py-3 text-fg-2">
-            {item}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
