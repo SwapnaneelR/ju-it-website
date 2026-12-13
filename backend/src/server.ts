@@ -13,6 +13,14 @@ async function start(): Promise<void> {
     logger.info(`Server running on http://localhost:${env.PORT}`);
   });
 
+  server.on("error", (err) => {
+    logger.error("Failed to bind server port", {
+      port: env.PORT,
+      error: err instanceof Error ? err.message : err,
+    });
+    process.exit(1);
+  });
+
   const shutdown = (signal: NodeJS.Signals): void => {
     logger.info(`Received ${signal}. Shutting down gracefully…`);
     server.close(() => {
