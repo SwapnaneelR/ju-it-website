@@ -6,9 +6,8 @@ import { AppError } from "../middleware/error.middleware";
 import { parsePagination, type Pagination } from "../utils/pagination";
 import { escapeRegex } from "../utils/regex";
 import { safeDeleteFile } from "../utils/file";
-import { ATTACHMENT_TYPES } from "../utils/attachment";
-import logger from "../utils/logger";
 import * as drive from "./drive.service";
+import { claimUpload, discardUpload, trashReplaced } from "./upload.service";
 import type {
   CreateNoticeInput,
   ManageQueryInput,
@@ -44,47 +43,10 @@ export interface NoticeListResult {
   };
 }
 
-/** Check a file the browser put in Drive, then make it viewable by link. */
-async function claimUpload(fileId: string): Promise<string> {
-  if (await Notice.exists({ drive_file_id: fileId })) {
-    throw new AppError(400, "That file already belongs to a notice.");
-  }
-  const file = await drive.getFile(fileId);
-  if (!file || file.trashed || !file.parents.includes(env.GOOGLE_DRIVE_FOLDER_ID)) {
-    throw new AppError(400, "The uploaded file could not be found. Please attach it again.");
-  }
-  const type = ATTACHMENT_TYPES[file.mimeType];
-  if (!type) {
-    throw new AppError(400, "Only PDF, JPG, PNG, Word, Excel or PowerPoint files can be attached.");
-  }
-  if (file.size > env.MAX_FILE_SIZE_MB * 1024 * 1024) {
-    throw new AppError(400, `File too large. Maximum allowed size is ${env.MAX_FILE_SIZE_MB} MB.`);
-  }
-  await drive.shareWithLink(fileId);
-  return type;
-}
-
-/** Trash an upload that did not end up on a notice. Never throws. */
-export async function discardUpload(fileId: string): Promise<void> {
-  try {
-    if (await Notice.exists({ drive_file_id: fileId })) return;
-    const file = await drive.getFile(fileId);
-    if (file?.parents.includes(env.GOOGLE_DRIVE_FOLDER_ID)) await drive.trashFile(fileId);
-  } catch (err) {
-    logger.warn("Could not discard an upload", { fileId, error: (err as Error).message });
-  }
-}
-
 /** Remove the stored file of a notice that no longer uses it. Never throws. */
 async function removeStored(driveFileId: string | null, filename: string | null): Promise<void> {
   if (filename) safeDeleteFile(filename);
-  if (!driveFileId) return;
-  try {
-    await drive.trashFile(driveFileId);
-  } catch (err) {
-    // The notice is already updated; a leftover file must not fail the request.
-    logger.warn("Could not remove a file from Drive", { driveFileId, error: (err as Error).message });
-  }
+  if (driveFileId) await trashReplaced(driveFileId);
 }
 
 export function toPublicNotice(doc: NoticeLike): Record<string, unknown> {

@@ -6,30 +6,9 @@ export const COURSE_LINKS = [
   { label: "Video Lectures", href: "/courses/video-lectures", summary: "Recorded lectures, grouped by subject." },
 ] as const;
 
-// Syllabus and curriculum downloads. To publish a file, replace its `null`
-// with the file's URL; the button on /courses becomes active.
-export type CurriculumRow = {
-  years: string;
-  syllabus: string | null;
-  curriculum: string | null;
-};
-
-export const CURRICULUM: { program: string; name: string; rows: CurriculumRow[] }[] = [
-  {
-    program: "UG",
-    name: "Undergraduate",
-    rows: [
-      { years: "2019–2024", syllabus: null, curriculum: null },
-      { years: "2014–2019", syllabus: null, curriculum: null },
-    ],
-  },
-  {
-    program: "PG",
-    name: "Postgraduate",
-    rows: [
-      { years: "2024–2026", syllabus: null, curriculum: null },
-      { years: "2021–2024", syllabus: null, curriculum: null },
-      { years: "2019–2021", syllabus: null, curriculum: null },
-    ],
-  },
+// Subjects shown on the video page even before they have a lecture.
+export const VIDEO_SUBJECTS = [
+  "Database Management Systems",
+  "Object-Oriented Analysis and Design",
+  "Web Technology",
 ];

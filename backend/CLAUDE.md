@@ -120,6 +120,15 @@ required to create a notice. Publishing a draft resets `createdAt`, so it
 counts as posted that day. A date-only `expiresAt` lasts until the end of
 that day in India.
 
+### Curriculum and video lectures
+
+`GET /api/curriculum` and `GET /api/videos` are public; `POST`, `PUT /:id` and
+`DELETE /:id` need a login. Curriculum files (PDF or Word) use the same Drive
+upload flow as notices, through `services/upload.service.ts`, which treats a
+file as in use if a notice or a curriculum row holds it. Videos store only a
+YouTube or Drive link. `npm run curriculum:init` adds the empty year rows once
+per database.
+
 ### Auth
 
 JWT signing/verification lives in `auth.service.ts`; the middleware only

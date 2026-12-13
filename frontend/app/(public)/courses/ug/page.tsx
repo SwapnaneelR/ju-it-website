@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-import { ComingSoon, CoursePage } from "@/components/features/courses/CoursePage";
+import { ProgramPage } from "@/components/features/courses/ProgramPage";
+import { UG_PROGRAM } from "@/content/programs";
 
 export const metadata: Metadata = { title: "UG Program" };
 
 export default function UgProgramPage() {
-  return (
-    <CoursePage title="UG Program">
-      <ComingSoon items={["Syllabus and curriculum", "Programme profile", "Programme history timeline", "Educational objectives (PEOs)", "Specific outcomes (PSOs)", "Mission-PEO matrix"]} />
-    </CoursePage>
-  );
+  return <ProgramPage title="UG Program" content={UG_PROGRAM} />;
 }

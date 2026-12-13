@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "fix-status": "tsx scripts/fix-status.ts",
+    "curriculum:init": "tsx scripts/curriculum-init.ts",
     "drive:setup": "tsx scripts/drive-setup.ts",
     "drive:check": "tsx scripts/drive-check.ts",
     "drive:migrate": "tsx scripts/drive-migrate.ts"
