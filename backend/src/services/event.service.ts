@@ -86,7 +86,9 @@ export async function listEvents(
 
   if (category) filters.push({ eventCategory: category });
 
-  if (input.status) {
+  if (input.status === "all") {
+    // no status filter — admin view, show everything including drafts
+  } else if (input.status) {
     filters.push({ status: input.status });
   } else {
     filters.push({ status: { $ne: "draft" } });

@@ -7,15 +7,6 @@ import { api, type AnyEvent, type PaginationMeta } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { AdminEventForm } from "./AdminEventForm";
 
-const STATUS_TABS = [
-  { value: "upcoming", label: "Upcoming", empty: "No upcoming events." },
-  { value: "ongoing", label: "Ongoing", empty: "No ongoing events." },
-  { value: "completed", label: "Completed", empty: "No completed events." },
-  { value: "draft", label: "Drafts", empty: "No drafts saved." },
-] as const;
-
-type StatusTab = (typeof STATUS_TABS)[number]["value"];
-
 const CATEGORY_FILTERS = [
   { value: "", label: "All" },
   { value: "departmental", label: "Departmental" },
@@ -40,7 +31,6 @@ interface Result {
 }
 
 export function ManageEvents() {
-  const [tab, setTab] = useState<StatusTab>("upcoming");
   const [category, setCategory] = useState<CategoryFilter>("");
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
@@ -52,7 +42,7 @@ export function ManageEvents() {
   const [busyId, setBusyId] = useState("");
   const [message, setMessage] = useState<{ text: string; failed: boolean } | null>(null);
 
-  const listKey = `${tab}|${category}|${query}|${version}`;
+  const listKey = `${category}|${query}|${version}`;
   const key = `${listKey}|${page}`;
   const loading = result.key !== key;
   const stale = !result.key.startsWith(`${listKey}|`);
@@ -72,7 +62,7 @@ export function ManageEvents() {
   useEffect(() => {
     let cancelled = false;
     api.events
-      .manage({ status: tab, category: category || undefined, page, search: query })
+      .manage({ category: category || undefined, page, search: query })
       .then(({ data, pagination }) => {
         if (cancelled) return;
         setResult((prev) => ({
@@ -88,7 +78,7 @@ export function ManageEvents() {
     return () => {
       cancelled = true;
     };
-  }, [key, tab, category, page, query]);
+  }, [key, category, page, query]);
 
   function reload() {
     setPage(1);
@@ -131,27 +121,27 @@ export function ManageEvents() {
 
   return (
     <div>
-      <div className="mb-4 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div role="group" aria-label="Event status" className="flex flex-wrap gap-2">
-          {STATUS_TABS.map((t) => (
+      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div role="group" aria-label="Event category" className="flex flex-wrap gap-2">
+          {CATEGORY_FILTERS.map((cf) => (
             <button
-              key={t.value}
+              key={cf.value}
               type="button"
-              aria-pressed={tab === t.value}
+              aria-pressed={category === cf.value}
               onClick={() => {
-                setTab(t.value);
+                setCategory(cf.value);
                 setPage(1);
                 setConfirmingId("");
                 setMessage(null);
               }}
               className={cn(
                 "h-9 rounded-full border px-4 font-heading text-[0.72rem] font-semibold uppercase tracking-[0.1em]",
-                tab === t.value
+                category === cf.value
                   ? "border-transparent bg-white text-ink"
                   : "border-line-strong bg-surface-4 text-fg-muted hover:text-fg-2",
               )}
             >
-              {t.label}
+              {cf.label}
             </button>
           ))}
         </div>
@@ -180,29 +170,6 @@ export function ManageEvents() {
         </div>
       </div>
 
-      <div role="group" aria-label="Event category" className="mb-6 flex flex-wrap gap-2">
-        {CATEGORY_FILTERS.map((cf) => (
-          <button
-            key={cf.value}
-            type="button"
-            aria-pressed={category === cf.value}
-            onClick={() => {
-              setCategory(cf.value);
-              setPage(1);
-              setMessage(null);
-            }}
-            className={cn(
-              "h-7 rounded-full border px-3 font-heading text-[0.68rem] font-semibold uppercase tracking-[0.1em]",
-              category === cf.value
-                ? "border-fg-muted bg-surface-3 text-fg"
-                : "border-line bg-surface-5 text-fg-ghost hover:text-fg-muted",
-            )}
-          >
-            {cf.label}
-          </button>
-        ))}
-      </div>
-
       {message && (
         <p
           role="status"
@@ -228,7 +195,7 @@ export function ManageEvents() {
         <p className="py-10 text-center font-body text-small text-fg-muted">Loading…</p>
       ) : result.events.length === 0 ? (
         <p className="py-10 text-center font-body text-small text-fg-muted">
-          {query ? "No events match your search." : STATUS_TABS.find((t) => t.value === tab)?.empty}
+          {query ? "No events match your search." : "No events found."}
         </p>
       ) : (
         <ul className="border-t border-line">
