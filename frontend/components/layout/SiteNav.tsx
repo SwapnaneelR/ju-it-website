@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { Logo } from "@/components/ui/Logo";
 import { SocialIcon } from "@/components/ui/SocialIcon";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useUI } from "@/components/ui/UIProvider";
 import { CurriculumMenu, MobileCurriculumMenu } from "@/components/layout/CurriculumMenu";
 import { SITE_EMAIL, SITE_SOCIALS } from "@/config/site";
@@ -28,7 +29,7 @@ const navItems = [
   { label: "Contact", href: "/contact" },
 ];
 const mobileNavLinkClass =
-  "flex min-h-[clamp(4rem,8vh,6rem)] items-center font-heading text-[clamp(2rem,3vw,3.2rem)] font-light tracking-[-0.02em] transition-colors hover:text-[#efefef]";
+  "flex min-h-[clamp(4rem,8vh,6rem)] items-center font-heading text-[clamp(2rem,3vw,3.2rem)] font-light tracking-[-0.02em] transition-colors hover:text-nav-text-hover";
 const email = SITE_EMAIL;
 const socials = SITE_SOCIALS;
 
@@ -193,7 +194,7 @@ export function SiteNav() {
       <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex h-(--nav-h) items-center justify-between px-(--gutter)">
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-(--nav-h) bg-linear-to-b from-black/70 to-transparent"
+          className="absolute inset-x-0 top-0 h-(--nav-h) bg-linear-to-b from-nav-bg/65 to-transparent"
         />
         <div className="pointer-events-auto relative">
           <Logo />
@@ -206,10 +207,10 @@ export function SiteNav() {
             href={navItems[0].href}
             aria-current={pathname === navItems[0].href ? "page" : undefined}
             className={cn(
-              "font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors hover:text-fg",
+              "font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors hover:text-nav-text-hover",
               pathname === navItems[0].href
-                ? "italic text-fg"
-                : "text-fg-3",
+                ? "italic text-nav-text"
+                : "text-nav-text",
             )}
           >
             {navItems[0].label}
@@ -239,11 +240,7 @@ export function SiteNav() {
               aria-haspopup="true"
               aria-expanded={academicsOpen}
               aria-controls="academics-menu"
-              className={cn(
-                "flex items-center gap-1.5 font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors hover:text-fg",
-                isAcademicsActive ? "italic text-fg" : "text-fg-3",
-              )}
-            >
+              className="flex items-center gap-1.5 font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors text-nav-text">
               Academics
               <ChevronDown
                 aria-hidden="true"
@@ -322,8 +319,7 @@ export function SiteNav() {
               aria-expanded={eventsOpen}
               aria-controls="events-menu"
               className={cn(
-                "flex items-center gap-1.5 font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors hover:text-fg",
-                isEventsActive ? "italic text-fg" : "text-fg-3",
+                "flex items-center gap-1.5 font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors text-nav-text",
               )}
             >
               Events
@@ -379,36 +375,42 @@ export function SiteNav() {
             href={navItems[1].href}
             aria-current={pathname === navItems[1].href ? "page" : undefined}
             className={cn(
-              "font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors hover:text-fg",
+              "font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors hover:text-nav-text-hover",
               pathname === navItems[1].href
-                ? "italic text-fg"
-                : "text-fg-3",
+                ? "italic text-nav-text"
+                : "text-nav-text",
             )}
           >
             {navItems[1].label}
           </Link>
 
+          <div className="flex items-center gap-6">
+            <button
+              ref={desktopMenuButtonRef}
+              type="button"
+              onClick={toggleMenu}
+              aria-expanded={menuOpen}
+              aria-controls="site-menu"
+              className="font-heading text-[0.9rem] font-medium uppercase tracking-wide text-nav-text transition-colors hover:text-nav-text-hover"
+            >
+              Menu
+            </button>
+            <ThemeToggle />
+          </div>
+        </nav>
+        <div className="pointer-events-auto relative flex items-center gap-3 lg:hidden">
+          <ThemeToggle />
           <button
-            ref={desktopMenuButtonRef}
+            ref={mobileMenuButtonRef}
             type="button"
             onClick={toggleMenu}
             aria-expanded={menuOpen}
             aria-controls="site-menu"
-            className="font-heading text-[0.9rem] font-medium uppercase tracking-wide text-fg transition-colors hover:text-fg-2"
+            className="flex min-h-11 items-center font-heading text-[0.9rem] font-semibold uppercase tracking-[0.12em] text-nav-text"
           >
             Menu
           </button>
-        </nav>
-        <button
-          ref={mobileMenuButtonRef}
-          type="button"
-          onClick={toggleMenu}
-          aria-expanded={menuOpen}
-          aria-controls="site-menu"
-          className="pointer-events-auto relative flex min-h-11 items-center font-heading text-[0.9rem] font-semibold uppercase tracking-[0.12em] text-fg lg:hidden"
-        >
-          Menu
-        </button>
+        </div>
       </header>
 
       {menuOpen && (
@@ -487,7 +489,7 @@ export function SiteNav() {
                             onClick={handleCloseMenu}
                             aria-current={isActive ? "page" : undefined}
                             className={cn(
-                              "flex min-h-[clamp(3rem,6vh,4.5rem)] items-center border-t border-line-faint font-heading text-[clamp(1.3rem,2.4vw,2rem)] font-light tracking-[-0.01em] transition-colors hover:text-[#efefef]",
+                              "flex min-h-[clamp(3rem,6vh,4.5rem)] items-center border-t border-line-faint font-heading text-[clamp(1.3rem,2.4vw,2rem)] font-light tracking-[-0.01em] transition-colors hover:text-fg",
                               isActive ? "italic text-fg" : "text-fg-3",
                             )}
                           >
@@ -536,7 +538,7 @@ export function SiteNav() {
                             onClick={handleCloseMenu}
                             aria-current={isActive ? "page" : undefined}
                             className={cn(
-                              "flex min-h-[clamp(3rem,6vh,4.5rem)] items-center border-t border-line-faint font-heading text-[clamp(1.3rem,2.4vw,2rem)] font-light tracking-[-0.01em] transition-colors hover:text-[#efefef]",
+                              "flex min-h-[clamp(3rem,6vh,4.5rem)] items-center border-t border-line-faint font-heading text-[clamp(1.3rem,2.4vw,2rem)] font-light tracking-[-0.01em] transition-colors hover:text-fg",
                               isActive ? "italic text-fg" : "text-fg-3",
                             )}
                           >
