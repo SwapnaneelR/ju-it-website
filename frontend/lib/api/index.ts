@@ -31,6 +31,10 @@ import { authApi, adminsApi } from "./admins";
 import { eventsApi } from "./events";
 import { noticesApi } from "./notices";
 import { alumniApi } from "./alumni";
+import { contactApi } from "./contact";
+
+export type { ContactMessage, ContactApiResponse } from "./contact";
+export { contactApi } from "./contact";
 
 export const api = {
   auth: authApi,
@@ -38,4 +42,5 @@ export const api = {
   events: eventsApi,
   notices: noticesApi,
   alumni: alumniApi,
+  contact: contactApi,
 };

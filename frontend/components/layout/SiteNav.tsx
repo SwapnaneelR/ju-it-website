@@ -25,6 +25,7 @@ const eventsLinks = [
 const navItems = [
   { label: "Notices", href: "/notices" },
   { label: "Placements", href: "/placements" },
+  { label: "Contact", href: "/contact" },
 ];
 const mobileNavLinkClass =
   "flex min-h-[clamp(4rem,8vh,6rem)] items-center font-heading text-[clamp(2rem,3vw,3.2rem)] font-light tracking-[-0.02em] transition-colors hover:text-[#efefef]";
@@ -563,6 +564,24 @@ export function SiteNav() {
                   )}
                 >
                   {navItems[1].label}
+                </Link>
+              </li>
+
+              <li className="border-b border-line">
+                <Link
+                  href={navItems[2].href}
+                  onClick={handleCloseMenu}
+                  aria-current={
+                    pathname === navItems[2].href ? "page" : undefined
+                  }
+                  className={cn(
+                    mobileNavLinkClass,
+                    pathname === navItems[2].href
+                      ? "italic text-fg"
+                      : "text-fg-2",
+                  )}
+                >
+                  {navItems[2].label}
                 </Link>
               </li>
             </ul>

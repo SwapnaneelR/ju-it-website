@@ -3,8 +3,8 @@ import { EVENT_STATUSES } from "../models/Event";
 
 export const eventQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(50).default(20),
-  status: z.enum(EVENT_STATUSES).optional(),
+  limit: z.coerce.number().int().min(1).max(200).default(20),
+  status: z.union([z.enum(EVENT_STATUSES), z.literal("all")]).optional(),
   search: z.string().trim().optional(),
 });
 
