@@ -3,6 +3,8 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { X, Search, Calendar, MapPin, Users, Trophy, Building2 } from "lucide-react";
 import type { ExtramuralEvent, EventStatus } from "@/lib/api";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import { Reveal } from "@/components/ui/Reveal";
 
 const API_BASE = (process.env["NEXT_PUBLIC_API_URL"] ?? "http://localhost:5000").replace(/\/$/, "");
 
@@ -352,31 +354,14 @@ export default function ExtramuralEventsPage() {
   return (
     <main id="main" className="min-h-screen bg-[var(--bg)] pt-24 pb-32">
       {/* Header */}
-      <div className="max-w-6xl mx-auto px-6 mb-12">
-        <p
-          className="text-[0.68rem] font-bold tracking-widest uppercase text-[var(--accent-cyan)] mb-3"
-          style={{ animation: "fadeIn 0.4s ease both" }}
-        >
-          Dept. of Information Technology
-        </p>
-        <h1
-          className="font-black text-[var(--fg)] mb-4 leading-none tracking-tight"
-          style={{
-            fontSize: "clamp(2.5rem, 5vw, 4.2rem)",
-            animation: "revealUp 0.6s var(--ease-out-soft) both",
-          }}
-        >
-          Extramural Events
-        </h1>
-        <p
-          className="text-[var(--fg-2)] max-w-xl leading-relaxed"
-          style={{
-            fontSize: "clamp(1rem, 1.25vw, 1.1rem)",
-            animation: "revealUp 0.6s 0.1s var(--ease-out-soft) both",
-          }}
-        >
-          Inter-college competitions, external conferences, and events where our students represent the department.
-        </p>
+      <div className="max-w-6xl mx-auto px-6">
+        <Reveal>
+          <SectionHeader
+            eyebrow="Student Achievements"
+            title="Extramural Events"
+            description="Inter-college competitions, conferences, and events where our students represent the department."
+          />
+        </Reveal>
       </div>
 
       {/* Controls */}
