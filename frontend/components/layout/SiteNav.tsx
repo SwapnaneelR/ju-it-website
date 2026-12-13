@@ -237,7 +237,10 @@ export function SiteNav() {
               aria-haspopup="true"
               aria-expanded={academicsOpen}
               aria-controls="academics-menu"
-              className="flex items-center gap-1.5 font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors hover:text-fg"
+              className={cn(
+                "flex items-center gap-1.5 font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors hover:text-fg",
+                isAcademicsActive ? "italic text-fg" : "text-fg-3",
+              )}
             >
               Academics
               <ChevronDown
