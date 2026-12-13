@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import mongoose from "mongoose";
+import logger from "../utils/logger";
 
 export class AppError extends Error {
   public readonly statusCode: number;
@@ -58,6 +59,6 @@ export function errorHandler(
     return;
   }
 
-  console.error("Unhandled error:", err);
+  logger.error("Unhandled error", { error: err });
   res.status(500).json({ success: false, error: "Internal server error" });
 }

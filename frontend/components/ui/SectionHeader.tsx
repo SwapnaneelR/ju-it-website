@@ -3,11 +3,13 @@ import { cn } from "@/lib/cn";
 export function SectionHeader({
   eyebrow,
   title,
+  description,
   action,
   className,
 }: {
   eyebrow: string;
   title: string;
+  description?: string;
   action?: React.ReactNode;
   className?: string;
 }) {
@@ -23,6 +25,9 @@ export function SectionHeader({
           {eyebrow}
         </p>
         <h2 className="font-heading text-h2 font-light uppercase">{title}</h2>
+        {description && (
+          <p className="mt-3 font-body text-small text-fg-3">{description}</p>
+        )}
       </div>
       {action}
     </header>
