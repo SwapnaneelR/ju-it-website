@@ -17,7 +17,7 @@ function isAuthPayload(value: unknown): value is AuthPayload {
   const candidate = value as Record<string, unknown>;
   return (
     typeof candidate["id"] === "string" &&
-    (candidate["role"] === "admin" || candidate["role"] === "super_admin")
+    (candidate["role"] === "admin" || candidate["role"] === "super_admin" || candidate["role"] === "teacher")
   );
 }
 

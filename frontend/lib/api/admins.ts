@@ -1,6 +1,6 @@
 import { request } from "./client";
 
-export type AdminRole = "admin" | "super_admin";
+export type AdminRole = "admin" | "super_admin" | "teacher";
 export type AdminStatus = "pending" | "approved";
 
 export interface AdminUser {

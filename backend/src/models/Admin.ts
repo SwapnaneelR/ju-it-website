@@ -1,6 +1,6 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
 
-export type AdminRole = "admin" | "super_admin";
+export type AdminRole = "admin" | "super_admin" | "teacher";
 export type AdminStatus = "pending" | "approved";
 
 export interface IAdmin extends Document {
@@ -18,7 +18,7 @@ const adminSchema = new Schema<IAdmin>(
     username: { type: String, required: true, unique: true, trim: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: true, select: false },
-    role: { type: String, enum: ["admin", "super_admin"], required: true },
+    role: { type: String, enum: ["admin", "super_admin", "teacher"], required: true },
     status: { type: String, enum: ["pending", "approved"], default: "pending" },
   },
   { timestamps: true },

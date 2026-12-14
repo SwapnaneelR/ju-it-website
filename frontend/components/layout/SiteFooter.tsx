@@ -28,90 +28,93 @@ const eyebrowClass =
 export function SiteFooter() {
   return (
     <footer className="bg-contrast font-heading font-light text-contrast-fg">
-      {/* Map — full width */}
-      <div className="overflow-hidden border-b border-contrast/10">
-        <iframe
-          title="Department Location"
-          src="https://maps.google.com/maps?q=LB+Block+Sector+III+Salt+Lake+City+Kolkata+700106&output=embed&z=16"
-          width="100%"
-          height="320"
-          style={{ border: 0, display: "block", filter: "grayscale(1) contrast(1.1) opacity(0.85)" }}
-          allowFullScreen
-          loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
-        />
-      </div>
-
-      <div className="px-[var(--gutter)] py-[6vh]">
-      <div className="mx-auto max-w-page">
-        <div className="grid gap-10 lg:grid-cols-3 justify-items-center">
-          <div>
-            <p className={eyebrowClass}>{eyebrow}</p>
-            <a
-              href={`mailto:${email}`}
-              className="mt-2 inline-block w-fit origin-left border-b border-contrast text-[clamp(1.25rem,2.5vw,2rem)] leading-[1.05] tracking-[-0.02em] transition-transform duration-[400ms] ease-out-expo hover:scale-[1.025]"
-            >
-              {email}
-            </a>
-            <div className="mt-6 grid gap-6 sm:grid-cols-2">
-              {contacts.map((contact) => (
-                <div key={`${contact.name}-${contact.email}`}>
-                  <p className="text-[1rem] font-normal">{contact.name}</p>
-                  <p className="mt-1 text-[0.9rem] font-light text-contrast-muted">
-                    {contact.role}
-                  </p>
+      <div className="grid lg:grid-cols-[1fr_40%]">
+        {/* Left: info */}
+        <div className="px-[var(--gutter)] py-[6vh]">
+          <div className="mx-auto max-w-page lg:max-w-none">
+            <div className="grid gap-10 sm:grid-cols-3">
+              <div className="sm:col-span-2">
+                <p className={eyebrowClass}>{eyebrow}</p>
+                <a
+                  href={`mailto:${email}`}
+                  className="mt-2 inline-block w-fit origin-left border-b border-contrast text-[clamp(1.1rem,2vw,1.75rem)] leading-[1.05] tracking-[-0.02em] transition-transform duration-[400ms] ease-out-expo hover:scale-[1.025]"
+                >
+                  {email}
+                </a>
+                <div className="mt-6 grid gap-6 sm:grid-cols-2">
+                  {contacts.map((contact) => (
+                    <div key={`${contact.name}-${contact.email}`}>
+                      <p className="text-[1rem] font-normal">{contact.name}</p>
+                      <p className="mt-1 text-[0.9rem] font-light text-contrast-muted">
+                        {contact.role}
+                      </p>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              </div>
+
+              <div>
+                <p className={eyebrowClass}>Quick Links</p>
+                <ul className="mt-4 flex flex-col gap-x-6 gap-y-2">
+                  {quickLinks.map((link) => (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        className="text-[0.9rem] font-normal text-contrast-soft underline decoration-1 underline-offset-4 transition-colors hover:text-accent-red-soft"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="mt-8">
+              <p className={eyebrowClass}>{socialEyebrow}</p>
+              <ul className="mt-4 flex items-center gap-2">
+                {socials.map((social) => (
+                  <li key={social.label}>
+                    <a
+                      href={social.href}
+                      aria-label={social.label}
+                      className={`flex size-11 items-center justify-center text-contrast-soft transition-colors hover:bg-contrast/10 ${socialHoverClasses[social.icon]}`}
+                    >
+                      <SocialIcon icon={social.icon} className="size-8" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Bottom bar */}
+            <div className="mt-8 flex items-center justify-between border-t border-contrast/10 pt-6">
+              <p className="text-[0.68rem] font-light tracking-wider text-contrast-muted uppercase">
+                © 2026 Department of Information Technology, Jadavpur University
+              </p>
+              <Link
+                href="/admin"
+                className="text-[0.65rem] font-light tracking-widest text-contrast-muted/40 uppercase transition-colors hover:text-contrast-muted"
+              >
+                Admin
+              </Link>
             </div>
           </div>
-
-          <div>
-            <p className={eyebrowClass}>Quick Links</p>
-            <ul className="mt-4 flex flex-col gap-x-6 gap-y-2">
-              {quickLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-[0.9rem] font-normal text-contrast-soft underline decoration-1 underline-offset-4 transition-colors hover:text-accent-red-soft"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <p className={eyebrowClass}>{socialEyebrow}</p>
-            <ul className="mt-4 flex items-center gap-2">
-              {socials.map((social) => (
-                <li key={social.label}>
-                  <a
-                    href={social.href}
-                    aria-label={social.label}
-                    className={`flex size-11 items-center justify-center text-contrast-soft transition-colors hover:bg-contrast/10 ${socialHoverClasses[social.icon]}`}
-                  >
-                    <SocialIcon icon={social.icon} className="size-8" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
 
-        {/* Bottom bar */}
-        <div className="mt-8 flex items-center justify-between border-t border-contrast/10 pt-6">
-          <p className="text-[0.68rem] font-light tracking-wider text-contrast-muted uppercase">
-            © 2026 Department of Information Technology, Jadavpur University
-          </p>
-          <Link
-            href="/admin"
-            className="text-[0.65rem] font-light tracking-widest text-contrast-muted/40 uppercase transition-colors hover:text-contrast-muted"
-          >
-            Admin
-          </Link>
+        {/* Right: map */}
+        <div className="m-6 border-l border-contrast/10 lg:min-h-[360px]">
+          <iframe
+            title="Department Location"
+            src="https://maps.google.com/maps?q=LB+Block+Sector+III+Salt+Lake+City+Kolkata+700106&output=embed&z=16"
+            width="100%"
+            height="100%"
+            style={{ border: 0, display: "block", minHeight: "280px" }}
+            allowFullScreen
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
         </div>
-      </div>
       </div>
     </footer>
   );

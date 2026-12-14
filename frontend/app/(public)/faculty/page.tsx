@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { api, type Faculty, type FacultyCategory } from "@/lib/api";
-import { Mail, User } from "lucide-react";
+import { Mail, User, ArrowUpRight } from "lucide-react";
 
 const TABS: { key: FacultyCategory | "all"; label: string }[] = [
   { key: "faculty", label: "Faculty" },
@@ -62,26 +63,39 @@ function FacultyCard({ member }: { member: Faculty }) {
           </a>
         )}
 
-        {links.length > 0 && (
-          <ul className="mt-auto flex flex-wrap gap-2.5 border-t border-line-faint pt-3">
-            {links.map((link) => (
-              <li key={link.label}>
-                <a
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${member.name} on ${link.label}`}
-                  title={link.label}
-                  className="flex h-11 min-w-11 items-center justify-center border border-line-strong bg-bg transition hover:-translate-y-0.5 hover:border-line-hover hover:bg-surface-3"
-                >
-                  {/* Square icons stay 24px; the wider IEEE Xplore wordmark keeps its shape. */}
-                  <img src={link.icon} alt="" className="mx-2.5 h-6 w-auto" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+        <div className="mt-auto space-y-2.5 border-t border-line-faint pt-3">
+          {member.category === "faculty" && (
+            <Link
+              href={`/faculty/${member.id}`}
+              className="group flex w-full items-center justify-between border border-line bg-surface-2 px-3.5 py-2.5 transition-colors hover:border-line-hover hover:bg-surface-3"
+            >
+              <span className="font-heading text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-fg-2 group-hover:text-fg">
+                View Profile
+              </span>
+              <ArrowUpRight aria-hidden="true" className="size-3.5 text-fg-ghost transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-fg-2" />
+            </Link>
+          )}
+
+          {links.length > 0 && (
+            <ul className="flex flex-wrap gap-2">
+              {links.map((link) => (
+                <li key={link.label}>
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${member.name} on ${link.label}`}
+                    title={link.label}
+                    className="flex h-9 min-w-9 items-center justify-center border border-line-strong bg-bg transition hover:-translate-y-0.5 hover:border-line-hover hover:bg-surface-3"
+                  >
+                    <img src={link.icon} alt="" className="mx-2 h-5 w-auto" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+            )}
+          </div>
+        </div>
     </article>
   );
 }

@@ -7,7 +7,7 @@ import { getToken, clearToken } from "@/lib/auth";
 
 interface AuthGuardProps {
   children: (user: AdminUser) => React.ReactNode;
-  requiredRole?: AdminRole;
+  requiredRole?: AdminRole | AdminRole[];
 }
 
 export function AuthGuard({ children, requiredRole }: AuthGuardProps) {
@@ -23,9 +23,12 @@ export function AuthGuard({ children, requiredRole }: AuthGuardProps) {
     }
     api.auth.me()
       .then(({ admin }) => {
-        if (requiredRole && admin.role !== requiredRole) {
-          router.replace("/admin/dashboard");
-          return;
+        if (requiredRole) {
+          const allowed = Array.isArray(requiredRole) ? requiredRole : [requiredRole];
+          if (!allowed.includes(admin.role)) {
+            router.replace("/admin/dashboard");
+            return;
+          }
         }
         setUser(admin);
       })

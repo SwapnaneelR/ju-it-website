@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { UIProvider } from "@/components/ui/UIProvider";
 import { SmoothScroll } from "@/components/ui/SmoothScroll";
 import { SiteNav } from "@/components/layout/SiteNav";
@@ -12,8 +13,10 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       >
         Skip to content
       </a>
-      <SmoothScroll />
-      <SiteNav />
+      <Suspense>
+        <SmoothScroll />
+        <SiteNav />
+      </Suspense>
       {children}
       <SiteFooter />
     </UIProvider>

@@ -49,7 +49,7 @@ export async function createAdmin(
     username: input.username,
     email: input.email,
     passwordHash: await hashPassword(input.password),
-    role: input.role === "super_admin" ? "super_admin" : "admin",
+    role: input.role ?? "admin",
     status: "approved",
   });
 

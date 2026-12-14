@@ -40,12 +40,28 @@ import { noticesApi } from "./notices";
 import { alumniApi } from "./alumni";
 import { contactApi } from "./contact";
 import { facultyApi } from "./faculty";
+import { teacherProfileApi } from "./teacherProfile";
 
 export type { ContactMessage, ContactApiResponse } from "./contact";
 export { contactApi } from "./contact";
 
 export type { Faculty, FacultyCategory, FacultyInput } from "./faculty";
 export { facultyApi } from "./faculty";
+
+export type {
+  TeacherProfile,
+  TeacherProfileStub,
+  Publication,
+  StudyMaterial,
+  Course,
+  Award,
+  PublicationType,
+  PublicationInput,
+  StudyMaterialInput,
+  CourseInput,
+  AwardInput,
+} from "./teacherProfile";
+export { teacherProfileApi } from "./teacherProfile";
 
 export const api = {
   auth: authApi,
@@ -57,4 +73,5 @@ export const api = {
   alumni: alumniApi,
   contact: contactApi,
   faculty: facultyApi,
+  teacherProfile: teacherProfileApi,
 };

@@ -381,19 +381,20 @@ export function SiteNav() {
             )}
           </div>
 
+          <Link
+            href={navItems[1].href}
+            aria-current={pathname === navItems[1].href ? "page" : undefined}
+            className={cn(
+              "font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors hover:text-nav-text-hover",
+              pathname === navItems[1].href
+                ? "italic text-nav-text"
+                : "text-nav-text",
+            )}
+          >
+            {navItems[1].label}
+          </Link>
+
           <div className="flex items-center gap-6">
-            <Link
-              href={navItems[1].href}
-              aria-current={pathname === navItems[1].href ? "page" : undefined}
-              className={cn(
-                "inline-flex h-8 items-center gap-1.5 border px-3.5 font-heading text-[0.78rem] font-semibold uppercase tracking-[0.1em] transition-colors",
-                pathname === navItems[1].href
-                  ? "border-nav-text bg-nav-text/10 text-nav-text"
-                  : "border-nav-text/40 text-nav-text hover:border-nav-text hover:bg-nav-text/10",
-              )}
-            >
-              {navItems[1].label}
-            </Link>
             <button
               ref={desktopMenuButtonRef}
               type="button"
