@@ -3,6 +3,7 @@ import type { ZodType } from "zod";
 import { env } from "../config/env";
 import { AppError } from "../middleware/error.middleware";
 import { Curriculum } from "../models/Curriculum";
+import { Faculty } from "../models/Faculty";
 import { Notice } from "../models/Notice";
 import { ATTACHMENT_TYPES, DRIVE_ID_PATTERN } from "../utils/attachment";
 import logger from "../utils/logger";
@@ -13,7 +14,8 @@ async function isInUse(fileId: string): Promise<boolean> {
     !!(await Notice.exists({ drive_file_id: fileId })) ||
     !!(await Curriculum.exists({
       $or: [{ syllabus_file_id: fileId }, { curriculum_file_id: fileId }],
-    }))
+    })) ||
+    !!(await Faculty.exists({ photo_drive_file_id: fileId }))
   );
 }
 
