@@ -9,12 +9,15 @@ export interface ProgramContent {
   history: { years: string; text: string }[];
   objectives: string[];
   outcomes: string[];
-  /** True when the programme publishes a Mission-PEO matrix. */
-  hasMatrix: boolean;
+  /** Mission-PEO matrix, one row per PEO and one column per mission; only where the programme publishes one. */
+  matrix?: number[][];
 }
 
-const SHARED_OUTCOME =
-  "Design ethical solutions of global challenges by applying intelligent data science & management techniques on suitable modern computational platforms through interdisciplinary collaboration.";
+// Outcomes that both programmes publish.
+const SECURITY_OUTCOME =
+  "Design and develop secure systems that prevent threats, leveraging the understanding of next-generation networks.";
+const DATA_OUTCOME =
+  "Apply statistical processes to analyze complex data and extract insights that can support data-driven decision making.";
 
 export const PG_PROGRAM: ProgramContent = {
   program: "PG",
@@ -42,11 +45,10 @@ export const PG_PROGRAM: ProgramContent = {
     "Students should be able to demonstrate a degree of mastery over the area as per the specialization of the program. The mastery be at a level higher than the requirements in the appropriate bachelor program.",
   ],
   outcomes: [
-    "Design and develop secure systems that prevent threats leveraging the understanding of next-generation networks.",
-    "Apply statistical processes to analyze complex data and extract insights that can support data-driven decision making.",
-    SHARED_OUTCOME,
+    SECURITY_OUTCOME,
+    DATA_OUTCOME,
+    "Design ethical solutions of global challenges by applying intelligent data science & management techniques on suitable modern computational platforms through interdisciplinary collaboration.",
   ],
-  hasMatrix: false,
 };
 
 export const UG_PROGRAM: ProgramContent = {
@@ -74,9 +76,14 @@ export const UG_PROGRAM: ProgramContent = {
     "Show leadership qualities and initiative to ethically advance professional and organizational goals through collaboration with others of diverse interdisciplinary backgrounds.",
   ],
   outcomes: [
-    "Apply the principles of theoretical and practical aspects of ever evolving Programming & Software Technology in solving real life problems efficiently.",
-    "Develop secured software systems considering constantly changing paradigms of communication and computation of web enabled distributed Systems.",
-    SHARED_OUTCOME,
+    SECURITY_OUTCOME,
+    DATA_OUTCOME,
+    "Integrate knowledge and research skills from various domains of cutting edge technologies to handle real world problems.",
   ],
-  hasMatrix: true,
+  matrix: [
+    [3, 2, 2, 1],
+    [2, 3, 2, 1],
+    [2, 2, 3, 1],
+    [1, 2, 2, 3],
+  ],
 };

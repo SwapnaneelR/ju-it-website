@@ -2,13 +2,16 @@ import { z } from "zod";
 import { PROGRAMS } from "../models/Curriculum";
 import { DRIVE_ID_PATTERN } from "../utils/attachment";
 
-// "2019-2024" or "2019–2024"; stored with an en dash.
+// "2019-2024", or "2025-current" for one still in force; stored with an en dash.
 const years = z
   .string()
   .trim()
-  .regex(/^\d{4}\s*[-–]\s*\d{4}$/, "Years must look like 2019-2024.")
-  .transform((value) => value.replace(/\s*[-–]\s*/, "–"))
-  .refine((value) => value.slice(0, 4) < value.slice(-4), "The end year must be after the start year.");
+  .regex(/^\d{4}\s*[-–]\s*(\d{4}|current)$/i, "Years must look like 2019-2024 or 2025-current.")
+  .transform((value) => value.replace(/\s*[-–]\s*/, "–").toLowerCase())
+  .refine(
+    (value) => value.endsWith("current") || value.slice(0, 4) < value.slice(-4),
+    "The end year must be after the start year.",
+  );
 
 const fileId = z.string().regex(DRIVE_ID_PATTERN, "Invalid file id.");
 

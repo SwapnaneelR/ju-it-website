@@ -900,9 +900,9 @@
     "semantic_hash": ""
   },
   "frontend/components/features/courses/CurrentCurriculum.tsx": {
-    "mtime": 1797178615.5166132,
-    "seen": 1797253489.6851137,
-    "ast_hash": "1b4fe2c7e96ad36620da6b87555d4712",
+    "mtime": 1797258352.9465704,
+    "seen": 1797258509.4359112,
+    "ast_hash": "d4f4a043910d1d77379672e96a728d79",
     "semantic_hash": ""
   },
   "frontend/components/features/courses/InfrastructureTables.tsx": {
@@ -912,9 +912,9 @@
     "semantic_hash": ""
   },
   "frontend/components/features/courses/ProgramPage.tsx": {
-    "mtime": 1797178739.570597,
-    "seen": 1797253489.6851137,
-    "ast_hash": "6906b741ee7c083fe227962a9b4bb0e6",
+    "mtime": 1797258352.9293604,
+    "seen": 1797258509.4359112,
+    "ast_hash": "052bbbe3789216295f250f85d711ed47",
     "semantic_hash": ""
   },
   "frontend/components/features/courses/Timeline.tsx": {
@@ -996,9 +996,9 @@
     "semantic_hash": ""
   },
   "frontend/content/programs.ts": {
-    "mtime": 1797178615.5238867,
-    "seen": 1797253489.6851137,
-    "ast_hash": "95e642a2c51a1c6c3b9eb40842e3b53e",
+    "mtime": 1797258184.5362937,
+    "seen": 1797258509.4359112,
+    "ast_hash": "9c7e6f9a2f84883e17221393974ff02d",
     "semantic_hash": ""
   },
   "frontend/eslint.config.mjs": {
@@ -1653,6 +1653,18 @@
     "mtime": 1797253451.7012146,
     "seen": 1797253489.6851137,
     "ast_hash": "af95330f8993c014443cf05ae10d4f00",
+    "semantic_hash": ""
+  },
+  "frontend/public/courses/pg-group-clean.webp": {
+    "mtime": 1797258168.926,
+    "seen": 1797258509.4359112,
+    "ast_hash": "b0cf47c0b09fb4c33d4fe28796cfecc5",
+    "semantic_hash": ""
+  },
+  "frontend/public/courses/ug-group.webp": {
+    "mtime": 1797257436.499,
+    "seen": 1797258509.4359112,
+    "ast_hash": "e85b8cedddf5c614ca3a12df0c56153f",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {

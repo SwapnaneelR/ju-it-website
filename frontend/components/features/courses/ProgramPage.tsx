@@ -21,6 +21,37 @@ function Statements({ code, items }: { code: string; items: string[] }) {
   );
 }
 
+function Matrix({ rows }: { rows: number[][] }) {
+  return (
+    <>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[26rem] border-collapse text-center tabular-nums">
+          <caption className="sr-only">How strongly each PEO maps to each mission statement</caption>
+          <thead className="bg-surface-2">
+            <tr>
+              <th scope="col" className="border border-line p-4 font-semibold">Ms / PEOs</th>
+              {rows[0].map((_, index) => (
+                <th key={index} scope="col" className="border border-line p-4 font-semibold">M{index + 1}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, index) => (
+              <tr key={index}>
+                <th scope="row" className="border border-line bg-surface-2 p-4 font-semibold">PEO{index + 1}</th>
+                {row.map((strength, column) => (
+                  <td key={column} className="border border-line p-4 text-fg-2">{strength}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-4 text-small text-fg-muted">3 – Strong, 2 – Moderate, 1 – Weak</p>
+    </>
+  );
+}
+
 export function ProgramPage({ title, content }: { title: string; content: ProgramContent }) {
   return (
     <CoursePage title={title}>
@@ -59,9 +90,9 @@ export function ProgramPage({ title, content }: { title: string; content: Progra
             <p className="mb-5 text-small text-fg-muted">At the end of the program a student will be able to:</p>
             <Statements code="PSO" items={content.outcomes} />
           </Accordion>
-          {content.hasMatrix && (
+          {content.matrix && (
             <Accordion title="Mission–PEO Matrix">
-              <p className="text-fg-muted">Content coming soon</p>
+              <Matrix rows={content.matrix} />
             </Accordion>
           )}
         </div>
