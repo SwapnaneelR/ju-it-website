@@ -34,9 +34,7 @@ function typeColor(t: string): string {
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
+    day: "numeric", month: "long", year: "numeric",
   });
 }
 
@@ -60,40 +58,6 @@ function groupByYear(events: DepartmentalEvent[]) {
   return [...m.entries()].sort(([a], [b]) => b - a);
 }
 
-function YearSection({ children }: { children: React.ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setShown(true);
-      return;
-    }
-    const obs = new IntersectionObserver(
-      ([entry]) => { if (entry?.isIntersecting) { setShown(true); obs.disconnect(); } },
-      { threshold: 0.04, rootMargin: "0px 0px -40px 0px" },
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-
-  return (
-    <div
-      ref={ref}
-      className="mb-20"
-      style={{
-        opacity: shown ? 1 : 0,
-        transform: shown ? "translateY(0)" : "translateY(2.5rem)",
-        transition: "opacity 0.7s cubic-bezier(0.22,1,0.36,1), transform 0.7s cubic-bezier(0.22,1,0.36,1)",
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
 function StatusBadge({ status }: { status: EventStatus }) {
   const { label, cls } = STATUS_META[status] ?? STATUS_META.completed;
   return (
@@ -111,15 +75,6 @@ function TypeBadge({ type }: { type: string }) {
   );
 }
 
-function TimelineDot() {
-  return (
-    <div
-      className="w-2.5 h-2.5 rounded-full border-2 border-[var(--bg)] z-10 bg-[var(--accent-cyan)]"
-      style={{ animation: "pulseDot 1.8s infinite" }}
-    />
-  );
-}
-
 function EventCard({
   event,
   selected,
@@ -132,43 +87,57 @@ function EventCard({
   return (
     <button
       onClick={onClick}
-      className={`group w-full text-left rounded-2xl border p-5 cursor-pointer transition-all duration-200
+      className={`group w-full text-left rounded-xl border overflow-hidden cursor-pointer transition-all duration-200
         ${selected
           ? "border-[var(--accent-cyan)] bg-[var(--accent-cyan)]/5"
-          : "border-[var(--line)] bg-[var(--surface-1)] hover:border-[var(--line-hover)] hover:bg-[var(--surface-2)]"
+          : "border-[var(--accent-cyan)]/20 bg-[var(--surface-1)] hover:border-[var(--accent-cyan)]/50 hover:bg-[var(--surface-2)]"
         }`}
     >
-      <div className="flex items-start justify-between gap-2 mb-3 flex-wrap">
-        <TypeBadge type={event.type} />
-        <StatusBadge status={event.status} />
-      </div>
-      <h3 className="text-sm font-semibold text-[var(--fg-1)] mb-2 leading-snug">{event.title}</h3>
-      <div className="flex items-center gap-1.5 text-xs text-[var(--fg-muted)] mb-1">
-        <Calendar className="w-3 h-3 shrink-0" />
-        <span>{formatDuration(event.startDate, event.endDate)}</span>
-      </div>
-      {event.sponsor && (
-        <div className="flex items-center gap-1.5 text-xs text-[var(--fg-ghost)] mb-1">
-          <Building2 className="w-3 h-3 shrink-0" />
-          <span className="truncate">{event.sponsor}</span>
+      {/* Cover image with overlaid badges */}
+      <div className="relative w-full h-48 overflow-hidden">
+        <img
+          src={event.coverImage ?? "/class.jpg"}
+          alt=""
+          aria-hidden="true"
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/70" />
+        <div className="absolute bottom-0 left-0 right-0 p-3 flex items-end justify-between gap-2 flex-wrap">
+          <TypeBadge type={event.type} />
+          <StatusBadge status={event.status} />
         </div>
-      )}
-      {event.coordinator && (
-        <div className="flex items-center gap-1.5 text-xs text-[var(--fg-ghost)]">
-          <User className="w-3 h-3 shrink-0" />
-          <span className="truncate">{event.coordinator}</span>
+      </div>
+
+      {/* Content */}
+      <div className="p-5">
+        <h3 className="text-base font-semibold text-[var(--fg-1)] mb-2 leading-snug">{event.title}</h3>
+        <div className="flex items-center gap-1.5 text-sm text-[var(--fg-muted)] mb-1">
+          <Calendar className="w-3.5 h-3.5 shrink-0" />
+          <span>{formatDuration(event.startDate, event.endDate)}</span>
         </div>
-      )}
-      <div className="mt-3">
-        {selected ? (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--accent-cyan)]/15 text-[var(--accent-cyan)] border border-[var(--accent-cyan)]/30">
-            Close ↑
-          </span>
-        ) : (
-          <span className="text-xs font-medium text-[var(--fg-ghost)] group-hover:text-[var(--fg-muted)] transition-colors duration-200">
-            View details →
-          </span>
+        {event.sponsor && (
+          <div className="flex items-center gap-1.5 text-sm text-[var(--fg-ghost)] mb-1">
+            <Building2 className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">{event.sponsor}</span>
+          </div>
         )}
+        {event.coordinator && (
+          <div className="flex items-center gap-1.5 text-sm text-[var(--fg-ghost)]">
+            <User className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">{event.coordinator}</span>
+          </div>
+        )}
+        <div className="mt-3">
+          {selected ? (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-sm font-semibold bg-[var(--accent-cyan)]/15 text-[var(--accent-cyan)] border border-[var(--accent-cyan)]/30">
+              Close ↑
+            </span>
+          ) : (
+            <span className="text-sm font-medium text-[var(--fg-ghost)] group-hover:text-[var(--fg-muted)] transition-colors duration-200">
+              View details →
+            </span>
+          )}
+        </div>
       </div>
     </button>
   );
@@ -204,72 +173,214 @@ function SidePanel({ event, onClose }: { event: DepartmentalEvent | null; onClos
         </div>
 
         {event && (
-          <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
-            <div className="flex items-center gap-3 flex-wrap">
-              <TypeBadge type={event.type} />
-              <StatusBadge status={event.status} />
+          <>
+            {/* Cover image */}
+            <div className="relative h-52 w-full shrink-0 overflow-hidden">
+              <img
+                src={event.coverImage ?? "/class.jpg"}
+                alt={event.title}
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[var(--surface-1)]" />
             </div>
 
-            <h2 className="text-xl font-bold text-[var(--fg)] leading-tight">{event.title}</h2>
-
-            <div className="space-y-2.5">
-              <div className="flex items-center gap-2.5 text-sm text-[var(--fg-2)]">
-                <Calendar className="w-4 h-4 text-[var(--fg-muted)] shrink-0" />
-                <span>{formatDuration(event.startDate, event.endDate)}</span>
+            {/* Scrollable content */}
+            <div className="flex-1 overflow-y-auto px-6 pb-6 space-y-6">
+              <div className="flex items-center gap-3 flex-wrap">
+                <TypeBadge type={event.type} />
+                <StatusBadge status={event.status} />
               </div>
-              {event.venue && (
-                <div className="flex items-start gap-2.5 text-sm text-[var(--fg-2)]">
-                  <MapPin className="w-4 h-4 text-[var(--fg-muted)] shrink-0 mt-px" />
-                  <span>{event.venue}</span>
+
+              <h2 className="text-xl font-bold text-[var(--fg)] leading-tight">{event.title}</h2>
+
+              <div className="space-y-2.5">
+                <div className="flex items-center gap-2.5 text-sm text-[var(--fg-2)]">
+                  <Calendar className="w-4 h-4 text-[var(--fg-muted)] shrink-0" />
+                  <span>{formatDuration(event.startDate, event.endDate)}</span>
                 </div>
+                {event.venue && (
+                  <div className="flex items-start gap-2.5 text-sm text-[var(--fg-2)]">
+                    <MapPin className="w-4 h-4 text-[var(--fg-muted)] shrink-0 mt-px" />
+                    <span>{event.venue}</span>
+                  </div>
+                )}
+              </div>
+
+              {(event.sponsor || event.coordinator) && (
+                <>
+                  <div className="h-px bg-[var(--line)]" />
+                  <div className="space-y-3">
+                    {event.sponsor && (
+                      <div>
+                        <p className="text-[0.68rem] font-semibold tracking-widest uppercase text-[var(--fg-muted)] mb-1">
+                          Sponsor
+                        </p>
+                        <div className="flex items-center gap-2 text-sm text-[var(--fg-2)]">
+                          <Building2 className="w-4 h-4 text-[var(--fg-muted)] shrink-0" />
+                          <span>{event.sponsor}</span>
+                        </div>
+                      </div>
+                    )}
+                    {event.coordinator && (
+                      <div>
+                        <p className="text-[0.68rem] font-semibold tracking-widest uppercase text-[var(--fg-muted)] mb-1">
+                          Coordinator
+                        </p>
+                        <div className="flex items-center gap-2 text-sm text-[var(--fg-2)]">
+                          <User className="w-4 h-4 text-[var(--fg-muted)] shrink-0" />
+                          <span>{event.coordinator}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+
+              {event.description && (
+                <>
+                  <div className="h-px bg-[var(--line)]" />
+                  <div>
+                    <h4 className="text-[0.68rem] font-semibold tracking-widest uppercase text-[var(--fg-muted)] mb-3">
+                      About
+                    </h4>
+                    <p className="text-sm text-[var(--fg-2)] leading-relaxed">{event.description}</p>
+                  </div>
+                </>
               )}
             </div>
-
-            {(event.sponsor || event.coordinator) && (
-              <>
-                <div className="h-px bg-[var(--line)]" />
-                <div className="space-y-3">
-                  {event.sponsor && (
-                    <div>
-                      <p className="text-[0.68rem] font-semibold tracking-widest uppercase text-[var(--fg-muted)] mb-1">
-                        Sponsor
-                      </p>
-                      <div className="flex items-center gap-2 text-sm text-[var(--fg-2)]">
-                        <Building2 className="w-4 h-4 text-[var(--fg-muted)] shrink-0" />
-                        <span>{event.sponsor}</span>
-                      </div>
-                    </div>
-                  )}
-                  {event.coordinator && (
-                    <div>
-                      <p className="text-[0.68rem] font-semibold tracking-widest uppercase text-[var(--fg-muted)] mb-1">
-                        Coordinator
-                      </p>
-                      <div className="flex items-center gap-2 text-sm text-[var(--fg-2)]">
-                        <User className="w-4 h-4 text-[var(--fg-muted)] shrink-0" />
-                        <span>{event.coordinator}</span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </>
-            )}
-
-            {event.description && (
-              <>
-                <div className="h-px bg-[var(--line)]" />
-                <div>
-                  <h4 className="text-[0.68rem] font-semibold tracking-widest uppercase text-[var(--fg-muted)] mb-3">
-                    About
-                  </h4>
-                  <p className="text-sm text-[var(--fg-2)] leading-relaxed">{event.description}</p>
-                </div>
-              </>
-            )}
-          </div>
+          </>
         )}
       </aside>
     </>
+  );
+}
+
+function YearGroup({
+  year,
+  yearEvents,
+  selectedId,
+  toggle,
+}: {
+  year: number;
+  yearEvents: DepartmentalEvent[];
+  selectedId: string | null;
+  toggle: (id: string) => void;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const fillMobileRef = useRef<HTMLSpanElement>(null);
+  const fillDesktopRef = useRef<HTMLSpanElement>(null);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still) { setShown(true); return; }
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const marker = window.innerHeight * 0.6;
+      const box = el.getBoundingClientRect();
+
+      if (box.top < window.innerHeight * 0.95) setShown(true);
+
+      const progress = Math.min(1, Math.max(0, (marker - box.top) / (box.height || 1)));
+      if (fillMobileRef.current) fillMobileRef.current.style.transform = `scaleY(${progress})`;
+      if (fillDesktopRef.current) fillDesktopRef.current.style.transform = `scaleY(${progress})`;
+
+      for (const item of el.querySelectorAll<HTMLElement>("[data-event-row]")) {
+        item.dataset.passed = String(item.getBoundingClientRect().top + 32 < marker);
+      }
+    };
+
+    const queue = () => { frame ||= requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+    };
+  }, []);
+
+  return (
+    <div
+      ref={containerRef}
+      className="mb-20"
+      style={{
+        opacity: shown ? 1 : 0,
+        transform: shown ? "translateY(0)" : "translateY(2.5rem)",
+        transition: "opacity 0.7s cubic-bezier(0.22,1,0.36,1), transform 0.7s cubic-bezier(0.22,1,0.36,1)",
+      }}
+    >
+      <div className="flex items-center gap-6 mb-10">
+        <h2 className="text-4xl md:text-5xl font-black text-[var(--fg-ghost)] shrink-0 tabular-nums">{year}</h2>
+        <div className="h-px flex-1 bg-[var(--line-strong)]" />
+        <span className="text-xs text-[var(--fg-ghost)] shrink-0">
+          {yearEvents.length} event{yearEvents.length !== 1 ? "s" : ""}
+        </span>
+      </div>
+
+      {/* Mobile */}
+      <div className="md:hidden relative">
+        <div className="absolute top-0 bottom-0 left-[7px] w-px bg-[var(--line-strong)]">
+          <span
+            ref={fillMobileRef}
+            className="block h-full w-full origin-top bg-[var(--accent-cyan)] [transform:scaleY(0)]"
+          />
+        </div>
+        <div className="space-y-6">
+          {yearEvents.map((event) => (
+            <div key={event.id} data-event-row="1" className="group relative flex gap-5">
+              <div className="shrink-0 flex flex-col items-center pt-5">
+                <span className="size-[15px] rounded-full border border-[var(--line-hover)] bg-[var(--bg)] z-10 transition-all duration-500 group-data-[passed=true]:border-[var(--accent-cyan)] group-data-[passed=true]:bg-[var(--accent-cyan)] group-data-[passed=true]:shadow-[0_0_0_5px_rgba(0,229,255,0.15)]" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <EventCard event={event} selected={selectedId === event.id} onClick={() => toggle(event.id)} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Desktop alternating */}
+      <div className="hidden md:block relative">
+        <div className="absolute top-0 bottom-0 left-1/2 w-px -translate-x-px bg-[var(--line-strong)]">
+          <span
+            ref={fillDesktopRef}
+            className="block h-full w-full origin-top bg-[var(--accent-cyan)] [transform:scaleY(0)]"
+          />
+        </div>
+        <div className="space-y-10">
+          {yearEvents.map((event, idx) => {
+            const isRight = idx % 2 === 0;
+            return (
+              <div key={event.id} data-event-row="1" className="group relative flex items-start">
+                <div className="w-1/2 pr-10 flex justify-end">
+                  {!isRight && (
+                    <div className="w-full">
+                      <EventCard event={event} selected={selectedId === event.id} onClick={() => toggle(event.id)} />
+                    </div>
+                  )}
+                </div>
+                <div className="absolute left-1/2 -translate-x-1/2 top-5 z-10">
+                  <span className="block size-[15px] rounded-full border border-[var(--line-hover)] bg-[var(--bg)] transition-all duration-500 group-data-[passed=true]:border-[var(--accent-cyan)] group-data-[passed=true]:bg-[var(--accent-cyan)] group-data-[passed=true]:shadow-[0_0_0_5px_rgba(0,229,255,0.15)]" />
+                </div>
+                <div className="w-1/2 pl-10">
+                  {isRight && (
+                    <div className="w-full">
+                      <EventCard event={event} selected={selectedId === event.id} onClick={() => toggle(event.id)} />
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -399,81 +510,19 @@ export default function DepartmentalEventsPage() {
           <p className="text-[var(--fg-muted)] text-sm">
             {events.length === 0
               ? "No departmental events have been added yet."
-              : `No events match your search.`}
+              : "No events match your search."}
           </p>
         </div>
       ) : (
         <div className="max-w-6xl mx-auto px-6">
           {groups.map(([year, yearEvents]) => (
-            <YearSection key={year}>
-              <div className="flex items-center gap-6 mb-10">
-                <h2 className="text-4xl md:text-5xl font-black text-[var(--fg-ghost)] shrink-0 tabular-nums">
-                  {year}
-                </h2>
-                <div className="h-px flex-1 bg-[var(--line-strong)]" />
-                <span className="text-xs text-[var(--fg-ghost)] shrink-0">
-                  {yearEvents.length} event{yearEvents.length !== 1 ? "s" : ""}
-                </span>
-              </div>
-
-              {/* Mobile */}
-              <div className="md:hidden relative">
-                <div
-                  className="absolute top-0 bottom-0 left-[11px] w-px"
-                  style={{
-                    background: "linear-gradient(to bottom, transparent, var(--accent-cyan) 10%, var(--line-strong) 50%, transparent)",
-                  }}
-                />
-                <div className="space-y-6">
-                  {yearEvents.map((event) => (
-                    <div key={event.id} className="relative flex gap-5">
-                      <div className="shrink-0 flex flex-col items-center pt-5">
-                        <TimelineDot />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <EventCard event={event} selected={selectedId === event.id} onClick={() => toggle(event.id)} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Desktop alternating */}
-              <div className="hidden md:block relative">
-                <div
-                  className="absolute top-0 bottom-0 left-1/2 w-px -translate-x-px"
-                  style={{
-                    background: "linear-gradient(to bottom, transparent, var(--accent-cyan) 8%, var(--line-strong) 50%, transparent)",
-                  }}
-                />
-                <div className="space-y-10">
-                  {yearEvents.map((event, idx) => {
-                    const isRight = idx % 2 === 0;
-                    return (
-                      <div key={event.id} className="relative flex items-start">
-                        <div className="w-1/2 pr-10 flex justify-end">
-                          {!isRight && (
-                            <div className="w-full">
-                              <EventCard event={event} selected={selectedId === event.id} onClick={() => toggle(event.id)} />
-                            </div>
-                          )}
-                        </div>
-                        <div className="absolute left-1/2 -translate-x-1/2 top-5 flex items-center justify-center">
-                          <TimelineDot />
-                        </div>
-                        <div className="w-1/2 pl-10">
-                          {isRight && (
-                            <div className="w-full">
-                              <EventCard event={event} selected={selectedId === event.id} onClick={() => toggle(event.id)} />
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </YearSection>
+            <YearGroup
+              key={year}
+              year={year}
+              yearEvents={yearEvents}
+              selectedId={selectedId}
+              toggle={toggle}
+            />
           ))}
         </div>
       )}
