@@ -101,10 +101,14 @@ export const importantLinks: ImportantLink[] = [
 ];
 
 export const recruiters: Recruiter[] = [
-  { id: "recruiter-01", name: "DE Shaw and Co", logoSrc: "/recruiters/deshaw.png" },
-  { id: "recruiter-02", name: "Visa", logoSrc: "/recruiters/visa.png" },
-  { id: "recruiter-03", name: "Cohesity", logoSrc: "/recruiters/cohesity.png" },
-  { id: "recruiter-04", name: "IDFC", logoSrc: "/recruiters/idfc.png" },
-  { id: "recruiter-05", name: "ICICI", logoSrc: "/recruiters/icici.webp" },
-  { id: "recruiter-06", name: "Tech Mahindra", logoSrc: "/recruiters/techm.webp" },
+  { id: "recruiter-01", name: "Google", logoSrc: "/recruiters/google.png" },
+  { id: "recruiter-02", name: "Amazon", logoSrc: "/recruiters/amazon.webp" },
+  { id: "recruiter-03", name: "DE Shaw and Co", logoSrc: "/recruiters/deshaw.png" },
+  { id: "recruiter-04", name: "Visa", logoSrc: "/recruiters/visa.png" },
+  { id: "recruiter-05", name: "Cohesity", logoSrc: "/recruiters/cohesity.png" },
+  { id: "recruiter-06", name: "JP Morgan Chase", logoSrc: "/recruiters/jpmc.jpg" },
+  { id: "recruiter-07", name: "Wells Fargo", logoSrc: "/recruiters/wellsfargo.webp" },
+  { id: "recruiter-08", name: "Airbus", logoSrc: "/recruiters/airbus.png" },
+  { id: "recruiter-09", name: "Tech Mahindra", logoSrc: "/recruiters/techm.webp" },
+  { id: "recruiter-10", name: "IDFC", logoSrc: "/recruiters/idfc.png" }
 ];
