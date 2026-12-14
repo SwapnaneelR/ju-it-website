@@ -8,6 +8,13 @@ const email = SITE_EMAIL;
 const contacts = SITE_CONTACTS;
 const socialEyebrow = "Socials";
 const socials = SITE_SOCIALS;
+const quickLinks = [
+  { label: "Courses", href: "/courses" },
+  { label: "Faculty", href: "/faculty" },
+  { label: "Notices", href: "/notices" },
+  { label: "Events", href: "/events" },
+  { label: "Placements", href: "/placements" },
+];
 const socialHoverClasses: Record<SocialIconName, string> = {
   instagram: "hover:text-[#e1306c]",
   facebook: "hover:text-[#1877f2]",
@@ -15,60 +22,70 @@ const socialHoverClasses: Record<SocialIconName, string> = {
   linkedin: "hover:text-[#0a66c2]",
   youtube: "hover:text-[#0a66c2]",
 };
+const eyebrowClass =
+  "font-heading text-eyebrow font-semibold uppercase tracking-[0.2em] text-contrast-muted";
 
 export function SiteFooter() {
   return (
-    <footer className="bg-contrast px-[var(--gutter)] pb-[6vh] pt-[10vh] font-heading font-light text-contrast-fg">
+    <footer className="bg-contrast px-[var(--gutter)] py-[6vh] font-heading font-light text-contrast-fg">
       <div className="mx-auto max-w-page">
-        <p className="font-heading text-eyebrow font-semibold uppercase tracking-[0.2em] text-contrast-muted">
-          {eyebrow}
-        </p>
-
-        <a
-          href={`mailto:${email}`}
-          className="mt-6 inline-block w-fit origin-left border-b border-contrast text-[8vw] leading-[1.05] tracking-[-0.02em] transition-transform duration-[400ms] ease-out-expo hover:scale-[1.025] sm:text-[clamp(2rem,5.5vw,5.5rem)]"
-        >
-          {email}
-        </a>
-
-        <div className="mt-[clamp(3rem,8vh,6rem)] grid gap-8 lg:grid-cols-3">
-          {contacts.map((contact) => (
-            <div key={`${contact.name}-${contact.email}`}>
-              <p className="text-[1rem] font-normal">{contact.name}</p>
-              <p className="mt-1 text-[0.9rem] font-light text-contrast-muted">
-                {contact.role}
-              </p>
-              <a
-                href={`mailto:${contact.email}`}
-                className="mt-3 inline-block text-[0.9rem] font-normal text-contrast-soft underline decoration-1 underline-offset-4 transition-colors hover:text-accent-red-soft"
-              >
-                {contact.email}
-              </a>
+        <div className="grid gap-10 lg:grid-cols-3 justify-items-center">
+          <div>
+            <p className={eyebrowClass}>{eyebrow}</p>
+            <a
+              href={`mailto:${email}`}
+              className="mt-2 inline-block w-fit origin-left border-b border-contrast text-[clamp(1.25rem,2.5vw,2rem)] leading-[1.05] tracking-[-0.02em] transition-transform duration-[400ms] ease-out-expo hover:scale-[1.025]"
+            >
+              {email}
+            </a>
+            <div className="mt-6 grid gap-6 sm:grid-cols-2">
+              {contacts.map((contact) => (
+                <div key={`${contact.name}-${contact.email}`}>
+                  <p className="text-[1rem] font-normal">{contact.name}</p>
+                  <p className="mt-1 text-[0.9rem] font-light text-contrast-muted">
+                    {contact.role}
+                  </p>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          </div>
 
-        <div className="mt-[clamp(3rem,8vh,5rem)] border-t border-contrast/15 pt-8">
-          <p className="font-heading text-eyebrow font-semibold uppercase tracking-[0.2em] text-contrast-muted">
-            {socialEyebrow}
-          </p>
-          <ul className="mt-4 flex items-center gap-2">
-            {socials.map((social) => (
-              <li key={social.label}>
-                <a
-                  href={social.href}
-                  aria-label={social.label}
-                  className={`flex size-11 items-center justify-center text-contrast-soft transition-colors hover:bg-contrast/10 ${socialHoverClasses[social.icon]}`}
-                >
-                  <SocialIcon icon={social.icon} className="size-8" />
-                </a>
-              </li>
-            ))}
-          </ul>
+          <div>
+            <p className={eyebrowClass}>Quick Links</p>
+            <ul className="mt-4 flex flex-col gap-x-6 gap-y-2">
+              {quickLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="text-[0.9rem] font-normal text-contrast-soft underline decoration-1 underline-offset-4 transition-colors hover:text-accent-red-soft"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <p className={eyebrowClass}>{socialEyebrow}</p>
+            <ul className="mt-4 flex items-center gap-2">
+              {socials.map((social) => (
+                <li key={social.label}>
+                  <a
+                    href={social.href}
+                    aria-label={social.label}
+                    className={`flex size-11 items-center justify-center text-contrast-soft transition-colors hover:bg-contrast/10 ${socialHoverClasses[social.icon]}`}
+                  >
+                    <SocialIcon icon={social.icon} className="size-8" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-10 flex items-center justify-between border-t border-contrast/10 pt-6">
+        <div className="mt-8 flex items-center justify-between border-t border-contrast/10 pt-6">
           <p className="text-[0.68rem] font-light tracking-wider text-contrast-muted uppercase">
             © 2026 Department of Information Technology, Jadavpur University
           </p>

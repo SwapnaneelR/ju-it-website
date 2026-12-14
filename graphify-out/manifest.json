@@ -269,12 +269,6 @@
     "ast_hash": "d7064373dadb8306c3b510cba1669ce9",
     "semantic_hash": ""
   },
-  "frontend/app/(public)/addnotice/page.tsx": {
-    "mtime": 1797145241.3010907,
-    "seen": 1797191856.399321,
-    "ast_hash": "9cda45638a6a87835167435f66e81fdd",
-    "semantic_hash": ""
-  },
   "frontend/app/(public)/alumni/page.tsx": {
     "mtime": 1797168789.1048105,
     "seen": 1797191856.399322,
@@ -492,9 +486,9 @@
     "semantic_hash": ""
   },
   "frontend/components/layout/SiteNav.tsx": {
-    "mtime": 1797194558.519436,
-    "seen": 1797194894.562562,
-    "ast_hash": "46a22499d7923ce213e186a33065fe10",
+    "mtime": 1797233154.7630768,
+    "seen": 1797233597.124619,
+    "ast_hash": "5a9790a20a26b40fcaa77337ab0d09f7",
     "semantic_hash": ""
   },
   "frontend/components/ui/Clock.tsx": {
@@ -570,9 +564,9 @@
     "semantic_hash": ""
   },
   "frontend/components/layout/CurriculumMenu.tsx": {
-    "mtime": 1797179596.7556841,
-    "seen": 1797191856.399364,
-    "ast_hash": "bdb7d6703d5f2401ea13451cdb3ec4f5",
+    "mtime": 1797233275.3733141,
+    "seen": 1797233597.1246169,
+    "ast_hash": "3718ec3a0f68d39dda3953f3fc3b5ba4",
     "semantic_hash": ""
   },
   "frontend/lib/alumniCsv.ts": {
@@ -1494,9 +1488,9 @@
     "semantic_hash": ""
   },
   "frontend/components/features/home/ImportantLinks.tsx": {
-    "mtime": 1797228310.3588698,
-    "seen": 1797228311.7820532,
-    "ast_hash": "27ee97bd2d96faa99d8052772530dd3a",
+    "mtime": 1797232548.5594833,
+    "seen": 1797233597.124604,
+    "ast_hash": "ba08b260c713e0a7df410d32b60999f9",
     "semantic_hash": ""
   },
   "frontend/components/features/home/Recruiters.tsx": {
@@ -1547,9 +1541,21 @@
     "ast_hash": "24d078edc3f1fa73473ae3fa0310712a",
     "semantic_hash": ""
   },
+  "frontend/components/layout/CurriculumMenu.test.tsx": {
+    "mtime": 1797233213.0286074,
+    "seen": 1797233597.124616,
+    "ast_hash": "4e6b6c222babedf4798350184440a0f4",
+    "semantic_hash": ""
+  },
+  "frontend/components/layout/SiteNav.test.tsx": {
+    "mtime": 1797233230.5183704,
+    "seen": 1797233597.124618,
+    "ast_hash": "cfb2cb8dcd923b949dae6ed38f610ecb",
+    "semantic_hash": ""
+  },
   "backend/package-lock.json": {
-    "mtime": 1797179632.424748,
-    "seen": 1797191856.399434,
+    "mtime": 1797228861.7423,
+    "seen": 1797233597.124707,
     "ast_hash": "a2a115bdeab048eb201670afa3de59a7",
     "semantic_hash": ""
   },
