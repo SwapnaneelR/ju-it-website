@@ -12,13 +12,14 @@ const TABS: { key: FacultyCategory | "all"; label: string }[] = [
 
 function FacultyCard({ member }: { member: Faculty }) {
   return (
-    <article className="flex gap-5 rounded-[var(--radius-panel)] border border-line bg-surface-1 p-5 transition-colors hover:border-line-hover hover:bg-surface-2">
-      <div className="shrink-0">
+    <article className="group flex flex-col overflow-hidden rounded-[var(--radius-panel)] border border-line bg-surface-1 transition-all duration-200 hover:border-line-hover hover:bg-surface-2">
+      {/* Photo — square, shorter */}
+      <div className="relative aspect-square overflow-hidden bg-surface-3">
         {member.photo_url ? (
           <img
             src={member.photo_url}
             alt={member.name}
-            className="h-20 w-20 rounded-lg object-cover ring-1 ring-line"
+            className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).style.display = "none";
               const next = e.currentTarget.nextElementSibling as HTMLElement | null;
@@ -26,52 +27,73 @@ function FacultyCard({ member }: { member: Faculty }) {
             }}
           />
         ) : null}
-        <div
-          className={`${member.photo_url ? "hidden" : "flex"} h-20 w-20 items-center justify-center rounded-lg bg-surface-3 ring-1 ring-line`}
-        >
-          <User className="h-8 w-8 text-fg-ghost" />
+        <div className={`${member.photo_url ? "hidden" : "flex"} absolute inset-0 items-center justify-center`}>
+          <User className="h-14 w-14 text-fg-ghost" />
         </div>
       </div>
 
-      <div className="min-w-0 flex-1">
-        <h3 className="font-heading text-[1rem] font-semibold text-fg-1 leading-snug">
-          {member.name}
-        </h3>
-        <p className="mt-0.5 font-body text-small text-accent-cyan">{member.designation}</p>
-        <p className="mt-1 font-body text-small text-fg-muted leading-relaxed">
-          {member.qualification}
-        </p>
+      {/* Content */}
+      <div className="flex flex-1 flex-col gap-3 p-4">
 
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <a
-            href={`mailto:${member.email}`}
-            className="flex items-center gap-1.5 font-body text-[0.72rem] text-fg-ghost transition-colors hover:text-fg-1"
-          >
-            <Mail className="h-3 w-3 shrink-0" />
-            <span className="truncate max-w-[180px]">{member.email}</span>
-          </a>
+        {/* Tags row + name below */}
+        <div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="rounded-full border border-accent-cyan/30 bg-accent-cyan/10 px-2 py-0.5 font-heading text-[0.6rem] font-semibold uppercase tracking-wider text-accent-cyan">
+              {member.designation}
+            </span>
+            <span className="rounded-full border border-accent-cyan/30 bg-accent-cyan/10 px-2 py-0.5 font-heading text-[0.6rem] font-semibold uppercase tracking-wider text-accent-cyan">
+              {member.qualification}
+            </span>
+          </div>
+          <h3 className="mt-2 font-heading text-[1.1rem] font-semibold leading-snug text-fg-1">
+            {member.name}
+          </h3>
+        </div>
 
-          {member.relevant_links.ieee_explore && (
+        {/* Email — prominent */}
+        <a
+          href={`mailto:${member.email}`}
+          className="flex items-center gap-2 rounded-lg border border-line bg-surface-2 px-3 py-2 transition-colors duration-150 hover:border-line-hover hover:bg-surface-3"
+        >
+          <Mail className="h-3.5 w-3.5 shrink-0 text-accent-cyan" />
+          <span className="truncate font-body text-[0.78rem] font-medium text-fg-1">
+            {member.email}
+          </span>
+        </a>
+
+        {/* Links — always shown side by side */}
+        <div className="flex gap-2">
+          {member.relevant_links.ieee_explore ? (
             <a
               href={member.relevant_links.ieee_explore}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1 font-heading text-[0.65rem] font-semibold uppercase tracking-wider text-fg-ghost transition-colors hover:text-fg-1"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface-2 px-3 py-2 font-heading text-[0.72rem] font-semibold uppercase tracking-wider text-fg-muted transition-colors duration-150 hover:border-accent-cyan/40 hover:bg-accent-cyan/5 hover:text-accent-cyan"
             >
-              <ExternalLink className="h-3 w-3" />
+              <ExternalLink className="h-3 w-3 shrink-0" />
               IEEE Xplore
             </a>
+          ) : (
+            <span className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line/40 bg-surface-2/50 px-3 py-2 font-heading text-[0.72rem] font-semibold uppercase tracking-wider text-fg-ghost/40 select-none">
+              <ExternalLink className="h-3 w-3 shrink-0" />
+              IEEE Xplore
+            </span>
           )}
-          {member.relevant_links.dblp && (
+          {member.relevant_links.dblp ? (
             <a
               href={member.relevant_links.dblp}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1 font-heading text-[0.65rem] font-semibold uppercase tracking-wider text-fg-ghost transition-colors hover:text-fg-1"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface-2 px-3 py-2 font-heading text-[0.72rem] font-semibold uppercase tracking-wider text-fg-muted transition-colors duration-150 hover:border-accent-cyan/40 hover:bg-accent-cyan/5 hover:text-accent-cyan"
             >
-              <ExternalLink className="h-3 w-3" />
+              <ExternalLink className="h-3 w-3 shrink-0" />
               DBLP
             </a>
+          ) : (
+            <span className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line/40 bg-surface-2/50 px-3 py-2 font-heading text-[0.72rem] font-semibold uppercase tracking-wider text-fg-ghost/40 select-none">
+              <ExternalLink className="h-3 w-3 shrink-0" />
+              DBLP
+            </span>
           )}
         </div>
       </div>
@@ -81,12 +103,19 @@ function FacultyCard({ member }: { member: Faculty }) {
 
 function SkeletonCard() {
   return (
-    <div className="flex gap-5 rounded-[var(--radius-panel)] border border-line bg-surface-1 p-5">
-      <div className="h-20 w-20 shrink-0 animate-pulse rounded-lg bg-surface-3" />
-      <div className="flex-1 space-y-2 pt-1">
-        <div className="h-4 w-40 animate-pulse rounded bg-surface-3" />
-        <div className="h-3 w-28 animate-pulse rounded bg-surface-3" />
-        <div className="h-3 w-56 animate-pulse rounded bg-surface-3" />
+    <div className="flex flex-col overflow-hidden rounded-[var(--radius-panel)] border border-line bg-surface-1">
+      <div className="aspect-square animate-pulse bg-surface-3" />
+      <div className="flex flex-col gap-3 p-4">
+        <div className="space-y-2">
+          <div className="h-4 w-3/4 animate-pulse rounded bg-surface-3" />
+          <div className="h-3 w-full animate-pulse rounded bg-surface-3" />
+          <div className="h-3 w-4/5 animate-pulse rounded bg-surface-3" />
+        </div>
+        <div className="h-9 animate-pulse rounded-lg bg-surface-3" />
+        <div className="flex gap-2">
+          <div className="h-9 flex-1 animate-pulse rounded-lg bg-surface-3" />
+          <div className="h-9 flex-1 animate-pulse rounded-lg bg-surface-3" />
+        </div>
       </div>
     </div>
   );
@@ -145,8 +174,8 @@ export default function FacultyPage() {
         )}
 
         {loading ? (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {Array.from({ length: 4 }).map((_, i) => (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, i) => (
               <SkeletonCard key={i} />
             ))}
           </div>
@@ -157,7 +186,7 @@ export default function FacultyPage() {
             </p>
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {members.map((member) => (
               <FacultyCard key={member.id} member={member} />
             ))}

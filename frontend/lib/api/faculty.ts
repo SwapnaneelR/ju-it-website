@@ -24,7 +24,7 @@ export interface FacultyInput {
   email: string;
   qualification: string;
   category: FacultyCategory;
-  photo_drive_file_id?: string | null;
+  photo_url?: string | null;
   relevant_links?: {
     ieee_explore?: string | null;
     dblp?: string | null;

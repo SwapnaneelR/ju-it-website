@@ -23,12 +23,7 @@ export const createFacultySchema = z.object({
   email: z.string().trim().email("email must be valid.").max(200),
   qualification: z.string().trim().min(1, "qualification is required.").max(500),
   category: z.enum(FACULTY_CATEGORIES, { message: "category must be faculty, staff, or ex_faculty." }),
-  photo_drive_file_id: z
-    .string()
-    .trim()
-    .regex(/^[\w-]+$/, "Invalid photo file id.")
-    .nullable()
-    .optional(),
+  photo_url: optionalUrl,
   relevant_links: relevantLinksSchema,
 });
 
@@ -39,12 +34,7 @@ export const updateFacultySchema = z
     email: z.string().trim().email("email must be valid.").max(200).optional(),
     qualification: z.string().trim().min(1, "qualification is required.").max(500).optional(),
     category: z.enum(FACULTY_CATEGORIES, { message: "category must be faculty, staff, or ex_faculty." }).optional(),
-    photo_drive_file_id: z
-      .string()
-      .trim()
-      .regex(/^[\w-]+$/, "Invalid photo file id.")
-      .nullable()
-      .optional(),
+    photo_url: optionalUrl,
     relevant_links: relevantLinksSchema,
   })
   .strict();

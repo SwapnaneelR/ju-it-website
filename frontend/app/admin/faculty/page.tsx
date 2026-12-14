@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, type FormEvent } from "react";
 import { AuthGuard } from "@/components/admin/AuthGuard";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { api, type Faculty, type FacultyCategory, type AdminUser } from "@/lib/api";
-import { uploadAttachment } from "@/lib/api/notices";
+import { uploadImage } from "@/lib/api/images";
 import { UserCog, Plus, Pencil, Trash2, X, User, ExternalLink, Loader2 } from "lucide-react";
 
 const CATEGORIES: { value: FacultyCategory; label: string }[] = [
@@ -245,15 +245,11 @@ function FacultyModal({
     setLoading(true);
 
     try {
-      let photoDriveFileId: string | null | undefined = undefined;
+      let newPhotoUrl: string | undefined = undefined;
 
       if (photoFile) {
         setUploading(true);
-        photoDriveFileId = await uploadAttachment(
-          photoFile,
-          photoFile.type,
-          (p) => setUploadProgress(p),
-        );
+        newPhotoUrl = await uploadImage(photoFile, (p) => setUploadProgress(p));
         setUploading(false);
       }
 
@@ -263,7 +259,7 @@ function FacultyModal({
         email,
         qualification,
         category,
-        ...(photoDriveFileId !== undefined ? { photo_drive_file_id: photoDriveFileId } : {}),
+        ...(newPhotoUrl !== undefined ? { photo_url: newPhotoUrl } : {}),
         relevant_links: {
           ieee_explore: ieeeUrl.trim() || null,
           dblp: dblpUrl.trim() || null,

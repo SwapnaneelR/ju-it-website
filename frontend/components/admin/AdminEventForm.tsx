@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { AlertCircle } from "lucide-react";
+import { useState, useRef } from "react";
+import { AlertCircle, ImageIcon, Loader2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { api, type AnyEvent } from "@/lib/api";
+import { uploadImage } from "@/lib/api/images";
 
 const EVENT_STATUSES = [
   { value: "upcoming", label: "Upcoming" },
@@ -50,10 +51,27 @@ export function AdminEventForm({
     event?.eventCategory === "extramural" ? (event.achievement ?? "") : "",
   );
 
+  const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploading, setUploading] = useState(false);
+  const coverImageInputRef = useRef<HTMLInputElement>(null);
+
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
   const currentCat = isEdit ? event.eventCategory : category;
+
+  function onCoverImageChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("Cover image must be JPEG, PNG, or WebP.");
+      return;
+    }
+    setCoverImageFile(file);
+    setCoverImage(URL.createObjectURL(file));
+    setError("");
+  }
 
   async function save() {
     if (!title.trim()) return setError("Please add a title.");
@@ -61,12 +79,24 @@ export function AdminEventForm({
     if (!startDate) return setError("Please set a start date.");
     if (!endDate) return setError("Please set an end date.");
     if (new Date(endDate) < new Date(startDate)) return setError("End date must be on or after start date.");
-    if (coverImage.trim() && !/^https?:\/\//i.test(coverImage.trim())) {
-      return setError("Cover image must be a valid URL (starting with http:// or https://).");
-    }
 
     setSaving(true);
     setError("");
+
+    let resolvedCoverImage = coverImageFile ? null : (coverImage.trim() || null);
+
+    if (coverImageFile) {
+      try {
+        setUploading(true);
+        resolvedCoverImage = await uploadImage(coverImageFile, (p) => setUploadProgress(p));
+        setUploading(false);
+      } catch (err) {
+        setUploading(false);
+        setSaving(false);
+        setError(err instanceof Error ? err.message : "Image upload failed.");
+        return;
+      }
+    }
 
     try {
       if (isEdit) {
@@ -78,7 +108,7 @@ export function AdminEventForm({
           status,
           description: description.trim() || null,
           venue: venue.trim() || null,
-          coverImage: coverImage.trim() || null,
+          coverImage: resolvedCoverImage,
         };
         if (event.eventCategory === "departmental") {
           payload.sponsor = sponsor.trim() || null;
@@ -104,7 +134,7 @@ export function AdminEventForm({
         };
         if (description.trim()) payload.description = description.trim();
         if (venue.trim()) payload.venue = venue.trim();
-        if (coverImage.trim()) payload.coverImage = coverImage.trim();
+        if (resolvedCoverImage) payload.coverImage = resolvedCoverImage;
         if (category === "departmental") {
           if (sponsor.trim()) payload.sponsor = sponsor.trim();
           if (coordinator.trim()) payload.coordinator = coordinator.trim();
@@ -272,15 +302,63 @@ export function AdminEventForm({
 
       {/* Cover image */}
       <div>
-        <label className={labelClass} htmlFor="ev-cover">Cover image URL</label>
+        <span className={labelClass}>Cover image</span>
+        <div
+          className="relative flex items-center justify-center border border-line-strong bg-surface-5 cursor-pointer overflow-hidden"
+          style={{ minHeight: "120px" }}
+          onClick={() => coverImageInputRef.current?.click()}
+        >
+          {coverImage ? (
+            <img
+              src={coverImage}
+              alt="Cover preview"
+              className="max-h-48 w-full object-cover"
+            />
+          ) : (
+            <div className="flex flex-col items-center gap-2 py-8 text-fg-ghost">
+              <ImageIcon className="size-6" strokeWidth={1.5} />
+              <span className="font-heading text-[0.68rem] uppercase tracking-widest">Click to upload</span>
+            </div>
+          )}
+          {uploading && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-bg/80">
+              <Loader2 className="size-5 animate-spin text-accent-cyan" />
+              <span className="mt-1 font-heading text-[0.68rem] text-fg-ghost">{uploadProgress}%</span>
+            </div>
+          )}
+        </div>
+        {coverImage && !coverImageFile && (
+          <p className="mt-1 font-body text-[0.68rem] text-fg-ghost break-all">{coverImage}</p>
+        )}
+        {coverImageFile && (
+          <p className="mt-1 font-body text-[0.68rem] text-fg-ghost">{coverImageFile.name}</p>
+        )}
+        <div className="mt-2 flex gap-2">
+          <button
+            type="button"
+            onClick={() => coverImageInputRef.current?.click()}
+            className="font-heading text-[0.68rem] uppercase tracking-wider text-fg-muted hover:text-fg-1"
+          >
+            {coverImage ? "Change image" : "Upload image"}
+          </button>
+          {coverImage && (
+            <button
+              type="button"
+              onClick={() => { setCoverImage(""); setCoverImageFile(null); }}
+              className="font-heading text-[0.68rem] uppercase tracking-wider text-fg-ghost hover:text-accent-red-soft"
+            >
+              Remove
+            </button>
+          )}
+        </div>
         <input
-          id="ev-cover"
-          type="url"
-          value={coverImage}
-          onChange={(e) => setCoverImage(e.target.value)}
-          placeholder="https://…"
-          className={inputClass}
+          ref={coverImageInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={onCoverImageChange}
+          className="hidden"
         />
+        <p className="mt-1 font-body text-[0.65rem] text-fg-ghost">JPEG, PNG, or WebP. Max 10 MB.</p>
       </div>
 
       {/* Departmental-specific */}
@@ -363,17 +441,17 @@ export function AdminEventForm({
       <div className="flex flex-col gap-3 sm:flex-row">
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || uploading}
           className={cn(
             buttonClass,
             "border-white bg-white text-ink hover:border-accent-cyan hover:bg-accent-cyan/10 hover:text-accent-cyan sm:flex-1",
           )}
         >
-          {saving ? "Saving…" : isEdit ? "Save changes" : "Create event"}
+          {uploading ? "Uploading…" : saving ? "Saving…" : isEdit ? "Save changes" : "Create event"}
         </button>
         <button
           type="button"
-          disabled={saving}
+          disabled={saving || uploading}
           onClick={onCancel}
           className={cn(buttonClass, "border-transparent text-fg-muted hover:text-fg-2")}
         >
