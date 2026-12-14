@@ -4,6 +4,8 @@ import type { Program } from "@/lib/api";
 export interface ProgramContent {
   program: Program;
   profile: string[];
+  /** Group photo in public/, at its natural size. */
+  photo: { src: string; width: number; height: number; alt: string };
   history: { years: string; text: string }[];
   objectives: string[];
   outcomes: string[];
@@ -16,6 +18,12 @@ const SHARED_OUTCOME =
 
 export const PG_PROGRAM: ProgramContent = {
   program: "PG",
+  photo: {
+    src: "/courses/pg-group-clean.webp",
+    width: 962,
+    height: 626,
+    alt: "PG students and faculty outside the School of Mobile Computing & Communication",
+  },
   profile: [
     "From the date of its proposal, the program was known as the master of software engineering. In the year 2023, the name of the program changed to its new name.",
     "Looking at the current industry and academic demand, the motto and curriculum of the program have changed. Considering the current specialization and curriculum, the department changed its own old software engineering program into the master of information technology.",
@@ -43,6 +51,12 @@ export const PG_PROGRAM: ProgramContent = {
 
 export const UG_PROGRAM: ProgramContent = {
   program: "UG",
+  photo: {
+    src: "/courses/ug-group.webp",
+    width: 806,
+    height: 557,
+    alt: "UG students and faculty outside the School of Mobile Computing & Communication",
+  },
   profile: [
     "From its inception, the program was known as the Bachelor of Computer Science. In 2021, the program was restructured and renamed to its current title to better align with evolving industry standards.",
     "In response to increasing demand from both academia and industry, the program’s objectives and curriculum were revised. Reflecting the latest trends in technology and specialization, the department updated the foundational Bachelor of Computer Science to the Bachelor of Technology in Information and Computer Science.",
