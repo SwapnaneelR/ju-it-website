@@ -14,23 +14,23 @@ import { SITE_EMAIL, SITE_SOCIALS } from "@/config/site";
 
 const focusableSelector =
   'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
-const academicsLinks = [
-  { label: "Faculty", href: "/faculty" },
-  { label: "Courses", href: "/courses" },
-  { label: "Research", href: "/research" },
-];
 const eventsLinks = [
   { label: "Extramural", href: "/events/extramural" },
   { label: "Departmental", href: "/events/departmental" },
 ];
-const placementsLinks = [
+const studentsCornerLinks = [
   { label: "Placements", href: "/placements" },
   { label: "Internships", href: "/internships" },
+  { label: "Clubs", href: "/clubs" },
+  { label: "Alumni", href: "/alumni" },
+  { label: "Magazine", href: "/magazine" },
 ];
 const navItems = [
   { label: "Notices", href: "/notices" },
   { label: "Contact", href: "/contact" },
 ];
+const facultyLink = { label: "Faculty", href: "/faculty" };
+const researchLink = { label: "Research", href: "/research" };
 const mobileNavLinkClass =
   "flex min-h-[clamp(4rem,8vh,6rem)] items-center font-heading text-[clamp(2rem,3vw,3.2rem)] font-light tracking-[-0.02em] transition-colors hover:text-nav-text-hover";
 const email = SITE_EMAIL;
@@ -42,11 +42,6 @@ export function SiteNav() {
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const desktopMenuButtonRef = useRef<HTMLButtonElement | null>(null);
   const mobileMenuButtonRef = useRef<HTMLButtonElement | null>(null);
-  const academicsRef = useRef<HTMLDivElement | null>(null);
-  const academicsButtonRef = useRef<HTMLButtonElement | null>(null);
-  const [academicsOpen, setAcademicsOpen] = useState(false);
-  const [academicsPinned, setAcademicsPinned] = useState(false);
-  const [mobileAcademicsOpen, setMobileAcademicsOpen] = useState(false);
 
   const eventsRef = useRef<HTMLDivElement | null>(null);
   const eventsButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -54,72 +49,33 @@ export function SiteNav() {
   const [eventsPinned, setEventsPinned] = useState(false);
   const [mobileEventsOpen, setMobileEventsOpen] = useState(false);
 
-  const placementsRef = useRef<HTMLDivElement | null>(null);
-  const placementsButtonRef = useRef<HTMLButtonElement | null>(null);
-  const [placementsOpen, setPlacementsOpen] = useState(false);
-  const [placementsPinned, setPlacementsPinned] = useState(false);
-  const [mobilePlacementsOpen, setMobilePlacementsOpen] = useState(false);
+  const studentsCornerRef = useRef<HTMLDivElement | null>(null);
+  const studentsCornerButtonRef = useRef<HTMLButtonElement | null>(null);
+  const [studentsCornerOpen, setStudentsCornerOpen] = useState(false);
+  const [studentsCornerPinned, setStudentsCornerPinned] = useState(false);
+  const [mobileStudentsCornerOpen, setMobileStudentsCornerOpen] =
+    useState(false);
 
-  const isAcademicsActive = academicsLinks.some(
-    (item) => pathname === item.href,
-  );
   const isEventsActive = eventsLinks.some((item) => pathname === item.href);
-  const isPlacementsActive = placementsLinks.some(
+  const isStudentsCornerActive = studentsCornerLinks.some(
     (item) => pathname === item.href,
   );
-
-  const closeAcademics = () => {
-    setAcademicsOpen(false);
-    setAcademicsPinned(false);
-  };
 
   const closeEvents = () => {
     setEventsOpen(false);
     setEventsPinned(false);
   };
 
-  const closePlacements = () => {
-    setPlacementsOpen(false);
-    setPlacementsPinned(false);
+  const closeStudentsCorner = () => {
+    setStudentsCornerOpen(false);
+    setStudentsCornerPinned(false);
   };
 
   const handleCloseMenu = () => {
-    setMobileAcademicsOpen(false);
     setMobileEventsOpen(false);
-    setMobilePlacementsOpen(false);
+    setMobileStudentsCornerOpen(false);
     closeMenu();
   };
-
-  useEffect(() => {
-    if (!academicsOpen) {
-      return;
-    }
-
-    const onPointerDown = (event: PointerEvent) => {
-      if (
-        academicsRef.current &&
-        !academicsRef.current.contains(event.target as Node)
-      ) {
-        closeAcademics();
-      }
-    };
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        closeAcademics();
-        academicsButtonRef.current?.focus();
-      }
-    };
-
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [academicsOpen]);
 
   useEffect(() => {
     if (!eventsOpen) return;
@@ -148,19 +104,22 @@ export function SiteNav() {
   }, [eventsOpen]);
 
   useEffect(() => {
-    if (!placementsOpen) return;
+    if (!studentsCornerOpen) return;
 
     const onPointerDown = (event: PointerEvent) => {
-      if (placementsRef.current && !placementsRef.current.contains(event.target as Node)) {
-        closePlacements();
+      if (
+        studentsCornerRef.current &&
+        !studentsCornerRef.current.contains(event.target as Node)
+      ) {
+        closeStudentsCorner();
       }
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        closePlacements();
-        placementsButtonRef.current?.focus();
+        closeStudentsCorner();
+        studentsCornerButtonRef.current?.focus();
       }
     };
 
@@ -171,7 +130,7 @@ export function SiteNav() {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [placementsOpen]);
+  }, [studentsCornerOpen]);
 
   useEffect(() => {
     if (!menuOpen) {
@@ -260,85 +219,18 @@ export function SiteNav() {
             {navItems[0].label}
           </Link>
 
-          <div
-            ref={academicsRef}
-            onMouseEnter={() => setAcademicsOpen(true)}
-            onMouseLeave={() => {
-              if (!academicsPinned) {
-                setAcademicsOpen(false);
-              }
-            }}
-            className="relative"
-          >
-            <button
-              ref={academicsButtonRef}
-              type="button"
-              onClick={() => {
-                if (academicsPinned) {
-                  closeAcademics();
-                } else {
-                  setAcademicsPinned(true);
-                  setAcademicsOpen(true);
-                }
-              }}
-              aria-haspopup="true"
-              aria-expanded={academicsOpen}
-              aria-controls="academics-menu"
-              className="flex items-center gap-1.5 font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors text-nav-text">
-              Academics
-              <ChevronDown
-                aria-hidden="true"
-                strokeWidth={1.75}
-                className={cn(
-                  "size-3.5 transition-transform duration-200",
-                  academicsOpen && "rotate-180",
-                )}
-              />
-            </button>
-
-            {academicsOpen && (
-              <div
-                id="academics-menu"
-                className="absolute right-0 top-full z-50 pt-3"
-              >
-                <ul className="min-w-[13rem] overflow-hidden rounded-panel border border-line-strong bg-surface-1 p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.95)] backdrop-blur-md">
-                  {academicsLinks.map((item) => {
-                    const isActive = pathname === item.href;
-
-                    return (
-                      <li key={item.href}>
-                        <Link
-                          href={item.href}
-                          onClick={closeAcademics}
-                          aria-current={isActive ? "page" : undefined}
-                          className={cn(
-                            "group flex items-center justify-between gap-6 rounded-tile px-3.5 py-2.5 font-heading text-[0.82rem] uppercase tracking-[0.08em] transition-colors",
-                            isActive
-                              ? "bg-surface-3 text-fg"
-                              : "text-fg-3 hover:bg-surface-3 hover:text-fg",
-                          )}
-                        >
-                          <span className={cn(isActive && "italic")}>
-                            {item.label}
-                          </span>
-                          <ArrowUpRight
-                            aria-hidden="true"
-                            strokeWidth={1.5}
-                            className={cn(
-                              "size-3.5 transition-all duration-200",
-                              isActive
-                                ? "text-fg-2 opacity-100"
-                                : "text-fg-ghost opacity-0 group-hover:translate-x-0.5 group-hover:opacity-100",
-                            )}
-                          />
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
+          <Link
+            href={facultyLink.href}
+            aria-current={pathname === facultyLink.href ? "page" : undefined}
+            className={cn(
+              "font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors hover:text-nav-text-hover",
+              pathname === facultyLink.href
+                ? "italic text-nav-text"
+                : "text-nav-text",
             )}
-          </div>
+          >
+            {facultyLink.label}
+          </Link>
 
           <CurriculumMenu />
 
@@ -416,51 +308,51 @@ export function SiteNav() {
           </div>
 
           <div
-            ref={placementsRef}
-            onMouseEnter={() => setPlacementsOpen(true)}
-            onMouseLeave={() => { if (!placementsPinned) setPlacementsOpen(false); }}
+            ref={studentsCornerRef}
+            onMouseEnter={() => setStudentsCornerOpen(true)}
+            onMouseLeave={() => { if (!studentsCornerPinned) setStudentsCornerOpen(false); }}
             className="relative"
           >
             <button
-              ref={placementsButtonRef}
+              ref={studentsCornerButtonRef}
               type="button"
               onClick={() => {
-                if (placementsPinned) {
-                  closePlacements();
+                if (studentsCornerPinned) {
+                  closeStudentsCorner();
                 } else {
-                  setPlacementsPinned(true);
-                  setPlacementsOpen(true);
+                  setStudentsCornerPinned(true);
+                  setStudentsCornerOpen(true);
                 }
               }}
               aria-haspopup="true"
-              aria-expanded={placementsOpen}
-              aria-controls="placements-menu"
+              aria-expanded={studentsCornerOpen}
+              aria-controls="students-corner-menu"
               className={cn(
                 "flex items-center gap-1.5 font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors text-nav-text",
-                isPlacementsActive && "italic",
+                isStudentsCornerActive && "italic",
               )}
             >
-              Placements
+              Students&apos; Corner
               <ChevronDown
                 aria-hidden="true"
                 strokeWidth={1.75}
                 className={cn(
                   "size-3.5 transition-transform duration-200",
-                  placementsOpen && "rotate-180",
+                  studentsCornerOpen && "rotate-180",
                 )}
               />
             </button>
 
-            {placementsOpen && (
-              <div id="placements-menu" className="absolute right-0 top-full z-50 pt-3">
+            {studentsCornerOpen && (
+              <div id="students-corner-menu" className="absolute right-0 top-full z-50 pt-3">
                 <ul className="min-w-[13rem] overflow-hidden rounded-panel border border-line-strong bg-surface-1 p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.95)] backdrop-blur-md">
-                  {placementsLinks.map((item) => {
+                  {studentsCornerLinks.map((item) => {
                     const isActive = pathname === item.href;
                     return (
                       <li key={item.href}>
                         <Link
                           href={item.href}
-                          onClick={closePlacements}
+                          onClick={closeStudentsCorner}
                           aria-current={isActive ? "page" : undefined}
                           className={cn(
                             "group flex items-center justify-between gap-6 rounded-tile px-3.5 py-2.5 font-heading text-[0.82rem] uppercase tracking-[0.08em] transition-colors",
@@ -557,54 +449,21 @@ export function SiteNav() {
               </li>
 
               <li className="border-b border-line">
-                <button
-                  type="button"
-                  onClick={() => setMobileAcademicsOpen((open) => !open)}
-                  aria-expanded={mobileAcademicsOpen}
-                  aria-controls="mobile-academics-menu"
+                <Link
+                  href={facultyLink.href}
+                  onClick={handleCloseMenu}
+                  aria-current={
+                    pathname === facultyLink.href ? "page" : undefined
+                  }
                   className={cn(
                     mobileNavLinkClass,
-                    "w-full justify-between gap-4 text-left",
-                    isAcademicsActive ? "italic text-fg" : "text-fg-2",
+                    pathname === facultyLink.href
+                      ? "italic text-fg"
+                      : "text-fg-2",
                   )}
                 >
-                  <span>Academics</span>
-                  <ChevronDown
-                    aria-hidden="true"
-                    strokeWidth={1.25}
-                    className={cn(
-                      "size-[clamp(1.5rem,2.4vw,2.4rem)] shrink-0 transition-transform duration-200",
-                      mobileAcademicsOpen && "rotate-180",
-                    )}
-                  />
-                </button>
-
-                {mobileAcademicsOpen && (
-                  <ul
-                    id="mobile-academics-menu"
-                    className="pb-4 pl-[clamp(0.5rem,2vw,1.5rem)]"
-                  >
-                    {academicsLinks.map((item) => {
-                      const isActive = pathname === item.href;
-
-                      return (
-                        <li key={item.href}>
-                          <Link
-                            href={item.href}
-                            onClick={handleCloseMenu}
-                            aria-current={isActive ? "page" : undefined}
-                            className={cn(
-                              "flex min-h-[clamp(3rem,6vh,4.5rem)] items-center border-t border-line-faint font-heading text-[clamp(1.3rem,2.4vw,2rem)] font-light tracking-[-0.01em] transition-colors hover:text-fg",
-                              isActive ? "italic text-fg" : "text-fg-3",
-                            )}
-                          >
-                            {item.label}
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
+                  {facultyLink.label}
+                </Link>
               </li>
 
               <MobileCurriculumMenu rowClass={mobileNavLinkClass} onNavigate={handleCloseMenu} />
@@ -659,29 +518,29 @@ export function SiteNav() {
               <li className="border-b border-line">
                 <button
                   type="button"
-                  onClick={() => setMobilePlacementsOpen((open) => !open)}
-                  aria-expanded={mobilePlacementsOpen}
-                  aria-controls="mobile-placements-menu"
+                  onClick={() => setMobileStudentsCornerOpen((open) => !open)}
+                  aria-expanded={mobileStudentsCornerOpen}
+                  aria-controls="mobile-students-corner-menu"
                   className={cn(
                     mobileNavLinkClass,
                     "w-full justify-between gap-4 text-left",
-                    isPlacementsActive ? "italic text-fg" : "text-fg-2",
+                    isStudentsCornerActive ? "italic text-fg" : "text-fg-2",
                   )}
                 >
-                  <span>Placements</span>
+                  <span>Students&apos; Corner</span>
                   <ChevronDown
                     aria-hidden="true"
                     strokeWidth={1.25}
                     className={cn(
                       "size-[clamp(1.5rem,2.4vw,2.4rem)] shrink-0 transition-transform duration-200",
-                      mobilePlacementsOpen && "rotate-180",
+                      mobileStudentsCornerOpen && "rotate-180",
                     )}
                   />
                 </button>
 
-                {mobilePlacementsOpen && (
-                  <ul id="mobile-placements-menu" className="pb-4 pl-[clamp(0.5rem,2vw,1.5rem)]">
-                    {placementsLinks.map((item) => {
+                {mobileStudentsCornerOpen && (
+                  <ul id="mobile-students-corner-menu" className="pb-4 pl-[clamp(0.5rem,2vw,1.5rem)]">
+                    {studentsCornerLinks.map((item) => {
                       const isActive = pathname === item.href;
                       return (
                         <li key={item.href}>
@@ -705,29 +564,19 @@ export function SiteNav() {
 
               <li className="border-b border-line">
                 <Link
-                  href="/magazine"
+                  href={researchLink.href}
                   onClick={handleCloseMenu}
-                  aria-current={pathname === "/magazine" ? "page" : undefined}
+                  aria-current={
+                    pathname === researchLink.href ? "page" : undefined
+                  }
                   className={cn(
                     mobileNavLinkClass,
-                    pathname === "/magazine" ? "italic text-fg" : "text-fg-2",
+                    pathname === researchLink.href
+                      ? "italic text-fg"
+                      : "text-fg-2",
                   )}
                 >
-                  Magazine
-                </Link>
-              </li>
-
-              <li className="border-b border-line">
-                <Link
-                  href="/clubs"
-                  onClick={handleCloseMenu}
-                  aria-current={pathname === "/clubs" ? "page" : undefined}
-                  className={cn(
-                    mobileNavLinkClass,
-                    pathname === "/clubs" ? "italic text-fg" : "text-fg-2",
-                  )}
-                >
-                  Clubs
+                  {researchLink.label}
                 </Link>
               </li>
 

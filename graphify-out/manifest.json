@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "backend/src/app.ts": {
-    "mtime": 1797182823.0716164,
-    "seen": 1797191856.399284,
-    "ast_hash": "a43bc09e0e28fa2cf1457ae7122b9938",
+    "mtime": 1797228310.3106394,
+    "seen": 1797228311.78195,
+    "ast_hash": "24eab2c34872fbb770d42818554d9a2b",
     "semantic_hash": ""
   },
   "frontend/app/admin/admins/page.tsx": {
@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "frontend/app/globals.css": {
-    "mtime": 1797179596.753004,
-    "seen": 1797191856.399339,
-    "ast_hash": "273eac6f7aa8475ca4b97713ec2d09f9",
+    "mtime": 1797228310.3581758,
+    "seen": 1797228311.782026,
+    "ast_hash": "4ebf424b67272cc484fe7fa71a374344",
     "semantic_hash": ""
   },
   "frontend/app/layout.tsx": {
@@ -90,9 +90,9 @@
     "semantic_hash": ""
   },
   "frontend/components/admin/AdminSidebar.tsx": {
-    "mtime": 1797182823.074314,
-    "seen": 1797191856.399342,
-    "ast_hash": "1f8901b8035cbbaffd96a68b8baddb96",
+    "mtime": 1797228310.3144433,
+    "seen": 1797228311.782031,
+    "ast_hash": "3f9a11a01f1f963891f333e1abaf7306",
     "semantic_hash": ""
   },
   "backend/src/routes/auth.routes.ts": {
@@ -348,9 +348,9 @@
     "semantic_hash": ""
   },
   "frontend/app/(public)/page.tsx": {
-    "mtime": 1797145241.3023734,
-    "seen": 1797191856.3993301,
-    "ast_hash": "9866fba30696a1387172108baf969afe",
+    "mtime": 1797228310.3578904,
+    "seen": 1797228311.782012,
+    "ast_hash": "8cbc9814ce4e7a26741014522f10fbab",
     "semantic_hash": ""
   },
   "frontend/app/admin/alumni/page.test.tsx": {
@@ -450,15 +450,9 @@
     "semantic_hash": ""
   },
   "frontend/components/features/home/AboutDepartment.tsx": {
-    "mtime": 1797145241.304203,
-    "seen": 1797191856.399358,
-    "ast_hash": "5ddf0783949402c39dbe8fc3e5382db4",
-    "semantic_hash": ""
-  },
-  "frontend/components/features/home/Achievements.tsx": {
-    "mtime": 1797179596.755114,
-    "seen": 1797191856.399359,
-    "ast_hash": "1bf2cb805f2ff9375fe8ad1f55a2df63",
+    "mtime": 1797228310.3584046,
+    "seen": 1797228311.7820501,
+    "ast_hash": "f1b98000e98262f9471d3925dd39a35a",
     "semantic_hash": ""
   },
   "frontend/components/features/home/Announcements.tsx": {
@@ -468,8 +462,8 @@
     "semantic_hash": ""
   },
   "frontend/components/features/home/Hero.tsx": {
-    "mtime": 1797179596.7552745,
-    "seen": 1797191856.39936,
+    "mtime": 1797226369.0115402,
+    "seen": 1797228311.782052,
     "ast_hash": "b4b568740c53ab47d9f2246505ccae8b",
     "semantic_hash": ""
   },
@@ -516,9 +510,9 @@
     "semantic_hash": ""
   },
   "frontend/lib/api/index.ts": {
-    "mtime": 1797182823.0770807,
-    "seen": 1797191856.399387,
-    "ast_hash": "e221b26728c11eefc4a32a2ca5ababfc",
+    "mtime": 1797228310.31817,
+    "seen": 1797228311.782096,
+    "ast_hash": "923a7cd52a09b2d0a848fb179d38abfc",
     "semantic_hash": ""
   },
   "frontend/components/ui/SmoothScroll.tsx": {
@@ -570,9 +564,9 @@
     "semantic_hash": ""
   },
   "frontend/content/home.ts": {
-    "mtime": 1796020876.9064615,
-    "seen": 1797191856.3993769,
-    "ast_hash": "bdba5b5db349c83bc0ee2c7430d635a0",
+    "mtime": 1797228310.360237,
+    "seen": 1797228311.7820852,
+    "ast_hash": "fbc20bd1435adbf6b597747e9922ac44",
     "semantic_hash": ""
   },
   "frontend/components/layout/CurriculumMenu.tsx": {
@@ -822,9 +816,9 @@
     "semantic_hash": ""
   },
   "backend/src/services/upload.service.ts": {
-    "mtime": 1797182823.072214,
-    "seen": 1797191856.399307,
-    "ast_hash": "bae1737766cc093a3d80c58d0faa91d7",
+    "mtime": 1797228310.3115017,
+    "seen": 1797228311.7819781,
+    "ast_hash": "fd6dd800ab76bbb90757bbf784f9a9dd",
     "semantic_hash": ""
   },
   "backend/src/services/video.service.ts": {
@@ -1062,9 +1056,9 @@
     "semantic_hash": ""
   },
   "frontend/DESIGN.md": {
-    "mtime": 1796024707.8999019,
-    "seen": 1797191856.3993988,
-    "ast_hash": "440aac74c601ba00a258abd6b1b8b4dc",
+    "mtime": 1797228310.3575687,
+    "seen": 1797228311.782113,
+    "ast_hash": "39fe2799323bb118cee2994188d9b870",
     "semantic_hash": ""
   },
   "frontend/README.md": {
@@ -1434,27 +1428,123 @@
     "semantic_hash": ""
   },
   "frontend/components/features/placements/PlacementBatchSection.test.tsx": {
-    "mtime": 1797194722.8334575,
-    "seen": 1797194894.562559,
-    "ast_hash": "c07d5e4e3e29c321080334e9ecf69faf",
+    "mtime": 1797228310.359288,
+    "seen": 1797228311.782063,
+    "ast_hash": "41b6eaafaef7f8854a22961a181750f0",
     "semantic_hash": ""
   },
   "frontend/components/features/placements/PlacementBatchSection.tsx": {
-    "mtime": 1797194545.7680488,
-    "seen": 1797194894.562559,
-    "ast_hash": "6c7c1d7d2ef0a5b29e9a06a9f57ee5ee",
+    "mtime": 1797228310.3595986,
+    "seen": 1797228311.7820642,
+    "ast_hash": "de418f45de03bbd710696ba4512336d5",
     "semantic_hash": ""
   },
   "frontend/config/internships.ts": {
-    "mtime": 1797194741.679233,
-    "seen": 1797194894.562575,
-    "ast_hash": "18031e753564b720dc47ad7af76ef44c",
+    "mtime": 1797228310.3598065,
+    "seen": 1797228311.78208,
+    "ast_hash": "db2866887bc165ba433849a71380962f",
     "semantic_hash": ""
   },
   "frontend/config/placements.ts": {
-    "mtime": 1797194696.6447968,
-    "seen": 1797194894.562578,
-    "ast_hash": "70e66aba7c2692774a9fb0874bfdc656",
+    "mtime": 1797228310.359985,
+    "seen": 1797228311.782083,
+    "ast_hash": "d9ef58b6b8a590097b3927c82114ff0e",
+    "semantic_hash": ""
+  },
+  "backend/src/models/Faculty.ts": {
+    "mtime": 1797228310.3108013,
+    "seen": 1797228311.78196,
+    "ast_hash": "abde0dc3d0f97b4606f954bf0426f9e4",
+    "semantic_hash": ""
+  },
+  "backend/src/routes/faculty.routes.ts": {
+    "mtime": 1797228310.3109672,
+    "seen": 1797228311.7819679,
+    "ast_hash": "e8be6d0907c81eddc7959c5f8572c95e",
+    "semantic_hash": ""
+  },
+  "backend/src/services/faculty.service.ts": {
+    "mtime": 1797228310.311224,
+    "seen": 1797228311.7819772,
+    "ast_hash": "5d8efff73721ff8240ac6fdd59023c23",
+    "semantic_hash": ""
+  },
+  "backend/src/validators/faculty.validator.ts": {
+    "mtime": 1797228310.3116572,
+    "seen": 1797228311.7819898,
+    "ast_hash": "4ffb4587f02049fe29737129a209861d",
+    "semantic_hash": ""
+  },
+  "frontend/app/(public)/faculty/page.tsx": {
+    "mtime": 1797228310.312743,
+    "seen": 1797228311.7820082,
+    "ast_hash": "2e3b962aff3ded98d0505fd4d5ada94f",
+    "semantic_hash": ""
+  },
+  "frontend/app/admin/faculty/page.tsx": {
+    "mtime": 1797228310.3132992,
+    "seen": 1797228311.7820191,
+    "ast_hash": "79057da17e0597ab2e5191d3f73a0aa3",
+    "semantic_hash": ""
+  },
+  "frontend/components/features/home/HodVisionMission.tsx": {
+    "mtime": 1797228310.3586965,
+    "seen": 1797228311.7820532,
+    "ast_hash": "161c02fb94677aacef7f4345ff3ea4c2",
+    "semantic_hash": ""
+  },
+  "frontend/components/features/home/ImportantLinks.tsx": {
+    "mtime": 1797228310.3588698,
+    "seen": 1797228311.7820532,
+    "ast_hash": "27ee97bd2d96faa99d8052772530dd3a",
+    "semantic_hash": ""
+  },
+  "frontend/components/features/home/Recruiters.tsx": {
+    "mtime": 1797228310.3590431,
+    "seen": 1797228311.782054,
+    "ast_hash": "eedbd31eca0d7a9934434a85038716b2",
+    "semantic_hash": ""
+  },
+  "frontend/lib/api/faculty.ts": {
+    "mtime": 1797228310.3176775,
+    "seen": 1797228311.7820952,
+    "ast_hash": "f819a9fae1cf3bd48e3028f4f50fcc98",
+    "semantic_hash": ""
+  },
+  "frontend/public/recruiters/cohesity.png": {
+    "mtime": 1797228310.3605494,
+    "seen": 1797228311.782153,
+    "ast_hash": "4c89ac16a4490eb284146507f3ea0789",
+    "semantic_hash": ""
+  },
+  "frontend/public/recruiters/deshaw.png": {
+    "mtime": 1797228310.360877,
+    "seen": 1797228311.782154,
+    "ast_hash": "d4acd0db5d65e0eebe6d6b8aec3201b2",
+    "semantic_hash": ""
+  },
+  "frontend/public/recruiters/icici.webp": {
+    "mtime": 1797228310.3630302,
+    "seen": 1797228311.782155,
+    "ast_hash": "ee0c462df898611cd9136ceecff965e8",
+    "semantic_hash": ""
+  },
+  "frontend/public/recruiters/idfc.png": {
+    "mtime": 1797228310.3633425,
+    "seen": 1797228311.782155,
+    "ast_hash": "079aaebd0bd4cb5990e48e7ba2115dcc",
+    "semantic_hash": ""
+  },
+  "frontend/public/recruiters/techm.webp": {
+    "mtime": 1797228310.363618,
+    "seen": 1797228311.782156,
+    "ast_hash": "68e17577a34f521db090e91cd04228b7",
+    "semantic_hash": ""
+  },
+  "frontend/public/recruiters/visa.png": {
+    "mtime": 1797228310.363845,
+    "seen": 1797228311.782157,
+    "ast_hash": "24d078edc3f1fa73473ae3fa0310712a",
     "semantic_hash": ""
   },
   "backend/package-lock.json": {

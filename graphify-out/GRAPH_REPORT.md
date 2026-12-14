@@ -1,26 +1,26 @@
 # Graph Report - ju-it-website  (2026-12-14)
 
 ## Corpus Check
-- 187 files · ~61,616 words
+- 196 files · ~65,480 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 4, .example 1, .ico 1)
 
 ## Summary
-- 1016 nodes · 2455 edges · 41 communities (39 shown, 2 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 19 edges (avg confidence: 0.85)
+- 1073 nodes · 2618 edges · 55 communities (53 shown, 2 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 21 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a79fb83e`
+- Built from commit: `17989191`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - lib/logger.ts
-- SiteNav.tsx
+- SiteFooter.tsx
 - index.ts
 - frontend/package.json
-- @testing-library/react
+- MagazineReader.test.tsx
 - backend/package.json
 - SectionHeader
 - compilerOptions
@@ -32,83 +32,97 @@
 - theme.ts
 - AdminNoticeForm.tsx
 - extramural/page.tsx
-- ProgramPage.tsx
+- upload.service.ts
 - frontend/package.json
-- extramural/page.tsx
+- alumni.service.ts
 - scripts
 - zod
-- lucide-react
+- app.ts
 - event.service.ts
 - AdminNoticeForm.tsx
 - theme.ts
 - ManageEvents.tsx
 - InternshipsExplorer.tsx
 - departmental/page.tsx
-- admin/alumni/page.tsx
+- lucide-react
 - AppError
 - contact.routes.ts
 - MagazineReader.tsx
-- InfrastructureTables.tsx
+- AlumniBrowser.tsx
 - NoticeBoard.tsx
 - ManageNotices.tsx
 - Announcements.tsx
-- cn
+- faculty.routes.ts
+- admin/alumni/page.tsx
+- react
 - lucide-react
-- env.ts
-- Achievements.tsx
+- drive.service.ts
+- home.ts
+- admin/faculty/page.tsx
+- SiteNav
+- next
+- Reveal
+- alumni.validator.ts
+- admin.validator.ts
+- admins/page.tsx
+- event.validator.ts
+- ManageMessages.tsx
+- api
+- app/layout.tsx
+- Alumni.ts
 
 ## God Nodes (most connected - your core abstractions)
-1. `AppError` - 55 edges
-2. `lucide-react` - 43 edges
-3. `cn()` - 42 edges
-4. `react` - 41 edges
-5. `next` - 39 edges
-6. `Reveal()` - 20 edges
-7. `AdminSidebar()` - 18 edges
-8. `SectionHeader()` - 18 edges
-9. `AuthGuard()` - 17 edges
-10. `mongoose` - 17 edges
+1. `AppError` - 59 edges
+2. `lucide-react` - 45 edges
+3. `react` - 43 edges
+4. `cn()` - 42 edges
+5. `next` - 40 edges
+6. `Reveal()` - 24 edges
+7. `AdminSidebar()` - 20 edges
+8. `mongoose` - 19 edges
+9. `AuthGuard()` - 19 edges
+10. `SectionHeader()` - 18 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `InternshipsPage()` --calls--> `InternshipsExplorer()`  [EXTRACTED]
-  frontend/app/(public)/internships/page.tsx → frontend/components/features/internships/InternshipsExplorer.tsx
-- `PlacementsPage()` --calls--> `Reveal()`  [EXTRACTED]
-  frontend/app/(public)/placements/page.tsx → frontend/components/ui/Reveal.tsx
-- `InternshipBatchSection()` --calls--> `SectionHeader()`  [EXTRACTED]
-  frontend/components/features/internships/InternshipBatchSection.tsx → frontend/components/ui/SectionHeader.tsx
-- `SiteNav()` --calls--> `Logo()`  [EXTRACTED]
-  frontend/components/layout/SiteNav.tsx → frontend/components/ui/Logo.tsx
-- `SiteNav()` --calls--> `ThemeToggle()`  [EXTRACTED]
-  frontend/components/layout/SiteNav.tsx → frontend/components/ui/ThemeToggle.tsx
+- `toPublicNotice()` --calls--> `viewUrl()`  [EXTRACTED]
+  backend/src/services/notice.service.ts → backend/src/services/drive.service.ts
+- `LoadedAlumni` --references--> `Alumni`  [EXTRACTED]
+  frontend/components/features/alumni/AlumniBrowser.tsx → frontend/lib/api/alumni.ts
+- `createApp()` --indirect_call--> `errorHandler()`  [INFERRED]
+  backend/src/app.ts → backend/src/middleware/error.middleware.ts
+- `createApp()` --indirect_call--> `notFoundHandler()`  [INFERRED]
+  backend/src/app.ts → backend/src/middleware/error.middleware.ts
+- `start()` --calls--> `createApp()`  [EXTRACTED]
+  backend/src/server.ts → backend/src/app.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (41 total, 2 thin omitted)
+## Communities (55 total, 2 thin omitted)
 
-### Community 1 - "SiteNav.tsx"
-Cohesion: 0.09
-Nodes (28): ClubsPage(), metadata, PublicLayout(), ClubCard(), getInitials(), CurriculumMenu(), MobileCurriculumMenu(), SiteFooter() (+20 more)
+### Community 1 - "SiteFooter.tsx"
+Cohesion: 0.19
+Nodes (13): ClubsPage(), metadata, ClubCard(), getInitials(), socialHoverClasses, icons, SocialIcon(), SocialIconName (+5 more)
 
 ### Community 2 - "index.ts"
-Cohesion: 0.07
-Nodes (49): AlumniFallback(), AlumniPage(), metadata, dateFormatter, fmt(), ManageMessages(), del(), reload() (+41 more)
+Cohesion: 0.11
+Nodes (32): adminsApi, AdminStatus, authApi, AlumniApiResponse, AlumniImportItem, AlumniImportMode, AlumniImportPayload, AlumniImportResult (+24 more)
 
 ### Community 3 - "frontend/package.json"
 Cohesion: 0.17
 Nodes (12): dependencies, lenis@^1.3.29, lucide-react@^1.84.0, next@16.4.6, react@19.3.0, react-dom@19.3.0, react-icons@^5.7.0, react-pageflip@^2.0.3 (+4 more)
 
-### Community 4 - "@testing-library/react"
-Cohesion: 0.22
-Nodes (7): batches, @testing-library/jest-dom@^8.0.0, @testing-library/react@^16.3.3, @testing-library/user-event@^14.6.15, @testing-library/jest-dom, @testing-library/react, @testing-library/user-event
+### Community 4 - "MagazineReader.test.tsx"
+Cohesion: 0.33
+Nodes (5): flipNextMock, flipPrevMock, turnToPageMock, @testing-library/user-event@^14.6.15, @testing-library/user-event
 
 ### Community 5 - "backend/package.json"
 Cohesion: 0.09
 Nodes (30): author, description, devDependencies, supertest@^7.3.2, tsx@^4.23.15, @types/bcryptjs@^2.4.6, @types/cors@^2.8.19, @types/dotenv@^6.1.1 (+22 more)
 
 ### Community 6 - "SectionHeader"
-Cohesion: 0.24
-Nodes (8): metadata, PlacementsPage(), paragraphs, specs, PlacementBatchSection(), SectionHeader(), PLACEMENT_BATCHES, PlacementBatch
+Cohesion: 0.43
+Nodes (5): metadata, PlacementsPage(), PlacementBatchSection(), PLACEMENT_BATCHES, PlacementBatch
 
 ### Community 7 - "compilerOptions"
 Cohesion: 0.11
@@ -123,8 +137,8 @@ Cohesion: 0.12
 Nodes (15): runs-on, steps, env, VERCEL_ORG_ID, VERCEL_PROJECT_ID, jobs, Deploy-Production, name (+7 more)
 
 ### Community 10 - "notice.service.ts"
-Cohesion: 0.05
-Nodes (77): main(), copy(), Curriculum, curriculumSchema, ICurriculum, Program, PROGRAMS, INotice (+69 more)
+Cohesion: 0.11
+Nodes (35): INotice, Notice, NOTICE_STATUSES, noticeSchema, NoticeStatus, ATTACHMENT_BASE_URL, buildPagination(), computeExpiresAt() (+27 more)
 
 ### Community 11 - "routes.test.ts"
 Cohesion: 0.22
@@ -132,11 +146,11 @@ Nodes (10): DriveFile, add(), AlumniRow, auth(), createAlum(), drive, login(), p
 
 ### Community 12 - "departmental/page.tsx"
 Cohesion: 0.15
-Nodes (18): IVideoLecture, VideoLecture, videoLectureSchema, createVideo(), deleteVideo(), listVideos(), toPublicVideo(), updateVideo() (+10 more)
+Nodes (18): IVideoLecture, VideoLecture, videoLectureSchema, router, createVideo(), deleteVideo(), listVideos(), toPublicVideo() (+10 more)
 
 ### Community 13 - "theme.ts"
-Cohesion: 0.12
-Nodes (25): Event, EVENT_CATEGORIES, EVENT_STATUSES, EventCategory, eventSchema, EventStatus, IEvent, buildPagination() (+17 more)
+Cohesion: 0.16
+Nodes (16): Event, EVENT_CATEGORIES, EVENT_STATUSES, EventCategory, eventSchema, EventStatus, IEvent, buildPagination() (+8 more)
 
 ### Community 14 - "AdminNoticeForm.tsx"
 Cohesion: 0.29
@@ -146,17 +160,17 @@ Nodes (5): createFolder(), main(), openBrowser(), saveToEnv(), waitForCode()
 Cohesion: 0.20
 Nodes (16): API_BASE, EventCard(), ExtramuralEventsPage(), formatDate(), formatDuration(), groupByYear(), SidePanel(), STATUS_FILTERS (+8 more)
 
-### Community 16 - "ProgramPage.tsx"
-Cohesion: 0.25
-Nodes (10): metadata, PgProgramPage(), metadata, UgProgramPage(), ProgramPage(), Statements(), Accordion(), PG_PROGRAM (+2 more)
+### Community 16 - "upload.service.ts"
+Cohesion: 0.14
+Nodes (27): Curriculum, curriculumSchema, ICurriculum, Program, PROGRAMS, FILE_KEYS, assertDifferent(), assertFree() (+19 more)
 
 ### Community 17 - "frontend/package.json"
-Cohesion: 0.11
-Nodes (24): devDependencies, jsdom@^31.3.0, tailwindcss@4.3.3, @tailwindcss/turbopack@4.3.3, @testing-library/dom@^10.4.2, @types/node@^22.20.8, @types/react@^19, @types/react-dom@^19 (+16 more)
-
-### Community 18 - "extramural/page.tsx"
 Cohesion: 0.09
-Nodes (34): formatZodError(), validateBody(), validateObjectId(), validateQuery(), Alumni, alumniSchema, IAlumni, MIN_ALUMNI_BATCH (+26 more)
+Nodes (29): eslintConfig, devDependencies, eslint@^9, eslint-config-next@16.4.6, jsdom@^31.3.0, tailwindcss@4.3.3, @tailwindcss/turbopack@4.3.3, @testing-library/dom@^10.4.2 (+21 more)
+
+### Community 18 - "alumni.service.ts"
+Cohesion: 0.19
+Nodes (14): AlumniImportResult, AlumniLike, AlumniListResult, createAlumni(), deleteAlumni(), importAlumni(), ImportRow, listAlumni() (+6 more)
 
 ### Community 19 - "scripts"
 Cohesion: 0.29
@@ -166,17 +180,17 @@ Nodes (7): scripts, build, dev, lint, start, test, test:watch
 Cohesion: 0.13
 Nodes (14): dependencies, bcryptjs@^3.0.3, cors@^2.8.6, dotenv@^18.0.10, express@^5.3.0, jsonwebtoken@^9.0.3, mongoose@^9.13.1, nodemailer@^10.6.6 (+6 more)
 
-### Community 21 - "lucide-react"
-Cohesion: 0.33
-Nodes (5): eslintConfig, eslint@^9, eslint-config-next@16.4.6, eslint, eslint-config-next
+### Community 21 - "app.ts"
+Cohesion: 0.17
+Nodes (21): createApp(), authenticate(), Express, Request, getAuthPayload(), requireSuperAdmin(), errorHandler(), notFoundHandler() (+13 more)
 
 ### Community 22 - "event.service.ts"
 Cohesion: 0.17
 Nodes (12): scripts, build, curriculum:init, dev, drive:check, drive:migrate, drive:setup, fix-status (+4 more)
 
 ### Community 24 - "AdminNoticeForm.tsx"
-Cohesion: 0.14
-Nodes (21): AdminNoticeForm(), save(), dateFormatter, ACCEPT, AttachmentInput(), Preview(), save(), upload() (+13 more)
+Cohesion: 0.11
+Nodes (24): FacultyModal(), onSubmit(), Field(), AdminNoticeForm(), save(), dateFormatter, ACCEPT, AttachmentInput() (+16 more)
 
 ### Community 25 - "theme.ts"
 Cohesion: 0.17
@@ -187,60 +201,116 @@ Cohesion: 0.21
 Nodes (11): AdminEventForm(), EVENT_STATUSES, CATEGORY_FILTERS, CategoryFilter, dateFormatter, fmt(), ManageEvents(), del() (+3 more)
 
 ### Community 27 - "InternshipsExplorer.tsx"
-Cohesion: 0.32
-Nodes (7): InternshipsPage(), metadata, InternshipBatchSection(), InternshipsExplorer(), INTERNSHIP_BATCHES, InternshipBatch, InternshipRecord
+Cohesion: 0.17
+Nodes (12): InternshipsPage(), metadata, InternshipBatchSection(), InternshipsExplorer(), batches, INTERNSHIP_BATCHES, InternshipBatch, InternshipRecord (+4 more)
 
 ### Community 28 - "departmental/page.tsx"
 Cohesion: 0.20
 Nodes (16): API_BASE, DepartmentalEventsPage(), EventCard(), formatDate(), formatDuration(), groupByYear(), SidePanel(), STATUS_FILTERS (+8 more)
 
-### Community 29 - "admin/alumni/page.tsx"
-Cohesion: 0.06
-Nodes (50): AdminModal(), AdminsContent(), handleApprove(), refresh(), AdminsPage(), RoleBadge(), Th(), AlumniAdminPage() (+42 more)
+### Community 29 - "lucide-react"
+Cohesion: 0.18
+Nodes (22): AdminCurriculumPage(), DashboardContent(), DashboardPage(), Detail(), StatCard(), AdminEventsPage(), EventsContent(), AdminMessagesPage() (+14 more)
 
 ### Community 30 - "AppError"
-Cohesion: 0.10
-Nodes (38): authenticate(), Express, Request, getAuthPayload(), requireSuperAdmin(), AppError, Admin, AdminRole (+30 more)
+Cohesion: 0.16
+Nodes (24): AppError, Admin, AdminRole, adminSchema, AdminStatus, IAdmin, toPublicAdmin(), approveAdmin() (+16 more)
 
 ### Community 31 - "contact.routes.ts"
-Cohesion: 0.23
-Nodes (13): ContactMessage, contactMessageSchema, IContactMessage, ContactDoc, createMessage(), deleteMessage(), listMessages(), markRead() (+5 more)
+Cohesion: 0.16
+Nodes (15): ContactMessage, contactMessageSchema, IContactMessage, ContactDoc, createMessage(), deleteMessage(), listMessages(), markRead() (+7 more)
 
 ### Community 32 - "MagazineReader.tsx"
-Cohesion: 0.07
-Nodes (22): body, heading, metadata, MagazinePage(), metadata, FlipBookHandle, MagazinePage, MagazinePageProps (+14 more)
+Cohesion: 0.20
+Nodes (14): MagazinePage(), metadata, FlipBookHandle, MagazinePage, MagazinePageProps, MagazineReader(), PageFlipController, buildMagazinePagePaths() (+6 more)
 
-### Community 33 - "InfrastructureTables.tsx"
-Cohesion: 0.33
-Nodes (7): InfrastructurePage(), metadata, EquipmentTable(), InfrastructureTables(), Equipment, LABS, SUMMARY
+### Community 33 - "AlumniBrowser.tsx"
+Cohesion: 0.12
+Nodes (18): AlumniFallback(), AlumniPage(), metadata, AlumniBrowser(), LoadedAlumni, LoadingSkeleton(), parseBatch(), nav (+10 more)
 
 ### Community 34 - "NoticeBoard.tsx"
 Cohesion: 0.33
 Nodes (6): metadata, NoticesPage(), LoadingSkeleton(), NoticeBoard(), stagger, NoticeFilters()
 
 ### Community 35 - "ManageNotices.tsx"
-Cohesion: 0.18
-Nodes (16): dateFormatter, fmt(), ManageNotices(), act(), reload(), togglePin(), TABS, AttachmentModal() (+8 more)
+Cohesion: 0.17
+Nodes (18): dateFormatter, fmt(), ManageNotices(), act(), reload(), togglePin(), Result, TABS (+10 more)
 
 ### Community 36 - "Announcements.tsx"
-Cohesion: 0.21
-Nodes (12): Home(), AboutDepartment(), Achievements(), Announcements(), dateFormatter, isNew(), displayLines, Hero() (+4 more)
+Cohesion: 0.29
+Nodes (8): Announcements(), dateFormatter, isNew(), Button(), ButtonVariant, variantClasses, SectionHeader(), fetchNotices()
 
-### Community 39 - "cn"
-Cohesion: 0.35
-Nodes (7): Timeline(), Logo(), delayClasses, Reveal(), RevealDelay, ClassValue, cn()
+### Community 37 - "faculty.routes.ts"
+Cohesion: 0.15
+Nodes (22): Faculty, FACULTY_CATEGORIES, FacultyCategory, facultySchema, IFaculty, createFaculty(), deleteFaculty(), FacultyLike (+14 more)
+
+### Community 38 - "admin/alumni/page.tsx"
+Cohesion: 0.15
+Nodes (14): AlumniAdminPage(), AlumniContent(), handleDelete(), refresh(), AlumniModal(), Field(), ImportModal(), Radio() (+6 more)
+
+### Community 39 - "react"
+Cohesion: 0.17
+Nodes (12): CurriculumMenu(), MobileCurriculumMenu(), academicsLinks, eventsLinks, navItems, placementsLinks, Logo(), delayClasses (+4 more)
 
 ### Community 40 - "lucide-react"
 Cohesion: 0.06
-Nodes (47): AdminCurriculumPage(), AdminSetupPage(), Field(), AdminVideosPage(), API_BASE, ContactPage(), CoursesPage(), metadata (+39 more)
+Nodes (53): InfrastructurePage(), metadata, CoursesPage(), metadata, metadata, PgProgramPage(), metadata, UgProgramPage() (+45 more)
 
-### Community 41 - "env.ts"
+### Community 41 - "drive.service.ts"
 Cohesion: 0.13
-Nodes (23): main(), ROWS, main(), main(), createApp(), connectDB(), disconnectDB(), env (+15 more)
+Nodes (25): main(), ROWS, main(), copy(), main(), main(), connectDB(), disconnectDB() (+17 more)
 
-### Community 42 - "Achievements.tsx"
-Cohesion: 0.24
-Nodes (9): stagger, AchievementHighlight, achievementHighlights, AchievementStat, achievementStats, Announcement, announcements, Recruiter (+1 more)
+### Community 42 - "home.ts"
+Cohesion: 0.17
+Nodes (12): ImportantLinkButton(), stagger, Announcement, announcements, hodMessage, HodMessageContent, ImportantLink, importantLinks (+4 more)
+
+### Community 43 - "admin/faculty/page.tsx"
+Cohesion: 0.16
+Nodes (13): CATEGORIES, CategoryBadge(), FacultyContent(), FacultyPage(), Th(), FacultyCard(), FacultyPage(), SkeletonCard() (+5 more)
+
+### Community 44 - "SiteNav"
+Cohesion: 0.19
+Nodes (9): PublicLayout(), SiteFooter(), SiteNav(), SmoothScroll(), SmoothScrollInstance, UIContext, UIContextValue, UIProvider() (+1 more)
+
+### Community 45 - "next"
+Cohesion: 0.15
+Nodes (5): AdminLoginPage(), onSubmit(), setToken(), nextConfig, next
+
+### Community 46 - "Reveal"
+Cohesion: 0.26
+Nodes (11): Home(), AboutDepartment(), paragraphs, specs, displayLines, Hero(), HodVisionMission(), ImportantLinks() (+3 more)
+
+### Community 47 - "alumni.validator.ts"
+Cohesion: 0.19
+Nodes (12): AlumniQueryInput, alumniQuerySchema, batchField, companyField, CreateAlumniInput, createAlumniSchema, ImportAlumniInput, importAlumniSchema (+4 more)
+
+### Community 48 - "admin.validator.ts"
+Cohesion: 0.21
+Nodes (9): CreateAdminInput, createAdminSchema, roleSchema, UpdateAdminInput, updateAdminSchema, LoginInput, loginSchema, RegisterInput (+1 more)
+
+### Community 49 - "admins/page.tsx"
+Cohesion: 0.27
+Nodes (7): AdminModal(), AdminsContent(), handleApprove(), refresh(), AdminsPage(), RoleBadge(), Th()
+
+### Community 50 - "event.validator.ts"
+Cohesion: 0.20
+Nodes (9): CreateEventInput, createEventSchema, dateField, departmentalSchema, EventQueryInput, eventQuerySchema, extramuralSchema, UpdateEventInput (+1 more)
+
+### Community 51 - "ManageMessages.tsx"
+Cohesion: 0.27
+Nodes (7): dateFormatter, fmt(), ManageMessages(), del(), reload(), Result, ContactMessage
+
+### Community 52 - "api"
+Cohesion: 0.25
+Nodes (5): AdminSetupPage(), Field(), API_BASE, ContactPage(), api
+
+### Community 53 - "app/layout.tsx"
+Cohesion: 0.33
+Nodes (3): body, heading, metadata
+
+### Community 54 - "Alumni.ts"
+Cohesion: 0.40
+Nodes (4): Alumni, alumniSchema, IAlumni, MIN_ALUMNI_BATCH
 
 ## Knowledge Gaps
 - **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
@@ -248,17 +318,17 @@ Nodes (9): stagger, AchievementHighlight, achievementHighlights, AchievementStat
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `lucide-react` to `MagazineReader.tsx`, `SiteNav.tsx`, `index.ts`, `ManageNotices.tsx`, `Announcements.tsx`, `NoticeBoard.tsx`, `frontend/package.json`, `cn`, `extramural/page.tsx`, `ProgramPage.tsx`, `frontend/package.json`, `AdminNoticeForm.tsx`, `theme.ts`, `ManageEvents.tsx`, `InternshipsExplorer.tsx`, `departmental/page.tsx`, `admin/alumni/page.tsx`?**
-  _High betweenness centrality (0.144) - this node is a cross-community bridge._
-- **Should `SiteNav.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.08585858585858586 - nodes in this community are weakly interconnected._
-- **Why does `AppError` connect `AppError` to `env.ts`, `notice.service.ts`, `departmental/page.tsx`, `theme.ts`, `extramural/page.tsx`, `contact.routes.ts`?**
-  _High betweenness centrality (0.085) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `frontend/package.json`, `MagazineReader.test.tsx`, `extramural/page.tsx`, `frontend/package.json`, `AdminNoticeForm.tsx`, `theme.ts`, `ManageEvents.tsx`, `InternshipsExplorer.tsx`, `departmental/page.tsx`, `lucide-react`, `MagazineReader.tsx`, `AlumniBrowser.tsx`, `NoticeBoard.tsx`, `ManageNotices.tsx`, `admin/alumni/page.tsx`, `lucide-react`, `admin/faculty/page.tsx`, `SiteNav`, `next`, `Reveal`, `admins/page.tsx`, `ManageMessages.tsx`, `api`?**
+  _High betweenness centrality (0.154) - this node is a cross-community bridge._
 - **Should `index.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.06573426573426573 - nodes in this community are weakly interconnected._
-- **Why does `lucide-react` connect `lucide-react` to `MagazineReader.tsx`, `SiteNav.tsx`, `index.ts`, `ManageNotices.tsx`, `NoticeBoard.tsx`, `frontend/package.json`, `SectionHeader`, `extramural/page.tsx`, `ProgramPage.tsx`, `frontend/package.json`, `AdminNoticeForm.tsx`, `theme.ts`, `ManageEvents.tsx`, `InternshipsExplorer.tsx`, `departmental/page.tsx`, `admin/alumni/page.tsx`?**
-  _High betweenness centrality (0.066) - this node is a cross-community bridge._
+  _Cohesion score 0.11265969802555169 - nodes in this community are weakly interconnected._
+- **Why does `mongoose` connect `contact.routes.ts` to `backend/package.json`, `faculty.routes.ts`, `drive.service.ts`, `notice.service.ts`, `routes.test.ts`, `departmental/page.tsx`, `theme.ts`, `upload.service.ts`, `alumni.service.ts`, `zod`, `app.ts`, `Alumni.ts`, `AppError`?**
+  _High betweenness centrality (0.097) - this node is a cross-community bridge._
 - **Should `backend/package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.08817204301075268 - nodes in this community are weakly interconnected._
+- **Why does `next` connect `next` to `MagazineReader.tsx`, `AlumniBrowser.tsx`, `SiteFooter.tsx`, `NoticeBoard.tsx`, `Announcements.tsx`, `frontend/package.json`, `SectionHeader`, `react`, `lucide-react`, `home.ts`, `Reveal`, `frontend/package.json`, `api`, `app/layout.tsx`, `theme.ts`, `InternshipsExplorer.tsx`, `lucide-react`?**
+  _High betweenness centrality (0.091) - this node is a cross-community bridge._
 - **Should `compilerOptions` be split into smaller, more focused modules?**
   _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
+- **Should `compilerOptions` be split into smaller, more focused modules?**
+  _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
