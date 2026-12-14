@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Users, LogOut, Shield, Bell, GraduationCap, Calendar, MessageSquare, BookOpen, Video } from "lucide-react";
+import { LayoutDashboard, Users, LogOut, Shield, Bell, GraduationCap, Calendar, MessageSquare, BookOpen, Video, UserCog } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { AdminUser } from "@/lib/api";
 import { clearToken } from "@/lib/auth";
@@ -15,6 +15,7 @@ const navItems = [
   { href: "/admin/messages", label: "Messages", icon: MessageSquare },
   { href: "/admin/curriculum", label: "Curriculum", icon: BookOpen },
   { href: "/admin/videos", label: "Videos", icon: Video },
+  { href: "/admin/faculty", label: "Faculty", icon: UserCog, superAdminOnly: true },
   { href: "/admin/admins", label: "Admins", icon: Users, superAdminOnly: true },
 ];
 

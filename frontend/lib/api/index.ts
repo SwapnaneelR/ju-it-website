@@ -39,9 +39,13 @@ import { eventsApi } from "./events";
 import { noticesApi } from "./notices";
 import { alumniApi } from "./alumni";
 import { contactApi } from "./contact";
+import { facultyApi } from "./faculty";
 
 export type { ContactMessage, ContactApiResponse } from "./contact";
 export { contactApi } from "./contact";
+
+export type { Faculty, FacultyCategory, FacultyInput } from "./faculty";
+export { facultyApi } from "./faculty";
 
 export const api = {
   auth: authApi,
@@ -52,4 +56,5 @@ export const api = {
   notices: noticesApi,
   alumni: alumniApi,
   contact: contactApi,
+  faculty: facultyApi,
 };

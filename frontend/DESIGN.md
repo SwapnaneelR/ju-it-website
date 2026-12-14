@@ -77,9 +77,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
   /* Text (on dark) */
   --fg: #ffffff;
-  --fg-1: #dddddd;     /* values, strong secondary */
-  --fg-2: #b5b5b5;     /* lead paragraphs */
-  --fg-3: #a0a0a0;     /* body paragraphs */
+  --fg-1: #eaeaea;     /* values, strong secondary */
+  --fg-2: #d4d4d4;     /* lead paragraphs */
+  --fg-3: #c2c2c2;     /* body paragraphs */
   --fg-muted: #8a8a8a; /* MINIMUM for any readable small text */
   --fg-dim: #717171;   /* large/decorative text only */
   --fg-ghost: #4a4a4a; /* decorative only (index numbers, disabled) — never for content */
@@ -199,7 +199,7 @@ export default {
 
 ### 3.2 Text ladder on dark
 
-`fg #fff` (titles, active) → `fg-1 #ddd` (values) → `fg-2 #b5b5b5` (lead) → `fg-3 #a0a0a0` (body) → `fg-muted #8a8a8a` (labels, **minimum for readable small text**) → `fg-dim #717171` (large/decorative only) → `fg-ghost #4a4a4a` (decorative only).
+`fg #fff` (titles, active) → `fg-1 #eaeaea` (values) → `fg-2 #d4d4d4` (lead) → `fg-3 #c2c2c2` (body) → `fg-muted #8a8a8a` (labels, **minimum for readable small text**) → `fg-dim #717171` (large/decorative only) → `fg-ghost #4a4a4a` (decorative only).
 
 **Contrast rule (MUST):** the reference site uses `#4a4a4a`/`#555` for small labels on black (~2–3:1 — fails WCAG AA). Do **not** copy that. All text a user needs to read MUST be `fg-muted` (≈5.9:1) or lighter. Use `fg-dim`/`fg-ghost` only for decorative index numbers, disabled states, and ≥24px text.
 

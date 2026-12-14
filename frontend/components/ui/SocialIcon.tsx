@@ -3,6 +3,7 @@ import {
   FaInstagram,
   FaLinkedinIn,
   FaXTwitter,
+  FaYoutube
 } from "react-icons/fa6";
 
 const icons = {
@@ -10,6 +11,7 @@ const icons = {
   facebook: FaFacebookF,
   x: FaXTwitter,
   linkedin: FaLinkedinIn,
+  youtube: FaYoutube
 };
 
 export type SocialIconName = keyof typeof icons;

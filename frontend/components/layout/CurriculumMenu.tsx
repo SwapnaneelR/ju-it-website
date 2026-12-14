@@ -7,14 +7,21 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { COURSE_LINKS } from "@/config/courses";
 
-/** Desktop "Course & Curriculum" dropdown. */
+// Menu-only: "All Courses" links to the /courses overview and is not part of
+// COURSE_LINKS, so it stays out of the overview page's own link list.
+const COURSE_MENU_LINKS = [
+  ...COURSE_LINKS,
+  { label: "All Courses", href: "/courses" },
+] as const;
+
+/** Desktop "Courses" dropdown. */
 export function CurriculumMenu() {
   const pathname = usePathname();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
-  const isActive = COURSE_LINKS.some((item) => pathname === item.href);
+  const isActive = COURSE_MENU_LINKS.some((item) => pathname === item.href);
 
   const close = () => {
     setOpen(false);
@@ -68,9 +75,12 @@ export function CurriculumMenu() {
         aria-haspopup="true"
         aria-expanded={open}
         aria-controls="curriculum-menu"
-        className="flex items-center gap-1.5 whitespace-nowrap font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors text-nav-text"
+        className={cn(
+          "flex items-center gap-1.5 whitespace-nowrap font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors text-nav-text",
+          isActive && "italic",
+        )}
       >
-        Course &amp; Curriculum
+        Courses
         <ChevronDown
           aria-hidden="true"
           strokeWidth={1.75}
@@ -81,7 +91,7 @@ export function CurriculumMenu() {
       {open && (
         <div id="curriculum-menu" className="absolute left-0 top-full z-50 pt-3">
           <ul className="min-w-[15rem] overflow-hidden rounded-panel border border-line-strong bg-surface-1 p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.95)] backdrop-blur-md">
-            {COURSE_LINKS.map((item) => {
+            {COURSE_MENU_LINKS.map((item) => {
               const current = pathname === item.href;
               return (
                 <li key={item.href}>
@@ -126,7 +136,7 @@ export function MobileCurriculumMenu({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const isActive = COURSE_LINKS.some((item) => pathname === item.href);
+  const isActive = COURSE_MENU_LINKS.some((item) => pathname === item.href);
 
   return (
     <li className="border-b border-line">
@@ -137,7 +147,7 @@ export function MobileCurriculumMenu({
         aria-controls="mobile-curriculum-menu"
         className={cn(rowClass, "w-full justify-between gap-4 text-left", isActive ? "italic text-fg" : "text-fg-2")}
       >
-        <span>Course &amp; Curriculum</span>
+        <span>Courses</span>
         <ChevronDown
           aria-hidden="true"
           strokeWidth={1.25}
@@ -147,7 +157,7 @@ export function MobileCurriculumMenu({
 
       {open && (
         <ul id="mobile-curriculum-menu" className="pb-4 pl-[clamp(0.5rem,2vw,1.5rem)]">
-          {COURSE_LINKS.map((item) => {
+          {COURSE_MENU_LINKS.map((item) => {
             const current = pathname === item.href;
             return (
               <li key={item.href}>

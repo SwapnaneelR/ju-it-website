@@ -10,6 +10,8 @@ import alumniRouter from "./routes/alumni.routes";
 import contactRouter from "./routes/contact.routes";
 import curriculumRouter from "./routes/curriculum.routes";
 import videoRouter from "./routes/video.routes";
+import facultyRouter from "./routes/faculty.routes";
+import imageRouter from "./routes/images.routes";
 import { errorHandler, notFoundHandler } from "./middleware/error.middleware";
 
 export function createApp(): Express {
@@ -39,6 +41,8 @@ export function createApp(): Express {
   app.use("/api/contact", contactRouter);
   app.use("/api/curriculum", curriculumRouter);
   app.use("/api/videos", videoRouter);
+  app.use("/api/faculty", facultyRouter);
+  app.use("/api/images", imageRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

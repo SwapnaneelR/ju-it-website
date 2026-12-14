@@ -7,17 +7,11 @@ export interface Announcement {
   isNew?: boolean;
 }
 
-export interface AchievementStat {
+export interface ImportantLink {
   id: string;
-  value: string;
-  label: string;
-}
-
-export interface AchievementHighlight {
-  id: string;
-  tag: string;
   title: string;
-  description: string;
+  href: string;
+  external?: boolean;
 }
 
 export interface Recruiter {
@@ -25,6 +19,39 @@ export interface Recruiter {
   name: string;
   logoSrc: string | null;
 }
+
+export interface HodMessageContent {
+  heading: string;
+  paragraphs: string[];
+}
+
+export interface VisionMissionContent {
+  visionHeading: string;
+  visionText: string;
+  missionHeading: string;
+  missionItems: string[];
+}
+
+export const hodMessage: HodMessageContent = {
+  heading: "Message from HOD",
+  paragraphs: [
+    "Here in Information Technology Department at Jadavpur University we are dedicated to creating a vibrant and supportive environment that nurtures innovation, critical thinking, and a commitment to excellence. Our curriculum is designed to bridge the gap between theoretical foundations and practical applications, ensuring our students are not only well-versed in core IT concepts but also equipped with the skills required to address real-world challenges.",
+    "Our department takes pride in its culture of collaboration, where students, faculty, and industry partners work closely to push the boundaries of knowledge and technology. We emphasize the importance of lifelong learning, adaptability, and ethical responsibility, preparing our students to lead and succeed in a rapidly evolving technological landscape. As we uphold Jadavpur University’s legacy of academic excellence, we are committed to developing future IT leaders who will contribute positively to society and drive forward the frontiers of technology.",
+  ],
+};
+
+export const visionMission: VisionMissionContent = {
+  visionHeading: "Vision",
+  visionText:
+    "To provide young undergraduate and postgraduate students a responsive research environment and quality education in Information Technology to contribute in education, industry and society at large.",
+  missionHeading: "Mission",
+  missionItems: [
+    "M1: To nurture and strengthen professional potential of undergraduate and postgraduate students to the highest level.",
+    "M2: To provide international standard infrastructure for quality teaching, research and development in Information Technology.",
+    "M3: To undertake research challenges to explore new vistas of Information and Communication Technology for sustainable development in a value-based society.",
+    "M4: To encourage teamwork for undertaking real life and global challenges.",
+  ],
+};
 
 export const announcements: Announcement[] = [
   {
@@ -58,42 +85,26 @@ export const announcements: Announcement[] = [
   },
 ];
 
-export const achievementStats: AchievementStat[] = [
-  { id: "stat-01", value: "—", label: "Add placement rate" },
-  { id: "stat-02", value: "—", label: "Add offers received" },
-  { id: "stat-03", value: "—", label: "Add research output" },
-  { id: "stat-04", value: "—", label: "Add industry partners" },
-];
-
-export const achievementHighlights: AchievementHighlight[] = [
+export const importantLinks: ImportantLink[] = [
   {
-    id: "highlight-01",
-    tag: "Achievement 01",
-    title: "Add a flagship student achievement",
-    description:
-      "Use this card for a competition win, publication, patent, or department milestone.",
+    id: "link-01",
+    title: "Jadavpur University Website",
+    href: "https://jadavpuruniversity.in",
+    external: true
   },
   {
-    id: "highlight-02",
-    tag: "Placement 02",
-    title: "Add a placement highlight",
-    description:
-      "Mention a top recruiter, package, or placement trend once the data is confirmed.",
-  },
-  {
-    id: "highlight-03",
-    tag: "Research 03",
-    title: "Add a research highlight",
-    description:
-      "Describe a lab, grant, collaboration, or project that defines the department.",
+    id: "link-02",
+    title: "Jadavpur University Management System",
+    href: "http://juadmission.jdvu.ac.in/jums_exam",
+    external: true
   },
 ];
 
 export const recruiters: Recruiter[] = [
-  { id: "recruiter-01", name: "Recruiter 01", logoSrc: null },
-  { id: "recruiter-02", name: "Recruiter 02", logoSrc: null },
-  { id: "recruiter-03", name: "Recruiter 03", logoSrc: null },
-  { id: "recruiter-04", name: "Recruiter 04", logoSrc: null },
-  { id: "recruiter-05", name: "Recruiter 05", logoSrc: null },
-  { id: "recruiter-06", name: "Recruiter 06", logoSrc: null },
+  { id: "recruiter-01", name: "DE Shaw and Co", logoSrc: "/recruiters/deshaw.png" },
+  { id: "recruiter-02", name: "Visa", logoSrc: "/recruiters/visa.png" },
+  { id: "recruiter-03", name: "Cohesity", logoSrc: "/recruiters/cohesity.png" },
+  { id: "recruiter-04", name: "IDFC", logoSrc: "/recruiters/idfc.png" },
+  { id: "recruiter-05", name: "ICICI", logoSrc: "/recruiters/icici.webp" },
+  { id: "recruiter-06", name: "Tech Mahindra", logoSrc: "/recruiters/techm.webp" },
 ];

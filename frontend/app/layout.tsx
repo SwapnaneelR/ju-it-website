@@ -18,7 +18,7 @@ const body = Poppins({
 
 export const metadata: Metadata = {
   title: {
-    default: "Department of Information Technology | Jadavpur University",
+    default: "Information Technology | Jadavpur University",
     template: "%s | JU IT",
   },
   description:

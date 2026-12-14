@@ -14,6 +14,7 @@ const envSchema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().default(""),
   GOOGLE_REFRESH_TOKEN: z.string().default(""),
   GOOGLE_DRIVE_FOLDER_ID: z.string().default(""),
+  BLOB_READ_WRITE_TOKEN: z.string().default(""),
   DEFAULT_EXPIRY_DAYS: z.coerce.number().int().positive().default(30),
 });
 
