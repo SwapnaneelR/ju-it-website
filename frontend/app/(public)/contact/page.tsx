@@ -202,24 +202,6 @@ export default function ContactPage() {
           </div>
         </div>
 
-        {/* Google Maps */}
-        <div className="mt-16 border border-[var(--line)] overflow-hidden">
-          <div className="border-b border-[var(--line)] px-5 py-3 bg-[var(--surface-1)]">
-            <p className="font-heading text-[0.68rem] font-semibold uppercase tracking-[0.15em] text-[var(--fg-muted)]">
-              Location
-            </p>
-          </div>
-          <iframe
-            title="Department Location"
-            src="https://maps.google.com/maps?q=LB+Block+Sector+III+Salt+Lake+City+Kolkata+700106&output=embed&z=16"
-            width="100%"
-            height="400"
-            style={{ border: 0, display: "block" }}
-            allowFullScreen
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
-        </div>
       </div>
     </main>
   );

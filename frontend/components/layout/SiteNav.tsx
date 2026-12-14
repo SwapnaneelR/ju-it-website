@@ -381,6 +381,19 @@ export function SiteNav() {
             )}
           </div>
 
+          <Link
+            href={navItems[1].href}
+            aria-current={pathname === navItems[1].href ? "page" : undefined}
+            className={cn(
+              "font-heading text-[0.9rem] font-medium uppercase tracking-wide transition-colors hover:text-nav-text-hover",
+              pathname === navItems[1].href
+                ? "italic text-nav-text"
+                : "text-nav-text",
+            )}
+          >
+            {navItems[1].label}
+          </Link>
+
           <div className="flex items-center gap-6">
             <button
               ref={desktopMenuButtonRef}

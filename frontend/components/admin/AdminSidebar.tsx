@@ -2,21 +2,23 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Users, LogOut, Shield, Bell, GraduationCap, Calendar, MessageSquare, BookOpen, Video, UserCog } from "lucide-react";
+import { LayoutDashboard, Users, LogOut, Shield, Bell, GraduationCap, Calendar, MessageSquare, BookOpen, Video, UserCog, FileText } from "lucide-react";
 import { cn } from "@/lib/cn";
-import type { AdminUser } from "@/lib/api";
+import type { AdminUser, AdminRole } from "@/lib/api";
 import { clearToken } from "@/lib/auth";
 
-const navItems = [
+const navItems: { href: string; label: string; icon: React.ElementType; roles?: AdminRole[] }[] = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin/notices", label: "Notices", icon: Bell },
-  { href: "/admin/alumni", label: "Alumni", icon: GraduationCap },
-  { href: "/admin/events", label: "Events", icon: Calendar },
-  { href: "/admin/messages", label: "Messages", icon: MessageSquare },
-  { href: "/admin/curriculum", label: "Curriculum", icon: BookOpen },
-  { href: "/admin/videos", label: "Videos", icon: Video },
-  { href: "/admin/faculty", label: "Faculty", icon: UserCog, superAdminOnly: true },
-  { href: "/admin/admins", label: "Admins", icon: Users, superAdminOnly: true },
+  { href: "/admin/notices", label: "Notices", icon: Bell, roles: ["admin", "super_admin"] },
+  { href: "/admin/alumni", label: "Alumni", icon: GraduationCap, roles: ["admin", "super_admin"] },
+  { href: "/admin/events", label: "Events", icon: Calendar, roles: ["admin", "super_admin"] },
+  { href: "/admin/messages", label: "Messages", icon: MessageSquare, roles: ["admin", "super_admin"] },
+  { href: "/admin/curriculum", label: "Curriculum", icon: BookOpen, roles: ["admin", "super_admin"] },
+  { href: "/admin/videos", label: "Videos", icon: Video, roles: ["admin", "super_admin"] },
+  { href: "/admin/teacher-profile", label: "My Profile", icon: FileText, roles: ["teacher"] },
+  { href: "/admin/teachers", label: "Teachers", icon: GraduationCap, roles: ["super_admin"] },
+  { href: "/admin/faculty", label: "Faculty", icon: UserCog, roles: ["super_admin"] },
+  { href: "/admin/admins", label: "Admins", icon: Users, roles: ["super_admin"] },
 ];
 
 export function AdminSidebar({ user }: { user: AdminUser }) {
@@ -47,8 +49,8 @@ export function AdminSidebar({ user }: { user: AdminUser }) {
 
       {/* Nav */}
       <nav className="flex-1 space-y-0.5 px-3 py-4">
-        {navItems.map(({ href, label, icon: Icon, superAdminOnly }) => {
-          if (superAdminOnly && user.role !== "super_admin") return null;
+        {navItems.map(({ href, label, icon: Icon, roles }) => {
+          if (roles && !roles.includes(user.role)) return null;
           const active = pathname === href;
           return (
             <Link
@@ -73,7 +75,7 @@ export function AdminSidebar({ user }: { user: AdminUser }) {
         <div className="mb-2 rounded-lg bg-surface-2 px-3 py-2.5">
           <p className="text-[0.78rem] font-medium text-fg-1 truncate">{user.username}</p>
           <p className="mt-0.5 text-[0.68rem] uppercase tracking-wider text-fg-ghost">
-            {user.role === "super_admin" ? "Super Admin" : "Admin"}
+            {user.role === "super_admin" ? "Super Admin" : user.role === "teacher" ? "Teacher" : "Admin"}
           </p>
         </div>
         <button

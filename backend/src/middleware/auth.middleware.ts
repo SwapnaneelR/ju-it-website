@@ -54,3 +54,28 @@ export function requireSuperAdmin(
   }
   next();
 }
+
+export function requireTeacher(
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+): void {
+  if (req.admin?.role !== "teacher") {
+    next(new AppError(403, "Teacher access required"));
+    return;
+  }
+  next();
+}
+
+export function requireTeacherOrSuperAdmin(
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+): void {
+  const role = req.admin?.role;
+  if (role !== "teacher" && role !== "super_admin") {
+    next(new AppError(403, "Access denied"));
+    return;
+  }
+  next();
+}

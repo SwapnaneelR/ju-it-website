@@ -237,10 +237,10 @@ function Th({ children, right }: { children: React.ReactNode; right?: boolean })
 function RoleBadge({ role }: { role: AdminRole }) {
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-heading text-[0.65rem] font-semibold uppercase tracking-wider ${
-      role === "super_admin" ? "bg-accent-cyan/10 text-accent-cyan" : "bg-surface-3 text-fg-muted"
+      role === "super_admin" ? "bg-accent-cyan/10 text-accent-cyan" : role === "teacher" ? "bg-amber-400/10 text-amber-400" : "bg-surface-3 text-fg-muted"
     }`}>
       {role === "super_admin" ? <ShieldCheck className="h-3 w-3" /> : <Shield className="h-3 w-3" />}
-      {role === "super_admin" ? "Super Admin" : "Admin"}
+      {role === "super_admin" ? "Super Admin" : role === "teacher" ? "Teacher" : "Admin"}
     </span>
   );
 }
@@ -324,6 +324,7 @@ function AdminModal({ mode, target, error, onError, onClose, onSuccess }: {
             >
               <option value="admin">Admin</option>
               <option value="super_admin">Super Admin</option>
+              <option value="teacher">Teacher</option>
             </select>
           </div>
           {error && (

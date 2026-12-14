@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const roleSchema = z.enum(["admin", "super_admin"]);
+const roleSchema = z.enum(["admin", "super_admin", "teacher"]);
 
 export const createAdminSchema = z.object({
   username: z.string().trim().min(1, "username is required"),
