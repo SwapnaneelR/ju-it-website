@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef } from "react";
-import { X, Search, Calendar, MapPin, User, Building2 } from "lucide-react";
+import Image from "next/image";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Building2, Calendar, MapPin, Search, User, X } from "lucide-react";
 import type { DepartmentalEvent, EventStatus } from "@/lib/api";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Reveal } from "@/components/ui/Reveal";
@@ -58,10 +59,47 @@ function groupByYear(events: DepartmentalEvent[]) {
   return [...m.entries()].sort(([a], [b]) => b - a);
 }
 
+function YearSection({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || shown) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setShown(true);
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.04, rootMargin: "0px 0px -40px 0px" },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [shown]);
+
+  return (
+    <div
+      ref={ref}
+      className="mb-20"
+      style={{
+        opacity: shown ? 1 : 0,
+        transform: shown ? "translateY(0)" : "translateY(2.5rem)",
+        transition: "opacity 0.7s cubic-bezier(0.22,1,0.36,1), transform 0.7s cubic-bezier(0.22,1,0.36,1)",
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
 function StatusBadge({ status }: { status: EventStatus }) {
   const { label, cls } = STATUS_META[status] ?? STATUS_META.completed;
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[0.68rem] font-semibold tracking-wide border ${cls}`}>
+    <span className={`inline-flex items-center border px-2 py-1 font-heading text-[0.68rem] font-semibold uppercase tracking-[0.08em] ${cls}`}>
       {label}
     </span>
   );
@@ -69,9 +107,18 @@ function StatusBadge({ status }: { status: EventStatus }) {
 
 function TypeBadge({ type }: { type: string }) {
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[0.68rem] font-semibold tracking-wide border ${typeColor(type)}`}>
+    <span className={`inline-flex items-center border px-2 py-1 font-heading text-[0.68rem] font-semibold uppercase tracking-[0.08em] ${typeColor(type)}`}>
       {type}
     </span>
+  );
+}
+
+function TimelineDot() {
+  return (
+    <div
+      className="z-10 h-2.5 w-2.5 border-2 border-[var(--bg)] bg-[var(--accent-cyan)]"
+      style={{ animation: "pulseDot 1.8s infinite" }}
+    />
   );
 }
 
@@ -86,57 +133,60 @@ function EventCard({
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className={`group w-full text-left rounded-xl border overflow-hidden cursor-pointer transition-all duration-200
+      aria-pressed={selected}
+      className={`group w-full cursor-pointer overflow-hidden border bg-surface-1 text-left transition duration-300 ease-out-expo
         ${selected
-          ? "border-[var(--accent-cyan)] bg-[var(--accent-cyan)]/5"
-          : "border-[var(--accent-cyan)]/20 bg-[var(--surface-1)] hover:border-[var(--accent-cyan)]/50 hover:bg-[var(--surface-2)]"
+          ? "border-accent-cyan"
+          : "border-line hover:-translate-y-1 hover:border-line-hover hover:shadow-[0_12px_32px_rgba(0,0,0,0.7)]"
         }`}
     >
-      {/* Cover image with overlaid badges */}
-      <div className="relative w-full h-48 overflow-hidden">
-        <img
-          src={event.coverImage ?? "/class.jpg"}
-          alt=""
-          aria-hidden="true"
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/70" />
-        <div className="absolute bottom-0 left-0 right-0 p-3 flex items-end justify-between gap-2 flex-wrap">
+      {event.coverImage ? (
+        <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-line bg-surface-3">
+          <Image
+            src={event.coverImage}
+            alt={event.title}
+            fill
+            sizes="(max-width: 768px) 100vw, 40vw"
+            className="object-cover brightness-[0.76] contrast-[1.08] saturate-[0.82] transition duration-[350ms] ease-out-expo group-hover:scale-[1.02] group-hover:brightness-[0.9] group-hover:contrast-[1.12] group-hover:saturate-100"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+        </div>
+      ) : null}
+      <div className="p-5">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
           <TypeBadge type={event.type} />
           <StatusBadge status={event.status} />
         </div>
-      </div>
-
-      {/* Content */}
-      <div className="p-5">
-        <h3 className="text-base font-semibold text-[var(--fg-1)] mb-2 leading-snug">{event.title}</h3>
-        <div className="flex items-center gap-1.5 text-sm text-[var(--fg-muted)] mb-1">
-          <Calendar className="w-3.5 h-3.5 shrink-0" />
+        <h3 className="mb-3 font-heading text-[1.05rem] font-semibold leading-snug tracking-[-0.01em] text-fg">
+          {event.title}
+        </h3>
+        <div className="mb-1.5 flex items-center gap-2 font-body text-small text-fg-muted">
+          <Calendar className="h-3.5 w-3.5 shrink-0 text-fg-muted" />
           <span>{formatDuration(event.startDate, event.endDate)}</span>
         </div>
         {event.sponsor && (
-          <div className="flex items-center gap-1.5 text-sm text-[var(--fg-ghost)] mb-1">
-            <Building2 className="w-3.5 h-3.5 shrink-0" />
+          <div className="mb-1.5 flex items-center gap-2 font-body text-small text-fg-muted">
+            <Building2 className="h-3.5 w-3.5 shrink-0 text-fg-muted" />
             <span className="truncate">{event.sponsor}</span>
           </div>
         )}
         {event.coordinator && (
-          <div className="flex items-center gap-1.5 text-sm text-[var(--fg-ghost)]">
-            <User className="w-3.5 h-3.5 shrink-0" />
+          <div className="flex items-center gap-2 font-body text-small text-fg-muted">
+            <User className="h-3.5 w-3.5 shrink-0 text-fg-muted" />
             <span className="truncate">{event.coordinator}</span>
           </div>
         )}
-        <div className="mt-3">
-          {selected ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-sm font-semibold bg-[var(--accent-cyan)]/15 text-[var(--accent-cyan)] border border-[var(--accent-cyan)]/30">
-              Close ↑
-            </span>
-          ) : (
-            <span className="text-sm font-medium text-[var(--fg-ghost)] group-hover:text-[var(--fg-muted)] transition-colors duration-200">
-              View details →
-            </span>
-          )}
+        <div className="mt-4 border-t border-line-faint pt-3">
+          <span
+            className={`inline-flex items-center gap-2 font-heading text-[0.72rem] font-semibold uppercase tracking-[0.12em] transition-colors duration-200 ${
+              selected ? "text-accent-cyan" : "text-fg-muted group-hover:text-fg"
+            }`}
+          >
+            {selected ? "Close" : "View details"}
+            <span aria-hidden="true">{selected ? "↑" : "↗"}</span>
+          </span>
         </div>
       </div>
     </button>
@@ -149,58 +199,63 @@ function SidePanel({ event, onClose }: { event: DepartmentalEvent | null; onClos
       <div
         aria-hidden="true"
         onClick={onClose}
-        className={`fixed inset-0 bg-black/60 z-30 transition-opacity duration-300 ${
-          event ? "opacity-100" : "opacity-0 pointer-events-none"
+        className={`fixed inset-0 z-30 bg-black/70 transition-opacity duration-300 ${
+          event ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       />
       <aside
         aria-label="Event details"
-        className={`fixed top-0 right-0 h-full w-full max-w-md bg-[var(--surface-1)] border-l border-[var(--line)] z-40 flex flex-col transition-transform duration-300 ease-out ${
+        aria-hidden={!event}
+        className={`fixed top-0 right-0 z-40 flex h-full w-full max-w-md flex-col border-l border-line bg-surface-1 transition-transform duration-300 ease-out-expo ${
           event ? "translate-x-0" : "translate-x-full"
         }`}
       >
-        <div className="flex items-center justify-between px-6 py-5 border-b border-[var(--line)] shrink-0">
-          <span className="text-[0.68rem] font-semibold tracking-widest uppercase text-[var(--fg-muted)]">
+        <div className="flex items-center justify-between border-b border-line px-6 py-5">
+          <span className="font-heading text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-fg-muted">
             Departmental Event
           </span>
           <button
+            type="button"
             onClick={onClose}
             aria-label="Close panel"
-            className="p-1.5 rounded-lg cursor-pointer transition-colors hover:bg-[var(--surface-3)] text-[var(--fg-muted)] hover:text-[var(--fg-2)]"
+            className="inline-flex h-11 w-11 items-center justify-center border border-line bg-surface-2 text-fg-muted transition-colors duration-200 hover:border-line-hover hover:bg-surface-3 hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-cyan"
           >
-            <X className="w-4 h-4" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {event && (
-          <>
-            {/* Cover image */}
-            <div className="relative h-52 w-full shrink-0 overflow-hidden">
-              <img
-                src={event.coverImage ?? "/class.jpg"}
-                alt={event.title}
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[var(--surface-1)]" />
-            </div>
-
-            {/* Scrollable content */}
-            <div className="flex-1 overflow-y-auto px-6 pb-6 space-y-6">
-              <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex-1 overflow-y-auto">
+            {event.coverImage ? (
+              <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-line bg-surface-3">
+                <Image
+                  src={event.coverImage}
+                  alt={event.title}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 28rem"
+                  className="object-cover brightness-[0.72] contrast-[1.08] saturate-[0.8]"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+              </div>
+            ) : null}
+            <div className="space-y-6 px-6 py-6">
+              <div className="flex flex-wrap items-center gap-3">
                 <TypeBadge type={event.type} />
                 <StatusBadge status={event.status} />
               </div>
 
-              <h2 className="text-xl font-bold text-[var(--fg)] leading-tight">{event.title}</h2>
+              <h2 className="font-heading text-[1.75rem] font-light leading-tight tracking-[-0.01em] text-fg">
+                {event.title}
+              </h2>
 
-              <div className="space-y-2.5">
-                <div className="flex items-center gap-2.5 text-sm text-[var(--fg-2)]">
-                  <Calendar className="w-4 h-4 text-[var(--fg-muted)] shrink-0" />
+              <div className="space-y-3">
+                <div className="flex items-center gap-3 font-body text-body text-fg-2">
+                  <Calendar className="h-4 w-4 shrink-0 text-fg-muted" />
                   <span>{formatDuration(event.startDate, event.endDate)}</span>
                 </div>
                 {event.venue && (
-                  <div className="flex items-start gap-2.5 text-sm text-[var(--fg-2)]">
-                    <MapPin className="w-4 h-4 text-[var(--fg-muted)] shrink-0 mt-px" />
+                  <div className="flex items-start gap-3 font-body text-body text-fg-2">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-fg-muted" />
                     <span>{event.venue}</span>
                   </div>
                 )}
@@ -208,26 +263,26 @@ function SidePanel({ event, onClose }: { event: DepartmentalEvent | null; onClos
 
               {(event.sponsor || event.coordinator) && (
                 <>
-                  <div className="h-px bg-[var(--line)]" />
-                  <div className="space-y-3">
+                  <div className="h-px bg-line" />
+                  <div className="space-y-4">
                     {event.sponsor && (
                       <div>
-                        <p className="text-[0.68rem] font-semibold tracking-widest uppercase text-[var(--fg-muted)] mb-1">
+                        <p className="mb-2 font-heading text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-fg-muted">
                           Sponsor
                         </p>
-                        <div className="flex items-center gap-2 text-sm text-[var(--fg-2)]">
-                          <Building2 className="w-4 h-4 text-[var(--fg-muted)] shrink-0" />
+                        <div className="flex items-center gap-3 font-body text-body text-fg-2">
+                          <Building2 className="h-4 w-4 shrink-0 text-fg-muted" />
                           <span>{event.sponsor}</span>
                         </div>
                       </div>
                     )}
                     {event.coordinator && (
                       <div>
-                        <p className="text-[0.68rem] font-semibold tracking-widest uppercase text-[var(--fg-muted)] mb-1">
+                        <p className="mb-2 font-heading text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-fg-muted">
                           Coordinator
                         </p>
-                        <div className="flex items-center gap-2 text-sm text-[var(--fg-2)]">
-                          <User className="w-4 h-4 text-[var(--fg-muted)] shrink-0" />
+                        <div className="flex items-center gap-3 font-body text-body text-fg-2">
+                          <User className="h-4 w-4 shrink-0 text-fg-muted" />
                           <span>{event.coordinator}</span>
                         </div>
                       </div>
@@ -238,17 +293,17 @@ function SidePanel({ event, onClose }: { event: DepartmentalEvent | null; onClos
 
               {event.description && (
                 <>
-                  <div className="h-px bg-[var(--line)]" />
+                  <div className="h-px bg-line" />
                   <div>
-                    <h4 className="text-[0.68rem] font-semibold tracking-widest uppercase text-[var(--fg-muted)] mb-3">
+                    <h3 className="mb-3 font-heading text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-fg-muted">
                       About
-                    </h4>
-                    <p className="text-sm text-[var(--fg-2)] leading-relaxed">{event.description}</p>
+                    </h3>
+                    <p className="font-body text-body leading-relaxed text-fg-2">{event.description}</p>
                   </div>
                 </>
               )}
             </div>
-          </>
+          </div>
         )}
       </aside>
     </>
@@ -401,15 +456,16 @@ export default function DepartmentalEventsPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
-    setError(null);
 
     fetch(`${API_BASE}/api/events/departmental?limit=100`, { signal: controller.signal })
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json() as Promise<{ data: DepartmentalEvent[] }>;
       })
-      .then((body) => { setEvents(body.data); setLoading(false); })
+      .then((body) => {
+        setEvents(body.data);
+        setLoading(false);
+      })
       .catch((err: unknown) => {
         if (err instanceof Error && err.name === "AbortError") return;
         setError("Failed to load events.");
@@ -465,28 +521,31 @@ export default function DepartmentalEventsPage() {
 
       {/* Controls */}
       <div
-        className="max-w-6xl mx-auto px-6 mb-12 flex flex-col sm:flex-row gap-4 items-start"
+        className="mx-auto mb-12 flex max-w-6xl flex-col items-start gap-4 px-6 sm:flex-row"
         style={{ animation: "fadeIn 0.5s 0.15s ease both" }}
       >
         <div className="relative w-full sm:w-72">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--fg-muted)] pointer-events-none" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-muted" />
           <input
             type="text"
+            aria-label="Search events"
             placeholder="Search events…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[var(--surface-1)] border border-[var(--line)] text-sm text-[var(--fg)] placeholder:text-[var(--fg-ghost)] focus:outline-none focus:border-[var(--accent-cyan)]/40 transition-colors"
+            className="w-full border border-line bg-surface-1 py-3 pl-10 pr-4 font-body text-small text-fg placeholder:text-fg-ghost transition-colors duration-200 focus:border-accent-cyan focus:outline-none"
           />
         </div>
-        <div className="flex gap-2 flex-wrap">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Status filter">
           {STATUS_FILTERS.map(({ value, label }) => (
             <button
               key={value}
+              type="button"
+              aria-pressed={statusFilter === value}
               onClick={() => setStatusFilter(value)}
-              className={`px-3 py-2 rounded-lg text-xs font-medium border cursor-pointer transition-all duration-200 ${
+              className={`cursor-pointer border px-3 py-3 font-heading text-[0.72rem] font-semibold uppercase tracking-[0.12em] transition-colors duration-200 ${
                 statusFilter === value
-                  ? "bg-[var(--accent-cyan)]/10 text-[var(--accent-cyan)] border-[var(--accent-cyan)]/30"
-                  : "bg-[var(--surface-1)] text-[var(--fg-muted)] border-[var(--line)] hover:border-[var(--line-hover)] hover:text-[var(--fg-2)]"
+                  ? "border-accent-cyan bg-surface-4 text-accent-cyan"
+                  : "border-line bg-surface-1 text-fg-muted hover:border-line-hover hover:bg-surface-2 hover:text-fg"
               }`}
             >
               {label}
@@ -516,13 +575,75 @@ export default function DepartmentalEventsPage() {
       ) : (
         <div className="max-w-6xl mx-auto px-6">
           {groups.map(([year, yearEvents]) => (
-            <YearGroup
-              key={year}
-              year={year}
-              yearEvents={yearEvents}
-              selectedId={selectedId}
-              toggle={toggle}
-            />
+            <YearSection key={year}>
+              <div className="mb-10 flex items-center gap-6">
+                <h2 className="shrink-0 font-heading text-[clamp(2rem,4vw,3.5rem)] font-light tabular-nums tracking-[-0.02em] text-fg-dim">
+                  {year}
+                </h2>
+                <div className="h-px flex-1 bg-line-strong" />
+                <span className="shrink-0 font-heading text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-fg-muted">
+                  {yearEvents.length} event{yearEvents.length !== 1 ? "s" : ""}
+                </span>
+              </div>
+
+              {/* Mobile */}
+              <div className="md:hidden relative">
+                <div
+                  className="absolute top-0 bottom-0 left-[11px] w-px"
+                  style={{
+                    background: "linear-gradient(to bottom, transparent, var(--accent-cyan) 10%, var(--line-strong) 50%, transparent)",
+                  }}
+                />
+                <div className="space-y-6">
+                  {yearEvents.map((event) => (
+                    <div key={event.id} className="relative flex gap-5">
+                      <div className="shrink-0 flex flex-col items-center pt-5">
+                        <TimelineDot />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <EventCard event={event} selected={selectedId === event.id} onClick={() => toggle(event.id)} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Desktop alternating */}
+              <div className="hidden md:block relative">
+                <div
+                  className="absolute top-0 bottom-0 left-1/2 w-px -translate-x-px"
+                  style={{
+                    background: "linear-gradient(to bottom, transparent, var(--accent-cyan) 8%, var(--line-strong) 50%, transparent)",
+                  }}
+                />
+                <div className="space-y-10">
+                  {yearEvents.map((event, idx) => {
+                    const isRight = idx % 2 === 0;
+                    return (
+                      <div key={event.id} className="relative flex items-start">
+                        <div className="w-1/2 pr-10 flex justify-end">
+                          {!isRight && (
+                            <div className="w-full">
+                              <EventCard event={event} selected={selectedId === event.id} onClick={() => toggle(event.id)} />
+                            </div>
+                          )}
+                        </div>
+                        <div className="absolute left-1/2 -translate-x-1/2 top-5 flex items-center justify-center">
+                          <TimelineDot />
+                        </div>
+                        <div className="w-1/2 pl-10">
+                          {isRight && (
+                            <div className="w-full">
+                              <EventCard event={event} selected={selectedId === event.id} onClick={() => toggle(event.id)} />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </YearSection>
           ))}
         </div>
       )}
