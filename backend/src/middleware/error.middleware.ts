@@ -59,6 +59,8 @@ export function errorHandler(
     return;
   }
 
-  logger.error("Unhandled error", { error: err });
+  const message = err instanceof Error ? err.message : String(err);
+  const stack = err instanceof Error ? err.stack : undefined;
+  logger.error("Unhandled error", { message, stack });
   res.status(500).json({ success: false, error: "Internal server error" });
 }
