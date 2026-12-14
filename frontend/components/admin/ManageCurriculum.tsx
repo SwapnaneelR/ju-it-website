@@ -89,7 +89,7 @@ function CurriculumForm({
   const [error, setError] = useState("");
 
   async function save() {
-    if (!/^\d{4}\s*[-–]\s*\d{4}$/.test(years.trim())) return setError("Years must look like 2019-2024.");
+    if (!/^\d{4}\s*[-–]\s*(\d{4}|current)$/i.test(years.trim())) return setError("Years must look like 2019-2024 or 2025-current.");
     const problem = [syllabus, curriculum].map((f) => (f ? fileProblem(f) : "")).find(Boolean);
     if (problem) return setError(problem);
     setError("");

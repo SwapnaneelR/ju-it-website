@@ -1,3 +1,4 @@
+import { updateCurriculumSchema } from "../../src/validators/curriculum.validator";
 import { describe, expect, it } from "vitest";
 import {
   createNoticeSchema,
@@ -85,5 +86,19 @@ describe("updateAdminSchema", () => {
   it("rejects a short password and an unknown role", () => {
     expect(updateAdminSchema.safeParse({ password: "123" }).success).toBe(false);
     expect(updateAdminSchema.safeParse({ role: "owner" }).success).toBe(false);
+  });
+});
+
+describe("curriculum years", () => {
+  const parse = (years: string) => updateCurriculumSchema.safeParse({ years });
+
+  it("accepts a year range or a start year that is still current", () => {
+    expect(parse("2019-2024").data?.years).toBe("2019–2024");
+    expect(parse("2025 - Current").data?.years).toBe("2025–current");
+  });
+
+  it("rejects a backwards range or another word", () => {
+    expect(parse("2024-2019").success).toBe(false);
+    expect(parse("2025-now").success).toBe(false);
   });
 });
