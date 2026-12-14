@@ -1,14 +1,12 @@
 import mongoose from "mongoose";
 import { Faculty as FacultyModel, type IFaculty, type FacultyCategory } from "../models/Faculty";
 import { AppError } from "../middleware/error.middleware";
-import { claimUpload, discardUpload, trashReplaced } from "./upload.service";
+import { deleteImage, isBlobUrl } from "./blob.service";
 import type {
   FacultyQueryInput,
   CreateFacultyInput,
   UpdateFacultyInput,
 } from "../validators/faculty.validator";
-
-const IMAGE_TYPES = ["jpeg", "png"] as const;
 
 interface FacultyLike {
   _id: mongoose.Types.ObjectId;
@@ -18,6 +16,7 @@ interface FacultyLike {
   qualification: string;
   category: FacultyCategory;
   photo_drive_file_id: string | null;
+  photo_url: string | null;
   relevant_links: {
     ieee_explore: string | null;
     dblp: string | null;
@@ -26,7 +25,7 @@ interface FacultyLike {
   updatedAt: Date;
 }
 
-function photoUrl(fileId: string | null): string | null {
+function drivePhotoUrl(fileId: string | null): string | null {
   if (!fileId) return null;
   return `https://drive.google.com/thumbnail?id=${fileId}&sz=w400`;
 }
@@ -39,7 +38,7 @@ export function toPublicFaculty(doc: FacultyLike): Record<string, unknown> {
     email: doc.email,
     qualification: doc.qualification,
     category: doc.category,
-    photo_url: photoUrl(doc.photo_drive_file_id),
+    photo_url: doc.photo_url ?? drivePhotoUrl(doc.photo_drive_file_id),
     relevant_links: {
       ieee_explore: doc.relevant_links?.ieee_explore ?? null,
       dblp: doc.relevant_links?.dblp ?? null,
@@ -60,30 +59,19 @@ export async function listFaculty(
 export async function createFaculty(
   input: CreateFacultyInput,
 ): Promise<Record<string, unknown>> {
-  if (input.photo_drive_file_id) {
-    await claimUpload(input.photo_drive_file_id, IMAGE_TYPES);
-  }
-
-  try {
-    const doc = await FacultyModel.create({
-      name: input.name,
-      designation: input.designation,
-      email: input.email,
-      qualification: input.qualification,
-      category: input.category,
-      photo_drive_file_id: input.photo_drive_file_id ?? null,
-      relevant_links: {
-        ieee_explore: input.relevant_links?.ieee_explore ?? null,
-        dblp: input.relevant_links?.dblp ?? null,
-      },
-    });
-    return toPublicFaculty(doc.toObject() as unknown as FacultyLike);
-  } catch (err) {
-    if (input.photo_drive_file_id) {
-      await discardUpload(input.photo_drive_file_id);
-    }
-    throw err;
-  }
+  const doc = await FacultyModel.create({
+    name: input.name,
+    designation: input.designation,
+    email: input.email,
+    qualification: input.qualification,
+    category: input.category,
+    photo_url: input.photo_url ?? null,
+    relevant_links: {
+      ieee_explore: input.relevant_links?.ieee_explore ?? null,
+      dblp: input.relevant_links?.dblp ?? null,
+    },
+  });
+  return toPublicFaculty(doc.toObject() as unknown as FacultyLike);
 }
 
 export async function updateFaculty(
@@ -97,11 +85,7 @@ export async function updateFaculty(
   const existing = await FacultyModel.findById(id).lean();
   if (!existing) throw new AppError(404, "Faculty member not found.");
 
-  const oldPhotoId = (existing as unknown as FacultyLike).photo_drive_file_id;
-
-  if (input.photo_drive_file_id !== undefined && input.photo_drive_file_id !== null) {
-    await claimUpload(input.photo_drive_file_id, IMAGE_TYPES);
-  }
+  const oldPhotoUrl = (existing as unknown as FacultyLike).photo_url;
 
   const update: Record<string, unknown> = {};
   if (input.name !== undefined) update["name"] = input.name;
@@ -109,8 +93,8 @@ export async function updateFaculty(
   if (input.email !== undefined) update["email"] = input.email;
   if (input.qualification !== undefined) update["qualification"] = input.qualification;
   if (input.category !== undefined) update["category"] = input.category;
-  if (input.photo_drive_file_id !== undefined) {
-    update["photo_drive_file_id"] = input.photo_drive_file_id;
+  if (input.photo_url !== undefined) {
+    update["photo_url"] = input.photo_url;
   }
   if (input.relevant_links !== undefined) {
     update["relevant_links"] = {
@@ -128,11 +112,12 @@ export async function updateFaculty(
   if (!doc) throw new AppError(404, "Faculty member not found.");
 
   if (
-    input.photo_drive_file_id !== undefined &&
-    oldPhotoId &&
-    oldPhotoId !== input.photo_drive_file_id
+    input.photo_url !== undefined &&
+    oldPhotoUrl &&
+    isBlobUrl(oldPhotoUrl) &&
+    oldPhotoUrl !== input.photo_url
   ) {
-    await trashReplaced(oldPhotoId);
+    await deleteImage(oldPhotoUrl);
   }
 
   return toPublicFaculty(doc as unknown as FacultyLike);
@@ -146,8 +131,8 @@ export async function deleteFaculty(id: string): Promise<void> {
   const doc = await FacultyModel.findByIdAndDelete(id).lean();
   if (!doc) throw new AppError(404, "Faculty member not found.");
 
-  const photoId = (doc as unknown as FacultyLike).photo_drive_file_id;
-  if (photoId) await trashReplaced(photoId);
+  const photoUrl = (doc as unknown as FacultyLike).photo_url;
+  if (photoUrl && isBlobUrl(photoUrl)) await deleteImage(photoUrl);
 }
 
 export async function getFaculty(id: string): Promise<Record<string, unknown>> {

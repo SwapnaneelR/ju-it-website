@@ -10,6 +10,7 @@ export interface IFaculty extends Document {
   qualification: string;
   category: FacultyCategory;
   photo_drive_file_id: string | null;
+  photo_url: string | null;
   relevant_links: {
     ieee_explore: string | null;
     dblp: string | null;
@@ -32,6 +33,7 @@ const facultySchema = new Schema<IFaculty>(
     qualification: { type: String, required: true, trim: true },
     category: { type: String, enum: FACULTY_CATEGORIES, required: true },
     photo_drive_file_id: { type: String, default: null },
+    photo_url: { type: String, default: null },
     relevant_links: {
       ieee_explore: { type: String, default: null },
       dblp: { type: String, default: null },

@@ -12,7 +12,6 @@ import {
   type FacultyQueryInput,
 } from "../validators/faculty.validator";
 import * as facultyService from "../services/faculty.service";
-import { parseOrDiscard } from "../services/upload.service";
 import logger from "../utils/logger";
 
 const router = Router();
@@ -41,10 +40,10 @@ router.post(
   "/",
   authenticate,
   requireSuperAdmin,
+  validateBody(createFacultySchema),
   async (req: Request, res: Response) => {
-    const input = await parseOrDiscard(createFacultySchema, req.body, ["photo_drive_file_id"]);
-    const data = await facultyService.createFaculty(input);
-    logger.info("Faculty created", { id: (data as { id: string }).id, name: input.name });
+    const data = await facultyService.createFaculty(req.body as ReturnType<typeof createFacultySchema.parse>);
+    logger.info("Faculty created", { id: (data as { id: string }).id, name: (req.body as { name: string }).name });
     res.status(201).json({ success: true, data });
   },
 );
@@ -54,9 +53,9 @@ router.put(
   authenticate,
   requireSuperAdmin,
   validateObjectId("id"),
+  validateBody(updateFacultySchema),
   async (req: Request<{ id: string }>, res: Response) => {
-    const input = await parseOrDiscard(updateFacultySchema, req.body, ["photo_drive_file_id"]);
-    const data = await facultyService.updateFaculty(req.params.id, input);
+    const data = await facultyService.updateFaculty(req.params.id, req.body as ReturnType<typeof updateFacultySchema.parse>);
     logger.info("Faculty updated", { id: req.params.id });
     res.json({ success: true, data });
   },
