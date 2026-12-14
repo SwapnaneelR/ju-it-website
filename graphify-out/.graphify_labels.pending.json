@@ -10,7 +10,6 @@
   "8": "compilerOptions",
   "9": "production.yaml",
   "10": "notice.service.ts",
-  "11": "routes.test.ts",
   "12": "departmental/page.tsx",
   "13": "theme.ts",
   "14": "AdminNoticeForm.tsx",
@@ -20,7 +19,6 @@
   "18": "alumni.service.ts",
   "19": "scripts",
   "20": "zod",
-  "21": "admin.routes.ts",
   "22": "event.service.ts",
   "23": "graphify_detect_run.py",
   "24": "AdminNoticeForm.tsx",
@@ -35,7 +33,11 @@
   "33": "admin/alumni/page.tsx",
   "34": "NoticeBoard.tsx",
   "35": "ManageNotices.tsx",
+<<<<<<< HEAD
   "36": "react",
+=======
+  "36": "SectionHeader",
+>>>>>>> ui-improvements
   "37": "faculty.routes.ts",
   "38": "app.ts",
   "39": "vercel.json",

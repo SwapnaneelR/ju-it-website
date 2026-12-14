@@ -27,7 +27,6 @@
 - compilerOptions
 - production.yaml
 - notice.service.ts
-- routes.test.ts
 - departmental/page.tsx
 - theme.ts
 - AdminNoticeForm.tsx
@@ -37,7 +36,6 @@
 - alumni.service.ts
 - scripts
 - zod
-- admin.routes.ts
 - event.service.ts
 - AdminNoticeForm.tsx
 - theme.ts
@@ -78,11 +76,13 @@
 5. `next` - 42 edges
 6. `Reveal()` - 26 edges
 7. `AdminSidebar()` - 20 edges
-8. `AuthGuard()` - 19 edges
-9. `mongoose` - 19 edges
+8. `mongoose` - 19 edges
+9. `AuthGuard()` - 19 edges
 10. `SectionHeader()` - 18 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `toPublicNotice()` --calls--> `viewUrl()`  [EXTRACTED]
+  backend/src/services/notice.service.ts → backend/src/services/drive.service.ts
 - `onSubmit()` --calls--> `uploadImage()`  [EXTRACTED]
   frontend/app/admin/faculty/page.tsx → frontend/lib/api/images.ts
 - `PgProgramPage()` --calls--> `ProgramPage()`  [EXTRACTED]

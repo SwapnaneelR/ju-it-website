@@ -20,6 +20,12 @@ export interface Recruiter {
   logoSrc: string | null;
 }
 
+export interface GalleryImage {
+  id: string;
+  src: string;
+  alt: string;
+}
+
 export interface HodMessageContent {
   heading: string;
   paragraphs: string[];
@@ -111,4 +117,57 @@ export const recruiters: Recruiter[] = [
   { id: "recruiter-08", name: "Airbus", logoSrc: "/recruiters/airbus.png" },
   { id: "recruiter-09", name: "Tech Mahindra", logoSrc: "/recruiters/techm.webp" },
   { id: "recruiter-10", name: "IDFC", logoSrc: "/recruiters/idfc.png" }
+];
+
+export const galleryImages: GalleryImage[] = [
+  {
+  id: "1",
+  src: "/gallery/photo1.jpeg",
+  alt: "Gallery Photo"
+},
+{
+  id: "2",
+  src: "/gallery/photo2.jpeg",
+  alt: "Gallery Photo"
+},
+{
+  id: "3",
+  src: "/gallery/photo3.jpeg",
+  alt: "Gallery Photo"
+},
+{
+  id: "4",
+  src: "/gallery/photo4.jpeg",
+  alt: "Gallery Photo"
+},
+{
+  id: "5",
+  src: "/gallery/photo5.jpeg",
+  alt: "Gallery Photo"
+},
+{
+  id: "6",
+  src: "/gallery/photo6.jpeg",
+  alt: "Gallery Photo"
+},
+{
+  id: "7",
+  src: "/gallery/photo7.jpeg",
+  alt: "Gallery Photo"
+},
+{
+  id: "8",
+  src: "/gallery/photo8.jpeg",
+  alt: "Gallery Photo"
+},
+{
+  id: "9",
+  src: "/gallery/photo9.jpeg",
+  alt: "Gallery Photo"
+},
+{
+  id: "10",
+  src: "/gallery/photo10.jpg",
+  alt: "Gallery Photo"
+},
 ];

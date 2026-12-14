@@ -1,5 +1,9 @@
+import Image from "next/image";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+
+const ABOUT_IMAGE_SRC = "/about-dept.jpeg";
+const ABOUT_IMAGE_ALT = "Department of Information Technology";
 
 const eyebrow = "Department of Information Technology";
 const title = "About the department";
@@ -13,7 +17,6 @@ const specs = [
   { label: "Established", value: "2000" },
   { label: "Programs", value: "B.E. IT, M.E. IT" },
   { label: "NBA Accredition", value: "UG Program is accredited by National Board of Accredition" },
-  { label: "Focus areas", value: "Wireless Networks, Machine Learning and AI, Information Security, Algorithms, Automata, Discrete Mathematics" },
   { label: "Location", value: "Jadavpur University Salt Lake Campus, Kolkata" },
 ];
 
@@ -26,7 +29,7 @@ export function AboutDepartment() {
       <div className="mx-auto max-w-page px-[var(--gutter)]">
         <SectionHeader eyebrow={eyebrow} title={title} />
 
-        <div className="grid gap-[4vw] lg:grid-cols-[1.6fr_1fr]">
+        <div className="grid gap-[4vw] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start">
           <Reveal>
             <p className="max-w-prose font-body text-lead font-light text-fg-2">
               {lead}
@@ -39,23 +42,34 @@ export function AboutDepartment() {
           </Reveal>
 
           <Reveal delay={160}>
-            <dl className="border-t border-line lg:border-l lg:border-t-0 lg:pl-[3vw]">
-              {specs.map((spec) => (
-                <div
-                  key={spec.label}
-                  className="border-b border-line py-4 lg:pl-[3vw]"
-                >
-                  <dt className="font-heading text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-fg-muted">
-                    {spec.label}
-                  </dt>
-                  <dd className="mt-2 text-[0.95rem] leading-normal text-fg-1">
-                    {spec.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <figure>
+              <div className="relative aspect-[16/9] overflow-hidden border border-line bg-bg-1">
+                <Image
+                  src={ABOUT_IMAGE_SRC}
+                  alt={ABOUT_IMAGE_ALT}
+                  fill
+                  sizes="(min-width: 1024px) 42vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
+            </figure>
           </Reveal>
         </div>
+
+        <Reveal delay={160}>
+          <dl className="mt-10 grid gap-x-8 border-t border-line sm:grid-cols-2 lg:mt-12 lg:grid-cols-4">
+            {specs.map((spec) => (
+              <div key={spec.label} className="border-b border-line py-4">
+                <dt className="font-heading text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-fg-muted">
+                  {spec.label}
+                </dt>
+                <dd className="mt-2 text-[0.95rem] leading-normal text-fg-1">
+                  {spec.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Reveal>
       </div>
     </section>
   );

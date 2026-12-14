@@ -5,6 +5,7 @@ import { ImportantLinks } from "@/components/features/home/ImportantLinks";
 import { AboutDepartment } from "@/components/features/home/AboutDepartment";
 import { HodVisionMission } from "@/components/features/home/HodVisionMission";
 import { Recruiters } from "@/components/features/home/Recruiters";
+import { Gallery } from "@/components/features/home/Gallery";
 
 export default function Home() {
   return (
@@ -16,6 +17,7 @@ export default function Home() {
       </Suspense>
       <HodVisionMission />
       <Recruiters />
+      <Gallery />
       <ImportantLinks />
     </main>
   );
