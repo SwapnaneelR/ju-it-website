@@ -1,16 +1,20 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { useUI } from "./UIProvider";
 
 interface SmoothScrollInstance {
   raf: (time: number) => void;
   stop: () => void;
   start: () => void;
+  resize: () => void;
+  reset: () => void;
   destroy: () => void;
 }
 
 export function SmoothScroll() {
+  const pathname = usePathname();
   const { menuOpen } = useUI();
   const instanceRef = useRef<SmoothScrollInstance | null>(null);
   const menuOpenRef = useRef(menuOpen);
@@ -31,6 +35,21 @@ export function SmoothScroll() {
   }, [menuOpen]);
 
   useEffect(() => {
+    const instance = instanceRef.current;
+
+    if (!instance) {
+      return;
+    }
+
+    instance.reset();
+    instance.resize();
+
+    const frame = window.requestAnimationFrame(() => instance.resize());
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [pathname]);
+
+  useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     if (reduceMotion.matches) {
@@ -39,6 +58,8 @@ export function SmoothScroll() {
 
     let cancelled = false;
     let frame = 0;
+    let resizeFrame = 0;
+    let resizeObserver: ResizeObserver | null = null;
 
     import("lenis")
       .then(({ default: Lenis }) => {
@@ -57,6 +78,12 @@ export function SmoothScroll() {
           instance.stop();
         }
 
+        resizeObserver = new ResizeObserver(() => {
+          window.cancelAnimationFrame(resizeFrame);
+          resizeFrame = window.requestAnimationFrame(() => instance.resize());
+        });
+        resizeObserver.observe(document.body);
+
         const raf = (time: number) => {
           instance.raf(time);
           frame = window.requestAnimationFrame(raf);
@@ -69,6 +96,8 @@ export function SmoothScroll() {
     return () => {
       cancelled = true;
       window.cancelAnimationFrame(frame);
+      window.cancelAnimationFrame(resizeFrame);
+      resizeObserver?.disconnect();
       instanceRef.current?.destroy();
       instanceRef.current = null;
     };

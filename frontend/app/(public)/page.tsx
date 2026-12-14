@@ -10,13 +10,13 @@ export default function Home() {
   return (
     <main id="main">
       <Hero />
+      <AboutDepartment />
       <Suspense fallback={null}>
         <Announcements />
       </Suspense>
-      <ImportantLinks />
-      <AboutDepartment />
       <HodVisionMission />
       <Recruiters />
+      <ImportantLinks />
     </main>
   );
 }
