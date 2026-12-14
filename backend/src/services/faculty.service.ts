@@ -11,15 +11,16 @@ import type {
 interface FacultyLike {
   _id: mongoose.Types.ObjectId;
   name: string;
-  designation: string;
-  email: string;
-  qualification: string;
+  designation: string | null;
+  email: string | null;
+  qualification: string | null;
   category: FacultyCategory;
   photo_drive_file_id: string | null;
   photo_url: string | null;
   relevant_links: {
     ieee_explore: string | null;
     dblp: string | null;
+    google_scholar?: string | null;
   };
   createdAt: Date;
   updatedAt: Date;
@@ -42,6 +43,7 @@ export function toPublicFaculty(doc: FacultyLike): Record<string, unknown> {
     relevant_links: {
       ieee_explore: doc.relevant_links?.ieee_explore ?? null,
       dblp: doc.relevant_links?.dblp ?? null,
+      google_scholar: doc.relevant_links?.google_scholar ?? null,
     },
     created_at: new Date(doc.createdAt).toISOString(),
     updated_at: new Date(doc.updatedAt).toISOString(),
@@ -61,14 +63,15 @@ export async function createFaculty(
 ): Promise<Record<string, unknown>> {
   const doc = await FacultyModel.create({
     name: input.name,
-    designation: input.designation,
-    email: input.email,
-    qualification: input.qualification,
+    designation: input.designation ?? null,
+    email: input.email ?? null,
+    qualification: input.qualification ?? null,
     category: input.category,
     photo_url: input.photo_url ?? null,
     relevant_links: {
       ieee_explore: input.relevant_links?.ieee_explore ?? null,
       dblp: input.relevant_links?.dblp ?? null,
+      google_scholar: input.relevant_links?.google_scholar ?? null,
     },
   });
   return toPublicFaculty(doc.toObject() as unknown as FacultyLike);
@@ -100,6 +103,7 @@ export async function updateFaculty(
     update["relevant_links"] = {
       ieee_explore: input.relevant_links.ieee_explore ?? null,
       dblp: input.relevant_links.dblp ?? null,
+      google_scholar: input.relevant_links.google_scholar ?? null,
     };
   }
 

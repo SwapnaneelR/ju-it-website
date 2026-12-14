@@ -5,14 +5,15 @@ export type FacultyCategory = "faculty" | "staff" | "ex_faculty";
 export interface Faculty {
   id: string;
   name: string;
-  designation: string;
-  email: string;
-  qualification: string;
+  designation: string | null;
+  email: string | null;
+  qualification: string | null;
   category: FacultyCategory;
   photo_url: string | null;
   relevant_links: {
     ieee_explore: string | null;
     dblp: string | null;
+    google_scholar: string | null;
   };
   created_at: string;
   updated_at: string;
@@ -20,14 +21,15 @@ export interface Faculty {
 
 export interface FacultyInput {
   name: string;
-  designation: string;
-  email: string;
-  qualification: string;
+  designation?: string | null;
+  email?: string | null;
+  qualification?: string | null;
   category: FacultyCategory;
   photo_url?: string | null;
   relevant_links?: {
     ieee_explore?: string | null;
     dblp?: string | null;
+    google_scholar?: string | null;
   };
 }
 
