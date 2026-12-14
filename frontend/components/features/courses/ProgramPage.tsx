@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Accordion } from "@/components/ui/Accordion";
 import type { ProgramContent } from "@/content/programs";
 import { CoursePage } from "./CoursePage";
@@ -24,11 +25,26 @@ export function ProgramPage({ title, content }: { title: string; content: Progra
   return (
     <CoursePage title={title}>
       <div className="space-y-24">
-        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-          <div className="space-y-5">
-            {content.profile.map((paragraph) => (
-              <p key={paragraph} className="max-w-[68ch] text-lead text-fg-2">{paragraph}</p>
-            ))}
+        <div className="space-y-10">
+          {/* Text and photo share a row; the syllabus files run underneath, so no column is left half empty. */}
+          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+            <div className="space-y-5">
+              {content.profile.map((paragraph) => (
+                // Beside the photo the text grows with the screen, as the photo does, so their heights stay close.
+                <p key={paragraph} className="max-w-[68ch] text-lead text-fg-2 lg:text-[clamp(1.125rem,1.6vw,2rem)] lg:leading-[1.7]">{paragraph}</p>
+              ))}
+            </div>
+            {/* Shown whole, never cropped, so everyone stays in frame. */}
+            <figure className="border border-line bg-surface-2">
+              <Image
+                src={content.photo.src}
+                width={content.photo.width}
+                height={content.photo.height}
+                alt={content.photo.alt}
+                sizes="(min-width: 1024px) 55vw, 100vw"
+                className="h-auto w-full"
+              />
+            </figure>
           </div>
           <CurrentCurriculum program={content.program} />
         </div>
