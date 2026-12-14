@@ -27,7 +27,22 @@ const eyebrowClass =
 
 export function SiteFooter() {
   return (
-    <footer className="bg-contrast px-[var(--gutter)] py-[6vh] font-heading font-light text-contrast-fg">
+    <footer className="bg-contrast font-heading font-light text-contrast-fg">
+      {/* Map — full width */}
+      <div className="overflow-hidden border-b border-contrast/10">
+        <iframe
+          title="Department Location"
+          src="https://maps.google.com/maps?q=LB+Block+Sector+III+Salt+Lake+City+Kolkata+700106&output=embed&z=16"
+          width="100%"
+          height="320"
+          style={{ border: 0, display: "block", filter: "grayscale(1) contrast(1.1) opacity(0.85)" }}
+          allowFullScreen
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+        />
+      </div>
+
+      <div className="px-[var(--gutter)] py-[6vh]">
       <div className="mx-auto max-w-page">
         <div className="grid gap-10 lg:grid-cols-3 justify-items-center">
           <div>
@@ -96,6 +111,7 @@ export function SiteFooter() {
             Admin
           </Link>
         </div>
+      </div>
       </div>
     </footer>
   );
