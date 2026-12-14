@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { api, type Faculty, type FacultyCategory } from "@/lib/api";
-import { ExternalLink, Mail, User } from "lucide-react";
+import { Mail, User } from "lucide-react";
 
 const TABS: { key: FacultyCategory | "all"; label: string }[] = [
   { key: "faculty", label: "Faculty" },
@@ -11,91 +11,76 @@ const TABS: { key: FacultyCategory | "all"; label: string }[] = [
 ];
 
 function FacultyCard({ member }: { member: Faculty }) {
+  const { google_scholar, ieee_explore, dblp } = member.relevant_links;
+  const links = [
+    { label: "Google Scholar", href: google_scholar, icon: "/icons/google-scholar.png" },
+    { label: "IEEE Xplore", href: ieee_explore, icon: "/icons/ieee-xplore.png" },
+    { label: "DBLP", href: dblp, icon: "/icons/dblp.png" },
+  ].filter((link): link is { label: string; href: string; icon: string } => Boolean(link.href));
+
   return (
-    <article className="group flex flex-col overflow-hidden rounded-[var(--radius-panel)] border border-line bg-surface-1 transition-all duration-200 hover:border-line-hover hover:bg-surface-2">
-      {/* Photo — square, shorter */}
-      <div className="relative aspect-square overflow-hidden bg-surface-3">
-        {member.photo_url ? (
+    <article className="group flex flex-col overflow-hidden border border-line bg-surface-1 transition duration-300 hover:-translate-y-1 hover:border-line-hover hover:shadow-[0_12px_32px_rgba(0,0,0,.7)]">
+      <div className="relative aspect-square overflow-hidden border-b border-line bg-bg">
+        <div className="absolute inset-0 flex items-center justify-center">
+          <User aria-hidden="true" className="size-13 text-fg-ghost" />
+        </div>
+        {member.photo_url && (
           <img
             src={member.photo_url}
             alt={member.name}
-            className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
+            loading="lazy"
+            // Google Drive answers 429 to image requests that carry a referrer.
+            referrerPolicy="no-referrer"
+            className="relative h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.04]"
             onError={(e) => {
-              (e.currentTarget as HTMLImageElement).style.display = "none";
-              const next = e.currentTarget.nextElementSibling as HTMLElement | null;
-              if (next) next.style.display = "flex";
+              e.currentTarget.style.display = "none";
             }}
           />
-        ) : null}
-        <div className={`${member.photo_url ? "hidden" : "flex"} absolute inset-0 items-center justify-center`}>
-          <User className="h-14 w-14 text-fg-ghost" />
-        </div>
+        )}
       </div>
 
-      {/* Content */}
-      <div className="flex flex-1 flex-col gap-3 p-4">
+      <div className="flex flex-1 flex-col p-5">
+        <h2 className="font-heading text-[1.35rem] font-light tracking-[0.02em] text-fg">
+          {member.name}
+        </h2>
+        {member.designation && (
+          <p className="mt-1.5 text-[0.78rem] uppercase tracking-wide text-fg-muted">
+            {member.designation}
+          </p>
+        )}
+        {member.qualification && (
+          <p className="mt-2 font-body text-small text-fg-3">{member.qualification}</p>
+        )}
 
-        {/* Tags row + name below */}
-        <div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="rounded-full border border-accent-cyan/30 bg-accent-cyan/10 px-2 py-0.5 font-heading text-[0.6rem] font-semibold uppercase tracking-wider text-accent-cyan">
-              {member.designation}
-            </span>
-            <span className="rounded-full border border-accent-cyan/30 bg-accent-cyan/10 px-2 py-0.5 font-heading text-[0.6rem] font-semibold uppercase tracking-wider text-accent-cyan">
-              {member.qualification}
-            </span>
-          </div>
-          <h3 className="mt-2 font-heading text-[1.1rem] font-semibold leading-snug text-fg-1">
-            {member.name}
-          </h3>
-        </div>
+        {member.email && (
+          <a
+            href={`mailto:${member.email}`}
+            className="mt-3 flex min-h-11 items-center gap-2 font-body text-small text-fg-1 hover:text-accent-red-soft"
+          >
+            <Mail aria-hidden="true" className="size-4 shrink-0 text-accent-cyan" />
+            <span className="truncate">{member.email}</span>
+          </a>
+        )}
 
-        {/* Email — prominent */}
-        <a
-          href={`mailto:${member.email}`}
-          className="flex items-center gap-2 rounded-lg border border-line bg-surface-2 px-3 py-2 transition-colors duration-150 hover:border-line-hover hover:bg-surface-3"
-        >
-          <Mail className="h-3.5 w-3.5 shrink-0 text-accent-cyan" />
-          <span className="truncate font-body text-[0.78rem] font-medium text-fg-1">
-            {member.email}
-          </span>
-        </a>
-
-        {/* Links — always shown side by side */}
-        <div className="flex gap-2">
-          {member.relevant_links.ieee_explore ? (
-            <a
-              href={member.relevant_links.ieee_explore}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface-2 px-3 py-2 font-heading text-[0.72rem] font-semibold uppercase tracking-wider text-fg-muted transition-colors duration-150 hover:border-accent-cyan/40 hover:bg-accent-cyan/5 hover:text-accent-cyan"
-            >
-              <ExternalLink className="h-3 w-3 shrink-0" />
-              IEEE Xplore
-            </a>
-          ) : (
-            <span className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line/40 bg-surface-2/50 px-3 py-2 font-heading text-[0.72rem] font-semibold uppercase tracking-wider text-fg-ghost/40 select-none">
-              <ExternalLink className="h-3 w-3 shrink-0" />
-              IEEE Xplore
-            </span>
-          )}
-          {member.relevant_links.dblp ? (
-            <a
-              href={member.relevant_links.dblp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface-2 px-3 py-2 font-heading text-[0.72rem] font-semibold uppercase tracking-wider text-fg-muted transition-colors duration-150 hover:border-accent-cyan/40 hover:bg-accent-cyan/5 hover:text-accent-cyan"
-            >
-              <ExternalLink className="h-3 w-3 shrink-0" />
-              DBLP
-            </a>
-          ) : (
-            <span className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line/40 bg-surface-2/50 px-3 py-2 font-heading text-[0.72rem] font-semibold uppercase tracking-wider text-fg-ghost/40 select-none">
-              <ExternalLink className="h-3 w-3 shrink-0" />
-              DBLP
-            </span>
-          )}
-        </div>
+        {links.length > 0 && (
+          <ul className="mt-auto flex flex-wrap gap-2.5 border-t border-line-faint pt-3">
+            {links.map((link) => (
+              <li key={link.label}>
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${member.name} on ${link.label}`}
+                  title={link.label}
+                  className="flex h-11 min-w-11 items-center justify-center border border-line-strong bg-bg transition hover:-translate-y-0.5 hover:border-line-hover hover:bg-surface-3"
+                >
+                  {/* Square icons stay 24px; the wider IEEE Xplore wordmark keeps its shape. */}
+                  <img src={link.icon} alt="" className="mx-2.5 h-6 w-auto" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </article>
   );
@@ -103,7 +88,7 @@ function FacultyCard({ member }: { member: Faculty }) {
 
 function SkeletonCard() {
   return (
-    <div className="flex flex-col overflow-hidden rounded-[var(--radius-panel)] border border-line bg-surface-1">
+    <div className="flex flex-col overflow-hidden border border-line bg-surface-1">
       <div className="aspect-square animate-pulse bg-surface-3" />
       <div className="flex flex-col gap-3 p-4">
         <div className="space-y-2">
@@ -151,15 +136,16 @@ export default function FacultyPage() {
         </header>
 
         {/* Tabs */}
-        <div className="mb-8 flex gap-1 rounded-lg border border-line bg-surface-1 p-1 w-fit">
+        <div className="mb-8 inline-flex max-w-full overflow-x-auto border border-line bg-surface-1">
           {TABS.map(({ key, label }) => (
             <button
               key={key}
               onClick={() => setActiveTab(key as FacultyCategory)}
-              className={`rounded-md px-5 py-2 font-heading text-[0.78rem] font-semibold uppercase tracking-wider transition-colors ${
+              aria-pressed={activeTab === key}
+              className={`min-h-11 whitespace-nowrap border-r border-line px-5 font-heading text-[0.75rem] font-medium uppercase tracking-[0.12em] transition-colors last:border-r-0 ${
                 activeTab === key
-                  ? "bg-accent-cyan text-bg"
-                  : "text-fg-muted hover:text-fg-1"
+                  ? "bg-fg font-semibold text-bg"
+                  : "text-fg-muted hover:bg-surface-3 hover:text-fg-1"
               }`}
             >
               {label}
@@ -168,7 +154,7 @@ export default function FacultyPage() {
         </div>
 
         {error && (
-          <p className="mb-6 rounded-lg border border-accent-red/20 bg-accent-red/5 px-4 py-3 text-small text-accent-red-soft">
+          <p className="mb-6 border border-accent-red/20 bg-accent-red/5 px-4 py-3 text-small text-accent-red-soft">
             {error}
           </p>
         )}

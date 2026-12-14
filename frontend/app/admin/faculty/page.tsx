@@ -121,6 +121,7 @@ function FacultyContent({ user }: { user: AdminUser }) {
                           <img
                             src={member.photo_url}
                             alt={member.name}
+                            referrerPolicy="no-referrer"
                             className="h-9 w-9 shrink-0 rounded-lg object-cover ring-1 ring-line"
                           />
                         ) : (
@@ -219,6 +220,7 @@ function FacultyModal({
   const [category, setCategory] = useState<FacultyCategory>(target?.category ?? "faculty");
   const [ieeeUrl, setIeeeUrl] = useState(target?.relevant_links.ieee_explore ?? "");
   const [dblpUrl, setDblpUrl] = useState(target?.relevant_links.dblp ?? "");
+  const [scholarUrl, setScholarUrl] = useState(target?.relevant_links.google_scholar ?? "");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(target?.photo_url ?? null);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -263,6 +265,7 @@ function FacultyModal({
         relevant_links: {
           ieee_explore: ieeeUrl.trim() || null,
           dblp: dblpUrl.trim() || null,
+          google_scholar: scholarUrl.trim() || null,
         },
       };
 
@@ -307,7 +310,7 @@ function FacultyModal({
                 onClick={() => fileInputRef.current?.click()}
               >
                 {photoPreview ? (
-                  <img src={photoPreview} alt="Preview" className="h-full w-full object-cover" />
+                  <img src={photoPreview} alt="Preview" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
                 ) : (
                   <User className="h-7 w-7 text-fg-ghost" />
                 )}
@@ -355,35 +358,32 @@ function FacultyModal({
           </Field>
 
           {/* Designation */}
-          <Field label="Designation" required>
+          <Field label="Designation">
             <input
               type="text"
               value={designation}
               onChange={(e) => setDesignation(e.target.value)}
-              required
               placeholder="e.g. Associate Professor"
               className="w-full rounded-lg border border-line bg-surface-2 px-3.5 py-2.5 text-small text-fg outline-none focus:border-accent-cyan/50"
             />
           </Field>
 
           {/* Email */}
-          <Field label="Email" required>
+          <Field label="Email">
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              required
               className="w-full rounded-lg border border-line bg-surface-2 px-3.5 py-2.5 text-small text-fg outline-none focus:border-accent-cyan/50"
             />
           </Field>
 
           {/* Qualification */}
-          <Field label="Qualification" required>
+          <Field label="Qualification">
             <input
               type="text"
               value={qualification}
               onChange={(e) => setQualification(e.target.value)}
-              required
               placeholder="e.g. Ph.D. (IIT Kharagpur), M.Tech."
               className="w-full rounded-lg border border-line bg-surface-2 px-3.5 py-2.5 text-small text-fg outline-none focus:border-accent-cyan/50"
             />
@@ -408,6 +408,15 @@ function FacultyModal({
               <ExternalLink className="h-3 w-3" />
               Relevant Links
             </p>
+            <Field label="Google Scholar Profile URL">
+              <input
+                type="url"
+                value={scholarUrl}
+                onChange={(e) => setScholarUrl(e.target.value)}
+                placeholder="https://scholar.google.com/citations?user=..."
+                className="w-full rounded-lg border border-line bg-surface-1 px-3.5 py-2.5 text-small text-fg outline-none focus:border-accent-cyan/50"
+              />
+            </Field>
             <Field label="IEEE Xplore Profile URL">
               <input
                 type="url"

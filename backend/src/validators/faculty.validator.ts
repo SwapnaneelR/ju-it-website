@@ -6,10 +6,23 @@ const optionalUrl = z.preprocess(
   z.string().trim().url("Must be a valid URL.").nullable().optional(),
 );
 
+// A blank field means "not known".
+const blankToNull = (value: unknown) =>
+  typeof value === "string" && value.trim() === "" ? null : value;
+
+const optionalText = (max: number) =>
+  z.preprocess(blankToNull, z.string().trim().max(max).nullable().optional());
+
+const optionalEmail = z.preprocess(
+  blankToNull,
+  z.string().trim().email("email must be valid.").max(200).nullable().optional(),
+);
+
 const relevantLinksSchema = z
   .object({
     ieee_explore: optionalUrl,
     dblp: optionalUrl,
+    google_scholar: optionalUrl,
   })
   .optional();
 
@@ -19,9 +32,9 @@ export const facultyQuerySchema = z.object({
 
 export const createFacultySchema = z.object({
   name: z.string().trim().min(1, "name is required.").max(200),
-  designation: z.string().trim().min(1, "designation is required.").max(200),
-  email: z.string().trim().email("email must be valid.").max(200),
-  qualification: z.string().trim().min(1, "qualification is required.").max(500),
+  designation: optionalText(200),
+  email: optionalEmail,
+  qualification: optionalText(500),
   category: z.enum(FACULTY_CATEGORIES, { message: "category must be faculty, staff, or ex_faculty." }),
   photo_url: optionalUrl,
   relevant_links: relevantLinksSchema,
@@ -30,9 +43,9 @@ export const createFacultySchema = z.object({
 export const updateFacultySchema = z
   .object({
     name: z.string().trim().min(1, "name is required.").max(200).optional(),
-    designation: z.string().trim().min(1, "designation is required.").max(200).optional(),
-    email: z.string().trim().email("email must be valid.").max(200).optional(),
-    qualification: z.string().trim().min(1, "qualification is required.").max(500).optional(),
+    designation: optionalText(200),
+    email: optionalEmail,
+    qualification: optionalText(500),
     category: z.enum(FACULTY_CATEGORIES, { message: "category must be faculty, staff, or ex_faculty." }).optional(),
     photo_url: optionalUrl,
     relevant_links: relevantLinksSchema,
