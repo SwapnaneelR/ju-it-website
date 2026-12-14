@@ -11,41 +11,33 @@ export interface PlacementBatch {
   placedPercentage: string;
   higherStudiesCount: number;
   largestRecruiter: string;
+  largestRecruiterCount: number;
   offersAbove10Lpa: number;
 }
 
 export const PLACEMENT_BATCHES: readonly PlacementBatch[] = [
   {
-    batch: "2026",
-    label: "Batch of 2026",
-    averagePackage: "15.2 LPA",
-    highestPackage: "52.0 LPA",
-    totalStudents: 82,
-    placedPercentage: "93.9%",
-    higherStudiesCount: 5,
-    largestRecruiter: "Wells Fargo",
-    offersAbove10Lpa: 58,
-  },
-  {
-    batch: "2025",
-    label: "Batch of 2025",
-    averagePackage: "14.4 LPA",
-    highestPackage: "48.5 LPA",
-    totalStudents: 78,
-    placedPercentage: "92.3%",
-    higherStudiesCount: 6,
-    largestRecruiter: "Amazon",
-    offersAbove10Lpa: 52,
-  },
-  {
     batch: "2024",
     label: "Batch of 2024",
-    averagePackage: "13.6 LPA",
-    highestPackage: "45.0 LPA",
-    totalStudents: 76,
-    placedPercentage: "90.8%",
-    higherStudiesCount: 7,
-    largestRecruiter: "Samsung",
-    offersAbove10Lpa: 47,
+    averagePackage: "17.03 LPA",
+    highestPackage: "1.4 CrPA",
+    totalStudents: 83,
+    placedPercentage: "78.31%",
+    higherStudiesCount: 2,
+    largestRecruiter: "Amazon",
+    largestRecruiterCount: 11,
+    offersAbove10Lpa: 50,
+  },
+  {
+    batch: "2023",
+    label: "Batch of 2023",
+    averagePackage: "22.34 LPA",
+    highestPackage: "57.0 LPA",
+    totalStudents: 94,
+    placedPercentage: "85.1%",
+    higherStudiesCount: 6,
+    largestRecruiter: "Amazon and Wells Fargo",
+    largestRecruiterCount: 11,
+    offersAbove10Lpa: 75,
   },
 ];

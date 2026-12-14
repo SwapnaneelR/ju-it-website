@@ -1,8 +1,8 @@
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 
-const eyebrow = "About the department";
-const title = "A department built for what comes next";
+const eyebrow = "Department of Information Technology";
+const title = "About the department";
 const lead =
   "Fusion of digital communication, network technologies and software methodologies necessitates new skills and theoretical background. There is a strong requirement of large number of trained professionals to meet the growing job market in IT sector. Thus, a new star is born in the form of a new academic programme at Jadavpur University in 2000 which in turn became a full-fledged department of Information Technology in 2001. ";
 const paragraphs = [
@@ -12,6 +12,7 @@ const paragraphs = [
 const specs = [
   { label: "Established", value: "2000" },
   { label: "Programs", value: "B.E. IT, M.E. IT" },
+  { label: "NBA Accredition", value: "UG Program is accredited by National Board of Accredition" },
   { label: "Focus areas", value: "Wireless Networks, Machine Learning and AI, Information Security, Algorithms, Automata, Discrete Mathematics" },
   { label: "Location", value: "Jadavpur University Salt Lake Campus, Kolkata" },
 ];

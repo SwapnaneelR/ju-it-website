@@ -15,6 +15,7 @@ describe("PlacementBatchSection", () => {
           placedPercentage: "93.9%",
           higherStudiesCount: 5,
           largestRecruiter: "Wells Fargo",
+          largestRecruiterCount: 2,
           offersAbove10Lpa: 58,
         }}
       />,

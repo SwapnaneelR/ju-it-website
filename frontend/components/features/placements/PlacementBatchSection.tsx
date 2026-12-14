@@ -12,7 +12,7 @@ export function PlacementBatchSection({ batch }: { batch: PlacementBatch }) {
   const secondarySpecs = [
     { label: "No. of Students", value: String(batch.totalStudents) },
     { label: "Admitted in Higher Studies", value: String(batch.higherStudiesCount) },
-    { label: "Largest Recruiter", value: batch.largestRecruiter },
+    { label: "Largest Recruiter", value: `${String(batch.largestRecruiter)}(${batch.largestRecruiterCount} offers)` },
   ];
 
   return (
