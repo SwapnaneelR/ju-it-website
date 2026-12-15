@@ -57,8 +57,8 @@ export const MAGAZINE_VOLUMES: readonly MagazineVolume[] = [
     id: "volume5",
     number: 5,
     label: "Volume 5",
-    available: false,
-    pages: [],
+    available: true,
+    pages: buildMagazinePagePaths("volume5", 48),
   },
   {
     id: "volume6",
